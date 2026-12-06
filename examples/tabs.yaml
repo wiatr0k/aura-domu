@@ -6,7 +6,9 @@ heating_page:
   source_name: Termostat
   boiler_name: Kocioł
   # boiler: binary_sensor.kociol_pali    # encja samego kotła (on / heating / > 0); bez niej stan kotła wynika z termostatu
+  # boiler_on_power: 30                  # gdy boiler to czujnik mocy (np. Shelly 1PM): grzeje dopiero powyżej tylu W
   # pump: binary_sensor.pompa_obiegowa    # encja pompy obiegowej (opcjonalnie)
+  # pump_name: Cyrkulacja CWU             # własna nazwa pompy
   # outdoor: sensor.temperatura_zewnatrz
   # frequency: sensor.lg_therma_v_compressor_frequency            # częstotliwość kompresora (Hz)
   # compressor: binary_sensor.kotlownia_lg_therma_v_compressor   # oś czasu pracy kompresora pompy ciepła
@@ -42,7 +44,17 @@ heating_page:
     - {name: Ciepła woda, climate: climate.kotlownia_lg_therma_v_dhw, switch: switch.kotlownia_lg_therma_v_dhw, sub: Zasobnik CWU}
 
 energy_page:
+  # Opcjonalnie. Stałą stawkę można zapisać z poziomu zakładki Energia.
+  # costs:
+  #   price: 0.25                        # wyłącznie stała stawka za kWh
+  #   currency: EUR
+  #   grid: sensor.pobor_sieci_kwh       # energia importowana, nie moc chwilowa
+  #   home: sensor.zuzycie_domu_kwh     # opcjonalny licznik całkowitego zużycia
+  #   cost: sensor.koszt_pradu_total    # narastająca statystyka pieniężna, ma pierwszeństwo
+  #   devices:
+  #     sensor.czajnik_energia: sensor.czajnik_koszt_total
   power: sensor.dom_moc                     # chwilowy pobór (wykres z 3 godzin)
+  # invert: [sensor.magazyn_moc]           # czujniki mocy liczące odwrotnie (to samo co ⇅ w Ustawieniach)
   el_today: sensor.prad_dzis
   el_cost: sensor.prad_koszt_dzis
   el_rate: sensor.cena_pradu                # cena teraz

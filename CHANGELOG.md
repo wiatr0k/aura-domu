@@ -1,6 +1,77 @@
 # Changelog
 
-## Następna wersja (w przygotowaniu)
+## 0.18.4-fork — sync with upstream
+
+- Zsynchronizowano forka z oficjalnym **Aura domu v0.18.4** (nowsze niż proszone 0.18.2).
+- Zachowano: `custom:aura-domu-fork`, monitor pompy / wykresy dnia, krótkie etykiety, przykład Szubin w `examples/bins.yaml`.
+- Dołączono nowości upstream 0.18.x (energia, zawory, ustawienia pięter, i18n de/nl, …).
+
+## 0.18.4
+
+- PL: **Energia: Dom i Sieć w „Przepływie energii”.** Kafelek Dom bierze teraz te same czujniki co „Pobór domu” w Ustawieniach (jeden albo suma kilku, bez liczenia grupy dwa razy), a bez nich czujnik „Mocy teraz” z konfiguracji. Wcześniej mógł pokazywać 0 W, gdy „Moc teraz” miała prawidłowy odczyt. Suma gniazdek nie jest już traktowana jako pobór z sieci: bez czujnika sieci kafelek Sieć pokazuje „—”, a nie fikcyjne 0 W. Prawdziwy odczyt 0 W zostaje. Przy falowniku (PV albo magazyn) sieć jest wyliczana jak wcześniej.
+- EN: **Energy: Home and Grid in "Energy flow".** The Home tile now uses the same sensors as "Home use" in Settings (one, or the sum of several without counting a group twice), and without them the "Power now" sensor from the configuration. Before, it could show 0 W while "Power now" had a correct reading. A sum of smart plugs is no longer treated as power from the grid: with no grid sensor the Grid tile shows "—", not a made-up 0 W. A real 0 W reading stays. With an inverter (solar or battery), grid power is worked out as before.
+
+## 0.18.3
+
+- PL: **Temperatura domu.** Ustawienia → Temperatura domu: termostat (jak dotąd), jedno pomieszczenie, średnia wszystkich albo średnia wybranych pomieszczeń. W ostatnim trybie zaznaczasz pomieszczenia na liście, np. bez balkonu i piwnicy. Pominięte pomieszczenie nadal widać w Pokojach i Klimacie. Bez YAML, zapis na koncie HA.
+- PL: **Kafelek Klimat bez termostatu** pokazuje teraz temperaturę pomieszczeń i ich liczbę zamiast kreski i „Brak termostatu”. Wybrane pomieszczenie pokazuje swoją nazwę. W trybie średniej nie ma przycisków −/+. Kafelek, pigułka na Domu i nagłówek Klimatu liczą to samo. Niedostępne i błędne odczyty są pomijane, działa °C i °F. Z termostatem wszystko działa jak wcześniej.
+- PL: **Nederlands.** Pełne tłumaczenie na holenderski, z holenderskim formatem dat i liczb. Wybór w Ustawieniach → Język, a przy profilu HA po holendersku (nl, nl-BE) karta przełącza się sama.
+- EN: **House temperature.** Settings → House temperature: thermostat (as before), one room, the average of all rooms, or the average of selected rooms. In the last mode you tick rooms in a list, for example without the balcony and the cellar. A room left out of the average still shows in Rooms and Climate. No YAML, saved to your HA account.
+- EN: **Climate tile without a thermostat** now shows the room temperature and the number of rooms instead of a dash and "No thermostat". A single chosen room shows its name. In average mode there are no −/+ buttons. The tile, the pill on Home and the Climate header use the same numbers. Unavailable and invalid readings are skipped, and °C and °F both work. With a thermostat, everything works as before.
+- EN: **Nederlands.** A full Dutch translation with Dutch dates and numbers. Choose it in Settings → Language; with a Dutch HA profile (nl, nl-BE) the card switches by itself.
+- PL: **Poprawka:** przycisk „Edytuj” przy poborze domu w Ustawieniach i komunikat ładowania Kalendarza nie są już po polsku w innych językach. Nowy test pilnuje, żeby każdy tekst miał tłumaczenie.
+- EN: **Fix:** the "Edit" button for home use in Settings and the Calendar loading message no longer show in Polish in other languages. A new test makes sure every text has a translation.
+
+## 0.18.2
+
+- PL: Energia wykrywa spójny zestaw czujników mocy i naładowania falownika bez konfiguracji panelu Energia w HA, m.in. Deye przez Solarman. Zachowuje ręczne przypisania i odwracanie kierunku.
+- EN: Energy detects a coherent set of inverter power and battery level sensors without a configured HA Energy dashboard, including Deye via Solarman. Manual sensor assignments and direction overrides still take precedence.
+- PL: **Pobór domu** może mieć kilka czujników mocy naraz: zaznaczasz je w jednym oknie i nie trzeba usuwać poprzednich. Grupa i jej składowe nie są liczone dwa razy.
+- PL: **Ceny prądu w PLN** wyświetlają się jako PLN/kWh albo gr/kWh (wybór w Ustawieniach), a nie w pensach.
+- PL: **Koszty energii** są prostsze: statystyki poboru, zużycia domu i narastającego kosztu Aura wykrywa sama, gdy panel Energia HA ich nie ma. Wybierasz je przyciskami, bez wpisywania identyfikatorów. Waluta domyślnie z HA.
+- PL: **Klimat:** klimatyzator spoza list pokoi (np. Rotenso), widoczny na Domu, jest też w zakładce Klimat.
+- PL: **Pogoda:** prognoza godzinowa i dzienna (np. OpenWeatherMap) ponawia się, gdy HA nie odpowie, a przy braku prognozy jest jasny komunikat zamiast stałego „Czekam…”.
+- PL: **Ogrzewanie:** przyciski trybu ma każdy termostat, także główny, a tryby spoza listy (np. `eco_boost`) mają czytelną nazwę.
+- PL: **Ukrywanie:** w Ustawieniach → Pokoje i piętra ukryjesz pokój albo całe piętro i pojedyncze żarówki należące do grupy świateł (grupa zostaje). Odtwarzacze ukryjesz jak dotąd w Multimediach („Schowaj w Aura domu”).
+- PL: **Aktualizacja zachowuje ustawienia:** wszystko, co ustawiasz w Aurze (Ustawienia, konto HA, ten ekran) i YAML pulpitu, zostaje. Aktualizacja nadpisuje tylko plik `aura-domu.js`, więc ręczne zmiany w nim giną.
+- EN: **Home use** can have several power sensors at once: tick them in one window, with no need to remove the previous ones. A group and its parts are not counted twice.
+- EN: **Electricity prices in PLN** show as PLN/kWh or gr/kWh (choose in Settings), not in pence.
+- EN: **Energy costs** are simpler: Aura finds the grid import, home use and running cost statistics by itself when the HA Energy dashboard has none. You pick them with buttons, with no IDs to type. The currency comes from HA by default.
+- EN: **Climate:** an air conditioner that is not in any room list (for example Rotenso) and already shows on Home now also shows in the Climate tab.
+- EN: **Weather:** the hourly and daily forecast (for example OpenWeatherMap) retries when HA does not answer, and shows a clear message instead of an endless "Waiting…" when there is no forecast.
+- EN: **Heating:** every thermostat has mode buttons, including the main one, and modes outside the usual list (for example `eco_boost`) get a readable name.
+- EN: **Hiding:** in Settings → Rooms and floors you can hide a room, a whole floor, and single bulbs that belong to a light group (the group stays). Hide media players as before in Media ("Hide in Aura domu").
+- EN: **Updates keep your settings:** everything you set in Aura (Settings, HA account, this screen) and your dashboard YAML stays. An update only replaces the `aura-domu.js` file, so manual edits to that file are lost.
+
+## 0.18.1 — pełna aktualizacja / full update
+
+### Najważniejsze zmiany od 0.17.10 (PL)
+
+- **Koszty energii.** Opcjonalna sekcja pokazuje zużycie domu, dzisiejszy i miesięczny koszt poboru z sieci, średnią dzienną oraz dostępne koszty urządzeń osobno. Skorzystaj ze statystyk HA Energy lub ustaw stałą cenę bez YAML. Szacunki są oznaczone. Bieżąca stawka dynamiczna nie służy do wyceny historii.
+
+- **Wygląd i pokoje.** Piktogramy Pokoi v2 i rysunki na Domu. Większe ilustracje zakładek z danymi na żywo. Wybierz duży, mały lub ukryty nagłówek osobno dla każdej obsługiwanej zakładki.
+- **Multimedia.** Nowa zakładka grupuje odtwarzacze w pokojach, wykrywa ich rodzaj i pozwala przypiąć do trzech odtwarzaczy na Domu. Dostępne polecenia zależą od encji w Home Assistant.
+- **Energia.** Przepływy sieci, fotowoltaiki i magazynu, stan naładowania, energia dzisiaj i EV. Ustawienia pozwalają przypisać czujniki mocy i odwrócić kierunek. Stawki zachowują jednostki, a brytyjskie progi dotyczą tylko GBP/GBp na kWh.
+- **Ochrona.** Interaktywny rysunek pokazuje okna, wejścia, kamery i domowników. Nieznane i niedostępne odczyty są oznaczane. Brak odczytu nie potwierdza zamknięcia okien ani zaryglowania wejść.
+- **Dom i ustawienia.** Kafelek Klimat otwiera zakładkę również bez głównego termostatu. Zachowano dostępne wcześniej Kosze na Domu, ustawienia Kalendarza, pełne powitanie i indywidualne nazwy encji. Przełącznik można przypisać do oświetlenia z poziomu ustawień urządzeń.
+- **Języki.** Polski, angielski, niemiecki i rumuński. Uzupełniono teksty nowych ilustracji i komunikaty Ochrony.
+
+### Highlights since 0.17.10 (EN)
+
+- **Energy costs.** An optional section shows home consumption, today's and month-to-date grid costs, a daily average and available device costs separately. Use HA Energy statistics or enter a fixed rate without YAML. Estimates are labelled. Current dynamic prices are not applied to past usage.
+
+- **Dashboard and rooms.** New room pictograms and Home artwork. Illustrated, live tab headers can be set to large, small or hidden on supported tabs.
+- **Media.** A dedicated room-grouped tab detects player types, supports manual categories and lets you pin up to three players to Home. Available controls follow each Home Assistant entity.
+- **Energy.** Grid, solar and battery flows, state of charge, today's energy and EV data. Pick power sensors or invert their direction in Settings. Tariffs retain their units and UK thresholds apply only to GBP or GBp per kWh.
+- **Security.** An interactive house illustration shows windows, entrances, cameras and residents. Unknown and unavailable readings are flagged. Missing readings cannot confirm closed windows or locked entrances.
+- **Home and settings.** The Climate card opens without a main thermostat. Bins on Home, Calendar preferences, full greeting names and individual entity names are retained. Switches can be assigned as lights in device settings.
+- **Languages.** Polish, English, German and Romanian, including the new illustration and Security messages.
+
+### Szczegóły techniczne i wcześniejsze zmiany włączone do wydania
+
+
+- Dom zachowuje opcjonalne Kosze i ustawienia z 0.17.10. Kafelek Klimat otwiera zakładkę także bez termostatu. Energia zachowuje jednostkę taryfy, a progi cenowe dotyczą tylko GBP i pensów.
+- Home retains the existing optional Bins card and existing settings from 0.17.10. The Climate card opens without a thermostat. Energy retains the tariff unit and applies price thresholds only to GBP and pence.
 
 - Fork jako osobna karta HACS: `Aura domu fork` (`custom:aura-domu-fork`, plik `aura-domu-fork.js`) — można trzymać obok oficjalnej instalacji.
 - Ogrzewanie: osobny panel dnia (‹ ›) nad osią kompresora — przełącza datę dla timeline, temperatur, monitora, energii i COP.
@@ -8,17 +79,180 @@
 - COP z `heating_page.cop` albo szacunek `heat_energy / energy`.
 - Lepsza obsługa na tablecie: większe przyciski i przełączniki, wygodniejsze przeciąganie wykresów (w tym COP), bez przypadkowego przewijania strony.
 
-## 0.17.11 — pompa ciepła: więcej odczytów i skrótów
+## Następna wersja (w przygotowaniu)
 
-**Ogrzewanie**
-- Tryb cichy, ΔT, przepływ, energia dziś, alert błędu oraz trend temperatury na zewnątrz.
-- Na kafelkach: szybkie cele, „Dogrzej teraz” dla CWU, ETA nagrzewania, linia celu na mini-wykresie i notatka priorytetu CWU.
-- Oś kompresora pokazuje Hz przy przeciąganiu; w statystykach średnia Hz z dnia.
+- Fork: `Aura domu fork` (`custom:aura-domu-fork`, plik `aura-domu-fork.js`) — można trzymać obok oficjalnej instalacji.
+- Ogrzewanie (fork): panel dnia, monitor pompy, wykresy energii/COP oraz krótkie etykiety odczytów.
+- Przykład koszy: Szubin rejon 16 (Mój Kubeł) w `examples/bins.yaml`.
 
-**Heating (EN)**
-- Silent mode, ΔT, flow rate, energy today, fault alert and outdoor temperature trend.
-- Room tiles: quick setpoints, DHW “Heat now”, ETA, target line on the mini chart and a DHW-priority note.
-- Compressor timeline shows Hz while scrubbing; stats include today’s average Hz.
+**Kosze na Domu**
+- W **Ustawienia → Karty na Domu** włącz kafelek Kosze i ustaw jego pozycję w sekcji „Teraz”. Pokazuje najbliższy odbiór z istniejącego harmonogramu i otwiera zakładkę Kosze.
+
+**Bins on Home (EN)**
+- Go to **Settings → Home screen cards** to enable and reorder the Bins card in Now. It shows the next collection from your existing schedule and opens the Bins tab.
+
+**Kalendarz**
+- Przełącznik **Ustawienia → Kalendarz → Ukryj szczegóły wydarzeń** zostawia nazwę, datę i godziny wydarzenia. Wybór jest zapamiętywany w przeglądarce. ([#7](https://github.com/krystianokris/aura-domu/issues/7))
+
+**Ustawienia**
+- Nowy układ karty „Ten ekran”, skróty do sekcji i stała ikona Ustawień obok przełącznika motywu. Istniejące preferencje są zachowane.
+
+**Poprawki: rozpoznawanie urządzeń**
+- **Samochody** (Tesla, BMW, Volvo, Kia, Skoda i inne) są rozpoznawane po lokalizacji, liczniku przebiegu i integracji. Ich okna, klapki, zamki, klimatyzacja i czujniki nie trafiają już do pokoi, rolet, ochrony ani temperatury domu. Tesla Powerwall i inne urządzenia producentów aut, które nie są autem, zostają.
+- **Rolety a bramy:** zakładka Rolety i przyciski „Otwórz / Zamknij wszystkie” obejmują tylko osłony (roleta, zasłona, żaluzja, okiennica). Brama bez typu urządzenia rozpoznana po nazwie trafia do „Zamki i bramy” z podwójnym stuknięciem. Markizy i okna dachowe zostają w pokoju, ale bez „otwórz wszystkie”. Cover bez typu, nazwy i pozycji nie jest już traktowany jak roleta.
+- Cover bez typu urządzenia i bez rozpoznanej nazwy (także nazwy i modelu urządzenia, np. IKEA FYRTUR) nie jest już zgadywany jako roleta, bo brama też bywa sterowana pozycją. Zostaje w pokoju jako „inne” i jest na liście „Do sprawdzenia”. Kafelek covera, lista i polecenia używają tego samego rodzaju urządzenia: brama rozpoznana po nazwie także na kafelku w pokoju otwiera się dopiero po drugim stuknięciu. W trybie Dostosuj karta nie wysyła żadnych poleceń, także przy stuknięciu w trakcie animacji wejścia. Zakładka Rolety i „Otwórz / Zamknij wszystkie” obejmują tylko rolety, także przy własnych `rooms`: markizy, okna dachowe i bramy (także rozpoznane po nazwie) nigdy. Nieznany cover z własnej listy `rooms` zostaje, ale „wszystkie” wymaga wtedy drugiego stuknięcia i podaje jego nazwę. `type: shade` przy pozycji rozstrzyga.
+- Własna lista `rooms` działa jak dotąd. Nowa opcja `type` przy coverze (`shade`, `awning`, `window`, `gate`, `door`, `damper`, `other`) pozwala poprawić rozpoznanie.
+- **Temperatura pokoju:** karta wybiera czujnik z rankingu, a nie pierwszy z alfabetu:
+  - wygrywa czujnik pokojowy mierzący też wilgotność, potem mały czujnik;
+  - elektronika (NAS, router, UPS, amplituner, TV, ładowarka, drukarka) i integracje systemowe odpadają;
+  - słowa w **nazwie pokoju** („Ground floor…”, „Cinema”) nie wykluczają już czujników;
+  - chwilowo niedostępny czujnik pokazuje „—”, zamiast przełączać pokój na inny, a czujnik, który zaczyna pokazywać wartość spoza pokoju (np. 70 °C), od razu ustępuje zapasowemu;
+  - brak wartości temperatury (`null`, pusty tekst) to „—”, a nie 0 °C;
+  - wilgotność pochodzi z tego samego urządzenia co temperatura.
+  - czujniki odkurzaczy, kosiarek, multimediów i ładowarek aut (np. temperatury uchwytu i płytki Tesla Wall Connector) nigdy nie są temperaturą pokoju; model urządzenia (np. „Hue outdoor motion sensor” w garażu) nie wyklucza czujnika.
+- **Mapa odkurzacza nie jest kamerą:** Dreame / Mova / Roborock (`camera.…_map`) nie trafiają już do kamer pokoju ani do Ochrony.
+- **Kafelek „Klimat” na ekranie Dom** pokazuje `climate_entity`, a bez niego źródło ogrzewania albo pierwszy termostat grzewczy. Nie bierze już pierwszego alfabetycznie klimatyzatora ani klimatyzacji auta.
+- **Kamery:** kilka strumieni tej samej kamery to jeden kafelek z najlepszym strumieniem i czytelną nazwą:
+  - UniFi Protect „High / Medium / Low resolution channel” i wersja „(insecure)”;
+  - Reolink „Clear / Fluent / Snapshots”;
+  - „main / sub”.
+
+  Inne kamery tego samego urządzenia, np. kamera paczkowa dzwonka, zostają osobno. `camera_streams: all` przywraca wszystkie strumienie, a kamery wpisane ręcznie w `rooms` się nie zmieniają.
+
+**Ustawienia na wszystkich urządzeniach**
+- Nowy kafelek **Ustawienia → Ustawienia Aura domu**. Ustawienia karty (od kolejnego kroku: ukryte, przemianowane i ręcznie wybrane urządzenia) zapisują się na **koncie użytkownika Home Assistanta**. Działają na telefonie, tablecie i komputerze i zmieniają się na żywo na wszystkich ekranach naraz.
+- Każdy pulpit ma osobny zapis. Bez połączenia z HA ustawienia zostają w przeglądarce i trafiają do HA przy następnym połączeniu.
+- **Kopia ustawień / Wczytaj kopię** przenosi ustawienia na inne konto, np. tabletu na ścianie.
+- Karta nadal niczego nie zmienia w konfiguracji pulpitu ani w Home Assistant. Motyw, język, menu i animacje zostają osobne dla każdego urządzenia.
+- Zapis nakłada tylko zmienione pozycje na najnowszą wersję z HA, więc zmiana zrobiona w tym czasie na innym urządzeniu nie ginie. Wiadomość z HA, która przyjdzie w trakcie zapisu, nie cofa nowych ustawień. Po błędzie zapis wraca przy następnej zmianie albo po ponownym połączeniu. Zmiany są zapisywane pole po polu, więc nazwa zmieniona na telefonie i ukrycie tego samego urządzenia na tablecie nie kolidują ze sobą. Każdy zapis ma identyfikator, a ustawienia w HA niosą historię ostatnich 20 zapisów. Urządzenie wie więc, czy drugie urządzenie widziało jego zmianę, nawet gdy potwierdzenie z HA przyszło z opóźnieniem. Zmiana nadpisana przez równoczesny zapis jest nakładana ponownie, a późniejsza świadoma zmiana drugiego urządzenia jest przyjmowana. Liczba ponowień jest ograniczona, więc zapisy zawsze się kończą. Gdy dwa urządzenia zapiszą naraz (HA nie ma zapisu warunkowego), karta wykrywa nadpisanie po numerze wersji i zapisuje swoje zmiany jeszcze raz, więc obie zostają. Błąd odczytu z HA przerywa zapis. Kopia w przeglądarce jest osobna dla każdego konta HA, a niezapisane zmiany przeżywają przeładowanie strony. Import i dane z HA są sprawdzane: złe pola i identyfikatory odrzucane, limit 512 KB. Wczytanie kopii najpierw sprawdza jej strukturę (zła kopia niczego nie zmienia), pusta kopia wymaga drugiego stuknięcia, a „Cofnij wczytanie” przywraca poprzedni stan. Zmiany w trakcie zapisu zostają oznaczone jako oczekujące, także gdy strona zamknie się w połowie zapisu.
+
+**Urządzenia w Aura (Entity Manager)**
+- W widoku pokoju jest nowy przycisk **Dostosuj**. W tym trybie stuknięcie w urządzenie nie przełącza go, tylko otwiera okno z ustawieniami w Aura:
+  - własna nazwa;
+  - kategoria: roleta, markiza, okno, brama, drzwi, przepustnica, inne; dla przełączników: światło, wentylator, inne;
+  - przeniesienie do innego pokoju;
+  - „to nie jest samochód”;
+  - strumień kamery;
+  - ukryj albo pokaż;
+  - przywróć automat;
+  - szczegóły w HA.
+- W trybie Dostosuj można też wybrać **czujnik temperatury i wilgotności pokoju** z listy kandydatów z bieżącymi odczytami. Pokój pokazuje ukryte urządzenia, żeby dało się je przywrócić.
+- **Ustawienia → Urządzenia w Aura:** wyszukiwarka i filtry *Zmienione*, *Ukryte*, *Do sprawdzenia* (covery bez rozpoznanego typu, urządzenia uznane za samochód).
+- Ustawienia użytkownika mają pierwszeństwo przed automatem i przed konfiguracją YAML, ale niczego w niej nie zmieniają. Działają też w Ochronie. Ukrycie nie wyłącza ani nie zmienia urządzenia w Home Assistant.
+
+**Energia: fotowoltaika i magazyny**
+- Zakładka Energia sama czyta **ustawienia panelu Energia w Home Assistant**, niezależnie od falownika i integracji (Enphase, SolarEdge, Huawei, Tesla Powerwall…). Nowe kafle **Przepływ energii**:
+  - **Dom**: zużycie teraz i dziś;
+  - **Sieć**: pobór albo oddawanie teraz, pobrano i oddano dziś;
+  - **Fotowoltaika**: moc i produkcja dziś, kilka instalacji razem;
+  - **Magazyn energii**: poziom naładowania (kilka magazynów ważonych pojemnością), moc z kierunkiem ładowanie / rozładowanie, energia dziś.
+- Kafle pojawiają się tylko dla źródeł, które dom ma. Brak odczytu to „—”, nigdy fałszywe 0. Gdy jedno z kilku źródeł danego rodzaju nie ma czujnika mocy albo statystyki dziennej, suma to „—”, a nie niepełna liczba. Zużycie domu dziś jest liczone tylko wtedy, gdy każde istniejące źródło (także ręczna fotowoltaika) ma dzienną statystykę. Ręczny czujnik zastępuje tylko źródło o tym samym numerze. Zużycie domu jest liczone tylko wtedy, gdy znane są wszystkie składniki. Kierunek przepływu wynika z konwencji HA (także odwrócony znak i para czujników od / do). W, kW i MW są przeliczane.
+- „Dziś” pochodzi ze statystyk HA od północy, a nie z odejmowania stanów licznika.
+- Ręczne przypisania w `energy_page`: `grid_power`, `solar_power`, `battery_power`, `battery_soc`, `home_power` (także listy).
+- Zakładka Energia pojawia się sama, gdy panel Energia w HA jest skonfigurowany. Ekran Dom pokazuje moc domu z panelu Energia, gdy brak `power_entity`, i dopisek „PV 2,4 kW · magazyn 72%”.
+- Własna `energy_page` (liczniki, koszty, gaz, woda) działa jak dotąd. Demo ma przykładową fotowoltaikę i magazyn.
+- **Animowany diagram przepływu** (gdy dom ma fotowoltaikę albo magazyn):
+  - sieć, fotowoltaika, magazyn i dom połączone liniami;
+  - kropki płyną w prawdziwym kierunku energii, tym szybciej, im większa moc;
+  - brak odczytu to linia przerywana bez ruchu.
+
+  Liczby odświeżają się bez restartu animacji. Animacja zatrzymuje się razem z resztą karty po bezczynności. Wyłączenie: `energy_flow: false`.
+- **Samochód elektryczny** (gdy jest w HA):
+  - kafel z poziomem baterii, zasięgiem i stanem („ładuje · 7,2 kW”, „podłączony, nie ładuje”);
+  - gałąź dom → auto na diagramie;
+  - na ekranie Dom dopisek „auto 64% · ładuje”.
+
+  Auto rozpoznawane jest samo (bateria trakcyjna, nie 12 V; moc ładowania; zasięg; stan ładowania). Ładowarki: Easee, Wallbox, myenergi zappi, Ohme, go-e, Tesla Wall Connector, OpenEVSE, OCPP, Zaptec i inne. Auto i ładowarka mają osobne kafle. Karta nie zgaduje, które auto ładuje dana ładowarka: gdy w domu są naraz auta i ładowarki z czujnikami mocy, suma na diagramie to „—”. Dokładną sumę daje ręczna lista `energy_page.ev`, w której każda pozycja to jedno źródło (np. moc z ładowarki). Ta lista w konfiguracji pulpitu ma pierwszeństwo przed ustawieniami konta. Ręcznie: `energy_page.ev: [{name, soc, power, range, charging}]`, wyłączenie: `ev: false`.
+
+**Inne poprawki**
+- **Multimedia (0.18.1):** nowa zakładka ze wszystkimi odtwarzaczami według pokoi. Aura sama rozpoznaje telewizor, soundbar, głośnik, radio i amplituner po modelu i nazwie, bo typ z Home Assistant bywa błędny. Rodzaj można zmienić stuknięciem w „Wykryto”. Odtwarzacze, które nie są urządzeniami w domu (aplikacja w telefonie, czujnik integracji, długo niedostępne), są schowane, ale można je pokazać. Głośnik kamery nie trafia do Multimediów. Do 3 odtwarzaczy można przypiąć do Domu: przycisk obok stanu domu włącza lub wstrzymuje odtwarzanie, a przytrzymany otwiera okrągłe menu z przyciskami, które dane urządzenie obsługuje.
+- **Ochrona: rysunek domu (0.18.1).** Na górze zakładki, jak w Pogodzie, jest dom w stylu linii, który pokazuje stan na żywo: tarczę alarmu (zielona, złota, czerwona z pulsowaniem), otwarte okna na złoto, drzwi zaryglowane lub otwarte, bramę garażu, domowników przy wejściu i kamery (czerwona kropka przy wykryciu). Stuknięcie w okno, drzwi, domowników albo kamerę przewija do tej sekcji. Wielkość: **Duży / Mały / Ukryty** w „Dostosuj”, osobno na każdym urządzeniu.
+- **Ogrzewanie: otwarcie zaworu.** Linia po lewej stronie kafelka pokoju wypełnia się według otwarcia zaworu (złoto, gdy zawór czeka na kocioł, terakota, gdy grzeje), a tekst pokazuje procent. Aura bierze go z termostatu, z encji zaworu tej samej głowicy (np. Shelly BLU TRV) albo, dla grupy termostatów, z najbardziej otwartego zaworu. Można też wskazać encję w `heating_page.rooms[].valve`.
+- **Kocioł z czujnikiem mocy** (np. Shelly 1PM jako `boiler:`): kocioł liczy się jako grzejący dopiero od 30 W, bo w spoczynku pobiera kilka watów. Próg zmienisz opcją `boiler_on_power`. Nowa opcja `pump_name` nadaje własną nazwę pompie (np. cyrkulacji ciepłej wody).
+- **Energia: kierunek magazynu i sieci.** Nowy kafelek **Ustawienia → Czujniki energii**: wybierasz tam czujniki mocy sieci, paneli, magazynów i domu (kilka instalacji PV i magazynów, zapis na koncie HA), bez YAML. Przycisk ⇅ odwraca kierunek czujnika, który liczy odwrotnie (np. Huawei EMMA pokazywała „ładowanie” przy rozładowaniu). W YAML: `energy_page.invert`.
+- **Dom: Ochrona** pokazuje „Zaryglowane”, gdy alarm jest rozbrojony, a zamki i bramy są zamknięte. **Stan domu** (kula) wymienia słabe baterie czujników i czujniki bez odczytu, a pod powitaniem pojawia się o nich krótka informacja. Obrazek stanu domu to teraz domek.
+- **Zakładka Ochrona:** kamery są wyżej, a przycisk „Dostosuj” pozwala ustawić kolejność sekcji i ukryć niepotrzebne (np. Domownicy) na tym urządzeniu. Tam też włączysz **kamery na żywo** (strumień z HA, tylko na otwartej zakładce). Baterie czujników: domyślnie tylko słabe, „Pokaż wszystkie” rozwija listę.
+- **Kolejność pokoi:** nowy kafelek w Ustawieniach, zapis na koncie HA.
+- **Zamki:** zamek, który umie otworzyć drzwi (np. Aqara, Nuki), ma trzeci przycisk **„Otwórz drzwi”**. Jak odblokowanie działa dopiero po drugim stuknięciu.
+- **Termostaty:** głowice, podłogówka i inne termostaty (nie klimatyzacja) mają przyciski trybu, np. **Grzanie / Wył. / Auto**, w pokoju i na zakładce Ogrzewanie. Wyłączony termostat można więc włączyć z Aury. Kolory tarczy temperatury: niebieski przy minusie, pomarańczowy przy plusie (wcześniej były odwrócone).
+- **Rolety:** jedna równa siatka na piętro, a nazwa pokoju jest na kafelku. Na telefonie mieszczą się dwie mniejsze rolety obok siebie, więc mniej przewijania. Na tablecie nie ma już pustych miejsc przy pokoju z jedną roletą.
+- **Szybkie menu pokoju:** światła mają jeden przycisk. Żarówka w rogu zapala i gasi, a przytrzymana otwiera menu świateł, więc pasek na dole nie powtarza już przycisku świateł.
+- **Temperatura pokoju i zadana:** czujniki temperatury zadanej, korekty i kalibracji termostatu (np. Tado, Netatmo, Z-Wave) nie są już brane za temperaturę pokoju. Kafelki pokoi na Domu, w Pokojach i w Klimacie pokazują rzeczywistą temperaturę dużymi cyframi, a temperaturę zadaną włączonego termostatu mniejszymi, np. „19,4 °C · cel 21°”.
+- **Uwagi testerów:**
+  - kamery z głośnikiem (np. UniFi Protect) są widoczne w pokoju i w Ochronie, a ich głośnik nie trafia do Multimediów;
+  - gdy czujniki pokoju chwilowo nie odpowiadają, kafelek pokazuje „Brak odczytu” zamiast „Brak urządzeń”, a pokój zostaje w Klimacie z „—”;
+  - niedostępne urządzenia są szare, a nie czerwone jak alarm;
+  - zamek ma zawsze przyciski „Odblokuj” i „Zablokuj”; odblokowanie nadal wymaga drugiego stuknięcia;
+  - przycisk „Dostosuj” jest w prawym górnym rogu nagłówka pokoju;
+  - suwak jasności nie wychodzi poza kafelek;
+  - w **Ustawienia → Zakładki w menu** można zmienić kolejność zakładek (zapamiętuje ją ten ekran; domyślna z `tab_order`);
+  - szybkie menu świateł ma na pasku własną ikonę, inną niż żarówka w rogu;
+  - Energia: sieć ma ikonę słupa; gdy znane jest zużycie domu (np. `home_power`), karta liczy moc sieci; stan naładowania magazynów jest liczony jak w panelu Energia HA; bez czujnika mocy sieci pojawia się podpowiedź.
+- **Dzwonek (też w 0.17.5):** Wykrycia kamery z dzwonkiem, takie jak pojazd, osoba, ruch, zwierzę, paczka czy dźwięk, nie pokazują już komunikatu „Naciśnięto dzwonek” (#4). Dzwonek jest rozpoznawany po typie `doorbell` albo zdarzeniu `ring` z Home Assistant, np. w UniFi Protect, Ring, Nest, DoorBird i HomeKit. Nazwa z „doorbell”, „dzwonek” lub „visitor” wystarcza tylko wtedy, gdy w HA nie ma żadnej encji z typem `doorbell`. Dzięki temu w UniFi Protect jedno naciśnięcie nie pokazuje się już dwa razy.
+- **Temperatura pokoju:** karta najpierw używa czujników temperatury i wilgotności ustawionych dla obszaru w Home Assistant, więc po aktualizacji pokój może pokazać inny czujnik. Bez nich temperatura z czujnika drzwi lub okna jest używana dopiero po zwykłych czujnikach. Wybór w „Dostosuj” i `rooms` w YAML nadal mają pierwszeństwo. W „Dostosuj” widać `entity_id` czujników.
+- **Drzwi AGD:** rozpoznane drzwi pralki, suszarki, ekspresu i podobnych urządzeń nie są dodawane automatycznie do Ochrony ani nie liczą się jako otwarte okno. Zostają w pokoju. Niepewne czujniki pozostają w Ochronie. Możesz też dodać wybrane drzwi w `security_page`.
+- **Energia:** gaz i urządzenia z panelu Energia w Home Assistant pojawiają się automatycznie z dzisiejszym zużyciem, a urządzenia także z mocą, jeśli jest ustawiona w panelu. Własny gaz i lista `devices` w `energy_page` mają pierwszeństwo. `devices: []` wyłącza listę urządzeń.
+- **Szybkie menu w pokojach (do włączenia):** okrągłe menu świateł, temperatury i rolet na kafelkach pokoi. Otwiera je mała ikona albo przytrzymanie żarówki. Włączysz je w **Ustawienia → Ten ekran** albo przez `room_menu: true`. Bram, drzwi, zamków i nierozpoznanych napędów nie ma w tym menu.
+- **Przywracanie ustawień tego ekranu:** w Ustawieniach → Ten ekran jest przycisk **„Przywróć domyślne”** (motyw, język, menu, animacje, zakładki; po drugim stuknięciu; ustawienia konta HA bez zmian). Awaryjnie, gdy Ustawień nie widać, wystarczy dopisać `#reset` na końcu adresu pulpitu. Nieprawidłowa zapisana wartość motywu daje motyw automatyczny. (Sugestia z #2)
+- **Przełącznik jako światło bez YAML:** w „Dostosuj” albo w Ustawieniach → Urządzenia w Aura wybierz kategorię „Światło”. Gdy karta nie wie, gdzie pokazać urządzenie (własna lista `rooms` albo brak obszaru), prosi o wybór pokoju. Niedokończone ustawienia są na liście „Do sprawdzenia”. Sam wybór pokoju nie robi już światła ze zwykłego przełącznika (np. czajnika), kategoria „Inne” zawsze wyklucza ze świateł, a przeniesione urządzenia zachowują rodzaj z konfiguracji (wentylator, brama).
+- **Okienko wyboru w stylu Aury:** język i pokój urządzenia wybiera się w okienku dopasowanym do jasnego i ciemnego motywu, a nie z listy przeglądarki. Można je zamknąć przyciskiem, klawiszem Esc albo stuknięciem obok, a po opcjach poruszać się strzałkami. Długie listy przewijają się w okienku.
+- **Niemiecki i pełny rumuński:** karta ma kompletny język niemiecki, a rumuński nie ma już brakujących tekstów. Jeśli profil HA jest po niemiecku i nie ustawiono innego języka karty, przełączy się ona automatycznie. Tryb klimatyzacji „Nawiew” i „Siła nawiewu” mają osobne nazwy. Wcześniej po angielsku oba wyświetlały się jako „Fan speed”.
+- **Bramy w Ustawieniach:** klasa bramy, garażu lub drzwi z Home Assistanta ma pierwszeństwo także przed kategorią wybraną w Aurze. Okno urządzenia wyjaśnia wtedy, dlaczego nadal jest chronione. Nierozpoznane urządzenia z własnej listy `rooms` nie są już w poleceniach dla wszystkich rolet, a otwarcie ich lub części samochodu wymaga dwóch stuknięć. Model sterownika, np. „Roller Shutter”, nie wystarcza już do rozpoznania rolety.
+- **Przenoszenie urządzeń z `devices`:** karta urządzenia (np. oczyszczacz) przechodzi w całości do nowego pokoju, bez duplikatu. Encja ustawiona jako światło lub wentylator znika z `devices`. Przycisk świateł w pokoju steruje tylko światłami z tego pokoju.
+- **Górne menu zostaje widoczne przy przewijaniu:** przykleja się pod nagłówkiem HA i robi się niższe, z przezroczystym tłem. Na telefonie zostają wtedy same zakładki. Menu boczne i dolne bez zmian.
+- Obrazki kamer i zdjęcia osób są pokazywane tylko z adresów HA albo http(s). Inne adresy (np. `javascript:`, `data:`) dają „Brak podglądu”.
+- Pogoda na telefonie (do 480 px): wiersze prognozy na kolejne dni mieszczą się w ekranie.
+- Prognoza pogody wraca po ponownym połączeniu z Home Assistant, a nieudana subskrypcja jest ponawiana.
+- Usunięta karta nie zostawia nasłuchów na oknie przeglądarki ani nasłuchu zmiany motywu systemu.
+- Pogoda: długie wartości w kafelkach (np. kierunek wiatru) zawijają się zamiast ucinać.
+- Błędnie zakodowany adres (np. `#%`) otwiera ekran Dom zamiast błędu.
+
+**Wydajność**
+- Zmiana stanu czujnika nie przelicza już od nowa całego domu. Karta podmienia tylko zmienioną wartość, a pokoje, rozpoznawanie urządzeń i automatyczną konfigurację liczy ponownie dopiero wtedy, gdy zmienią się urządzenia, obszary, nazwy albo dostępność encji.
+- Poza ekranem Dom karta nie liczy kafelków Dom. Kosze i kalendarz nie przeszukują wszystkich encji przy każdym odświeżeniu.
+- Pomiar w demo (komputer, 3000 encji, odświeżenie po jednej zmianie stanu): ekran Dom **16,2 → 3,6 ms**, inne zakładki ok. 2 ms. To ważne dla tabletów na ścianie i dużych instalacji.
+
+**What's new (EN)**
+- **Media (0.18.1):** a new tab with all your media players by room. Aura recognises TVs, soundbars, speakers, radios and receivers by model and name, because the Home Assistant device class is sometimes wrong. Tap "Detected" to change the type. Players that are not real devices (a phone app, an integration sensor, or a player unavailable for a long time) are hidden, but you can show them. Camera speakers are not listed. Pin up to 3 players to Home: the button next to the home status plays or pauses, and holding it opens a round menu with the controls that device supports.
+- **Security: house picture (0.18.1).** Like the Weather tab, the top of the tab now shows a line drawing of a house with the live state: the alarm shield (green, gold, or red and pulsing), open windows in gold, the door locked or open, the garage gate, people at home by the door, and cameras (a red dot when something is detected). Tap a window, the door, the people or a camera to jump to that section. Size: **Large / Small / Hidden** in "Customise", set separately on each device.
+- **Heating: valve opening.** The line on the left of each room tile now fills up to the valve opening (gold while the valve waits for the boiler, terracotta while it heats), and the text shows the percentage. Aura reads it from the thermostat, from the valve entity of the same TRV (for example Shelly BLU TRV), or for a thermostat group, from the most open valve. You can also set the entity in `heating_page.rooms[].valve`.
+- **Boiler with a power sensor** (for example a Shelly 1PM as `boiler:`): the boiler counts as heating only above 30 W, because it uses a few watts when idle. Change the limit with `boiler_on_power`. The new `pump_name` option gives the pump your own name (for example hot water circulation).
+- **Energy: battery and grid direction.** New tile **Settings → Energy sensors**: pick the power sensors for the grid, solar, batteries and home there (several solar systems and batteries, saved to your HA account), with no YAML. The ⇅ button flips a sensor that counts the other way (for example, Huawei EMMA showed "charging" while discharging). In YAML: `energy_page.invert`.
+- **Home: Security** shows "Locked" when the alarm is disarmed and all locks and gates are closed. **Home status** (the orb) lists low sensor batteries and sensors with no reading, and a short note about them appears under the greeting. The Home status picture is now a house.
+- **Security tab:** cameras are higher up, and a "Customise" button lets you order the sections and hide the ones you don't need (for example Household) on this device. You can also turn on **live cameras** there (stream from HA, only while the tab is open). Sensor batteries: only low ones by default, "Show all" opens the full list.
+- **Room order:** a new tile in Settings, saved to your HA account.
+- **Locks:** a lock that can open the door (for example Aqara or Nuki) has a third button, **"Open door"**. Like unlocking, it works only after a second tap.
+- **Thermostats:** radiator valves, floor heating and other thermostats (not air conditioners) have mode buttons, for example **Heat / Off / Auto**, in the room and on the Heating tab. You can now turn on a thermostat that is off from Aura. Temperature dial colours: blue next to minus, orange next to plus (they were the wrong way round).
+- **Blinds:** one even grid per floor, with the room name on each tile. On a phone, two smaller blinds fit side by side, so there is less scrolling. On a tablet, a room with one blind no longer leaves empty space.
+- **Room quick menu:** lights have one button. The bulb in the corner turns lights on and off, and holding it opens the lights menu, so the strip at the bottom no longer repeats the lights button.
+- **Room and target temperature:** thermostat setpoint, offset and calibration sensors (for example Tado, Netatmo, Z-Wave) are no longer used as the room temperature. Room tiles on Home, Rooms and Climate show the actual temperature in large digits and the target of a thermostat that is on in smaller digits, for example "19.4 °C · target 21°".
+- **Tester feedback:**
+  - cameras with a speaker (such as UniFi Protect) now show in the room and in Security, and their speaker is no longer listed under Media;
+  - when a room's sensors are briefly unavailable, the tile shows "No reading" instead of "No devices", and the room stays on Climate with "—";
+  - unavailable devices are grey instead of red like an alarm;
+  - locks always show "Unlock" and "Lock"; unlocking still needs a second tap;
+  - the *Customise* button is in the top-right corner of the room header;
+  - the brightness slider no longer goes past the edge of the tile;
+  - you can change the order of tabs in **Settings → Menu tabs** (saved on this screen; set a default with `tab_order`);
+  - the quick light menu has its own icon on the strip, different from the bulb in the corner;
+  - Energy: the grid has a pylon icon; if your home consumption is known (for example `home_power`), the card calculates grid power; battery charge is calculated like in the HA Energy dashboard; a tip appears if there is no grid power sensor.
+- **Doorbell (also in 0.17.5):** Doorbell camera detections, such as a vehicle, person, motion, animal, package or sound, no longer show "The doorbell was pressed" (#4). Aura now recognises a doorbell press by the `doorbell` device class or the `ring` event type from Home Assistant, for example in UniFi Protect, Ring, Nest, DoorBird and HomeKit. A name with "doorbell", "dzwonek" or "visitor" is only used if no entity in HA has the `doorbell` device class. This also stops one UniFi Protect press from showing twice.
+- **Room temperature:** the card first uses the temperature and humidity sensors set for the area in Home Assistant, so a room may show a different sensor after the update. Without them, a door or window sensor is only used after normal room sensors. Your choice in *Customise* and `rooms` in YAML still come first. *Customise* now shows the sensors' entity IDs.
+- **Appliance doors:** recognised washer, dryer, coffee maker and similar doors are no longer added to Security automatically or counted as open windows. They stay in their room. If the card is not sure, the sensor stays in Security. You can still add any door in `security_page`.
+- **Energy:** gas and individual devices from the Home Assistant Energy dashboard now appear automatically with today's use. Devices also show power if it is set there. Your own gas sensors and `devices` list in `energy_page` come first. Use `devices: []` to turn off the device list.
+- **Quick menu in rooms (optional):** a round menu for lights, temperature and blinds on room tiles. Tap a small icon or hold the bulb. Turn it on in **Settings → This screen** or with `room_menu: true`. Gates, doors, locks and unrecognised covers are never in this menu.
+- **Reset this screen:** Settings → This screen → *Restore defaults* (theme, language, menu, animations, tabs on this device; tap twice), and an emergency `#reset` at the end of the dashboard URL when Settings can't be reached. Suggested in #2.
+- **Use a switch as a light without YAML:** choose the Light category in *Customise* or *Settings → Devices in Aura*. When the card cannot tell where to show the device (your own `rooms`, or no area), it asks you to choose a room. Unfinished setups appear under To check. Choosing only a room no longer turns an ordinary switch (such as a kettle) into a light, the Other category always excludes a device from lights, and moved devices keep their configured type (fan, gate).
+- **Pop-up lists in the Aura style:** choose the language and a device's room in a pop-up that matches the light and dark themes, instead of a browser list. Close it with the button, Esc or a tap outside, and use the arrow keys to move between options. Long lists scroll inside the pop-up.
+- **German and complete Romanian:** the card now has a full German translation, and Romanian has no missing texts. If your HA profile is in German and no other card language is set, the card switches automatically. The "Fan only" air conditioner mode and "Fan speed" now have separate names. Both were shown as "Fan speed" in English.
+- **Gates in Settings:** a gate, garage or door class from Home Assistant also takes priority over the category chosen in Aura. The device window then explains why it is still protected. Unrecognised devices in your own `rooms` are no longer included in commands for all blinds, and opening them or a car part needs two taps. A driver model such as "Roller Shutter" is no longer enough to recognise a blind.
+- **Moving devices from `devices`:** the whole device card (such as an air purifier) moves to the new room without a duplicate. An entity set as a light or fan is removed from `devices`. The room light button controls only that room's lights.
+- **Energy flow from the Home Assistant Energy dashboard:** home, grid (import/export), solar and home batteries (state of charge weighted by capacity, charging/discharging) now and today, for any inverter brand; tiles only for what you have, “—” instead of a fake zero, no guessed directions. Manual `energy_page` keys `grid_power`, `solar_power`, `battery_power`, `battery_soc`, `home_power`. An animated flow diagram shows the real direction and size of each flow (`energy_flow: false` turns it off). Electric cars and chargers (Easee, Wallbox, zappi, Ohme, go-e, Wall Connector, OCPP…) get a tile with battery, range and charging state, plus a home → car branch; manual `energy_page.ev`, off with `ev: false`.
+- **Devices in Aura:** a *Customise* button in each room opens per-device settings (name, category, room, not-a-car, camera stream, hide, reset) and lets you pick the room's temperature and humidity sensor; *Settings → Devices in Aura* has search and Changed / Hidden / To check filters. Settings are saved on your Home Assistant user account (synced across your devices) with backup and restore; nothing is changed in Home Assistant.
+- Faster updates on large installations: a state change no longer rebuilds the whole model (3,000 entities: Home screen 16.2 → 3.6 ms per update on desktop).
+- Camera streams of one device (UniFi High / Medium / Low, Reolink Clear / Fluent, main / sub) show as a single camera with the best stream; other cameras of the same device (doorbell package camera) stay separate. `camera_streams: all` shows every stream.
+- Cars are detected (tracker, odometer, car integrations) and kept out of rooms, blinds, security and home temperature. *Open / close all* only acts on real shades; gates without a device class are recognised by name and need a double tap. New per-cover `type` option.
+- Room temperature and humidity come from a ranked sensor choice: room sensors over electronics, room names no longer exclude sensors, and a briefly unavailable sensor shows “—” instead of switching. The Home climate card uses `climate_entity`, then the heating source, never the first A/C or a car.
 
 ## 0.17.10 — ustawienia Kalendarza i pełna nazwa w powitaniu
 

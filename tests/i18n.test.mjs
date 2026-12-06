@@ -18,7 +18,7 @@ function card(language, stored) {
 }
 
 test('kod języka HA trafia do dostępnego języka karty, nieznany do angielskiego', () => {
-  for (const [ha, want] of [['ro','ro'],['ro_RO','ro'],['ro-RO','ro'],['pl','pl'],['en-US','en'],['nl-BE','en'],['de','en']]) {
+  for (const [ha, want] of [['ro','ro'],['ro_RO','ro'],['ro-RO','ro'],['pl','pl'],['en-US','en'],['nl-BE','nl'],['nl','nl'],['da','en'],['de','de'],['de-AT','de'],['de_DE','de'],['fr','en']]) {
     assert.equal(card(ha).c.lang, want, ha);
   }
 });
@@ -33,8 +33,10 @@ test('ręcznie wybrany język ma pierwszeństwo, nieznany zapisany wraca do „j
 test('po rumuńsku: własne tłumaczenie, a brakujący tekst po angielsku (nigdy po polsku)', () => {
   const {run} = card('ro');
   const ro = languages().ro.strings, en = englishStrings();
-  const have = Object.keys(ro)[0], missing = Object.keys(en).find(k => !(k in ro) && !/\{/.test(k));
+  const [have, missing] = Object.keys(ro).filter(k => ro[k] !== en[k] && !/\{/.test(k));
   assert.equal(run(`T(${JSON.stringify(have)})`), ro[have]);
+  // brak jednego tekstu (pełny plik nie ma już żadnych braków, więc usuwamy go w tym teście)
+  run(`delete I18N.ro.strings[${JSON.stringify(missing)}]`);
   assert.equal(run(`T(${JSON.stringify(missing)})`), en[missing]);
 });
 
@@ -139,4 +141,70 @@ test('rumuńskie „de” tylko z przetłumaczonym słowem; kraj tylko z własne
   for (const key of ['constructor','__proto__','toString']) assert.equal(run(`country('${key}')`), key);
   const pl = card('pl');
   assert.equal(pl.run(`country('constructor')`), 'constructor');
+});
+
+/* ---------- znaczenie tłumaczeń ---------- */
+test('niemiecki: wybór języka, liczba mnoga, spójnik, wiatr, liczby i data', () => {
+  const {c, run} = card('de-DE');
+  assert.equal(c.lang, 'de');
+  assert.equal(run(`plN(1,'światło','światła','świateł')`), '1 Licht');
+  assert.equal(run(`plN(25,'światło','światła','świateł')`), '25 Lichter');
+  assert.equal(run(`andList(['A','B','C'])`), 'A, B und C');
+  assert.equal(run(`windNames()[2]`), 'O');
+  assert.equal(run(`decSep()`), ',');
+  assert.equal(run(`new Date(2026,11,1).toLocaleDateString(loc(),{weekday:'long'})`), 'Dienstag');
+  assert.equal(c.f1Until(3 * 864e5 + 1000), 'noch 3 Tage');
+});
+
+test('w każdym języku ważne stany mają różne nazwy', () => {
+  const groups = [
+    ['locked','unlocked','locking','unlocking','jammed'],
+    ['open','closed','opening','closing'],
+    ['disarmed','armed_home','armed_away','armed_night','triggered'],
+    ['on','off','unavailable','unknown'],
+    ['heat','cool','heat_cool','dry','fan_only'],
+  ];
+  for (const lang of ['pl','en',...Object.keys(languages())]) {
+    const {run} = card('pl',lang);
+    for (const group of groups) {
+      const names = group.map(k => run(`T(stateLabels[${JSON.stringify(k)}])`));
+      assert.equal(new Set(names.map(n => n.toLowerCase())).size, group.length, `${lang}: ${group.map((k, i) => `${k}=${names[i]}`).join(', ')}`);
+    }
+  }
+});
+
+test('tryb „tylko nawiew” i siła nawiewu to różne teksty w każdym języku', () => {
+  for (const lang of ['pl','en',...Object.keys(languages())]) {
+    const {run} = card('pl',lang);
+    assert.notEqual(run(`T('Nawiew')`), run(`T('Siła nawiewu')`), lang);
+  }
+  assert.equal(card('en').run(`T(stateLabels.fan_only)`), 'Fan only');
+});
+
+test('żaden tekst nie ma dwóch różnych tłumaczeń angielskich', () => {
+  const src = fs.readFileSync(new URL('../src/aura-domu.js', import.meta.url), 'utf8');
+  const from = src.indexOf('const EN = {'), seen = new Map();
+  for (const [, k, v] of src.slice(from, src.indexOf('\n};', from)).matchAll(/'((?:[^'\\]|\\.)*)'\s*:\s*'((?:[^'\\]|\\.)*)'/g)) {
+    assert.ok(!seen.has(k) || seen.get(k) === v, `${k}: ${seen.get(k)} / ${v}`);
+    seen.set(k, v);
+  }
+  assert.ok(seen.size > 700);
+});
+
+test('holenderski (nl): kompletny słownik, nazwa, format dat i liczb, nowe ustawienia Klimatu', async () => {
+  const fs = await import('node:fs');
+  const nl = JSON.parse(fs.readFileSync(new URL('../i18n/nl.json', import.meta.url), 'utf8'));
+  const tpl = JSON.parse(fs.readFileSync(new URL('../i18n/TEMPLATE.json', import.meta.url), 'utf8'));
+  assert.equal(nl.name, 'Nederlands');
+  assert.equal(nl.locale, 'nl-NL');
+  assert.deepEqual(Object.keys(nl.strings).sort(), Object.keys(tpl.strings).sort());
+  assert.equal(Object.values(nl.strings).filter(v => !v).length, 0);
+  for (const k of ['Temperatura domu','Średnia wybranych','Pomiń w średniej: {n}']) assert.ok(nl.strings[k], k);
+  assert.equal(new Intl.NumberFormat(nl.locale).format(21.5), '21,5');
+});
+
+test('każdy tekst T(\'…\') w kodzie ma tłumaczenie EN (inaczej po angielsku widać polski, np. „Edytuj”)', async () => {
+  const {execFileSync} = await import('node:child_process');
+  const out = execFileSync(process.execPath, [new URL('../scripts/untranslated.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')], {encoding:'utf8'});
+  assert.match(out, /^OK/);
 });

@@ -52,6 +52,15 @@ test('uszkodzony zapis kart nie psuje Domu', () => {
   }
 });
 
+test('reset ekranu przywraca też górną część, skalę i karty', () => {
+  const {c, storage} = card({},{header:'hidden', scale:'80', cards:'{"order":[],"on":{"lights":false}}'});
+  c.resetScreen();
+  for (const key of ['header','scale','cards']) assert.equal(storage.has(`aura-domu:${key}`), false, key);
+  assert.equal(c.headerMode(), 'auto');
+  assert.equal(c.screenScale(), 1);
+  clearTimeout(c.idleTimer);
+});
+
 /* ---------- pomiar wysokości ---------- */
 // uproszczony układ: wszystko poza górną częścią ma stałą wysokość `rest`; legacy = wymiary bez skali (starszy WebView)
 function layout({w = 1244, h = 746, rest = 420, rows = 1, rowH = 220, stored = {}, legacy = false, bar = 0, content = [0, 0, 0]}) {

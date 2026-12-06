@@ -36,7 +36,7 @@ Room tiles with temperature and light count (the bulb switches the whole room). 
 | ![](docs/screenshots/rooms.webp) | ![](docs/screenshots/room.webp) | ![](docs/screenshots/mobile-room.webp) |
 
 ### Climate & Heating
-Temperature and humidity of every room and all thermostats. **Air conditioners** get their own panel built from what the unit reports in HA: modes (Heat, Cool, Dry, Fan, Auto…), fan speed, vertical and horizontal swing, presets (Eco, Boost, Sleep…) and power. **Heating** shows the boiler (flame and flowing pipes while it heats), radiator circuits with valves and floor heating, **Auto / Comfort / Eco / Boost** modes (applied on a second tap), gas used today and boiler run time from history.
+Temperature and humidity of every room and all thermostats. **Air conditioners** get their own panel built from what the unit reports in HA: modes (Heat, Cool, Dry, Fan, Auto…), fan speed, vertical and horizontal swing, presets (Eco, Boost, Sleep…) and power. **Heating** shows the boiler (flame and flowing pipes while it heats), radiator circuits with valves and floor heating, **Auto / Comfort / Eco / Boost** modes (applied on a second tap), gas used today and boiler run time from history. Optional `compressor` / `defrost` binary sensors add a today timeline for a heat pump.
 
 | Climate | Heating |
 |---|---|

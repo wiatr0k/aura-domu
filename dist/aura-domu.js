@@ -1,8 +1,8 @@
-// Aura domu — karta Home Assistanta · v0.17.10
+// Aura domu — karta Home Assistanta · v0.17.11
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
-//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.17.10 (Moduł JavaScript)
+//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.17.11 (Moduł JavaScript)
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
@@ -527,34 +527,303 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 
 /* ---------- zakładka Ogrzewanie ---------- */
 .heat-top{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-.heat-grid{display:grid;grid-template-columns:minmax(250px,.85fr) 1.7fr;gap:17px;align-items:start}
-.boiler{justify-content:flex-start}
-.boiler .card-body{justify-content:flex-start}
-.boiler-art{width:100%;max-width:210px;height:auto;color:var(--symbol);margin:4px auto 2px;overflow:visible}
+.heat-grid{display:grid;grid-template-columns:minmax(250px,.85fr) 1.7fr;gap:17px;align-items:stretch;grid-auto-rows:1fr}
+.boiler{justify-content:flex-start;height:100%;min-height:100%}
+.boiler .card-body{justify-content:space-between;align-items:stretch;flex:1 1 auto;width:100%;gap:12px}
+.boiler .big-value{font-size:clamp(22px,2.6vw,30px);letter-spacing:-.04em;text-align:center;width:100%}
+.boiler .card-body > small{display:block;width:100%;text-align:center;color:var(--muted)}
+.boiler .device-rows{margin-top:0}
+.boiler-art,.hp-art{width:100%;max-width:210px;height:auto;color:var(--symbol);margin:4px auto 2px;overflow:visible}
 .boiler-art .flame{fill:transparent;stroke:var(--symbol);transform-box:fill-box;transform-origin:50% 100%}
 .boiler.heating .boiler-art .flame{fill:var(--hot);stroke:var(--hot);animation:flame 1.1s ease-in-out infinite alternate;filter:drop-shadow(0 0 6px var(--hot))}
-.boiler-art .flow{stroke-dasharray:4 7;opacity:.4}
+.boiler-art .flow,.hp-art .flow{stroke-dasharray:4 7;opacity:.4}
 .boiler.heating .boiler-art .flow{stroke:var(--hot);opacity:1;animation:current 1s linear infinite}
 .boiler.heating .boiler-art .pump{animation:orbit 1.4s linear infinite;transform-box:fill-box;transform-origin:center}
+.hp-visual{display:flex;align-items:center;justify-content:center;gap:16px;width:100%;margin:4px 0 2px}
+.hp-visual .hp-art{margin:0;max-width:168px;flex:0 0 auto}
+.hp-io{display:grid;gap:0;min-width:136px;flex:0 0 auto;align-content:center;padding:4px;border-radius:20px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-xs)}
+.hp-io.no-delta{gap:4px}
+.hp-port{--port:var(--symbol);display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:11px;min-width:0;padding:10px 12px;border-radius:16px}
+.hp-port-dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--port);box-shadow:0 0 0 3px color-mix(in srgb,var(--port) 16%,transparent)}
+.hp-port-text{display:grid;gap:1px;min-width:0}
+.hp-port-text > span{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.hp-port-text > b{font-size:19px;font-weight:450;letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:var(--port);line-height:1.15}
+.hp-delta{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:2px 14px;padding:0;font-size:11px;letter-spacing:.02em;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1}
+.hp-delta::before{content:'';height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--heat-comp,var(--hot)) 55%,transparent),color-mix(in srgb,var(--muted) 18%,transparent));border-radius:1px}
+.hp-delta::after{content:'';height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--muted) 18%,transparent),color-mix(in srgb,var(--heat-defrost,var(--aqua)) 55%,transparent));border-radius:1px}
+.hp-delta > span{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
+.hp-delta b{color:var(--ink);font-weight:550}
+.hp-art .fan-blade{transform-box:fill-box;transform-origin:center}
+.hp-art .frost{opacity:0;color:var(--heat-defrost,var(--aqua));pointer-events:none}
+.hp-art .flake{transform-box:fill-box;transform-origin:center}
+.hp-art .pipe-in{stroke:var(--heat-defrost,var(--aqua))}
+.hp-art .pipe-out{stroke:var(--heat-comp,var(--hot))}
+.boiler.heating .hp-art .fan-blade{animation:orbit 1.1s linear infinite}
+.boiler.heating .hp-art .flow.out{stroke:var(--heat-comp,var(--hot));opacity:1;animation:current 1s linear infinite}
+.boiler.heating .hp-art .flow.in{stroke:var(--heat-defrost,var(--aqua));opacity:.85;animation:current 1.2s linear infinite reverse}
+.boiler.defrosting .hp-art .frost{opacity:1}
+.boiler.defrosting .hp-art .flake{animation:flake-spin 4.5s linear infinite,flake-pulse 1.8s ease-in-out infinite alternate}
+.boiler.defrosting .hp-art .fan-blade{animation:orbit 2.4s linear infinite;opacity:.55}
+.boiler.defrosting .hp-art .flow,.boiler.defrosting .hp-art .pipe-in,.boiler.defrosting .hp-art .pipe-out{stroke:var(--heat-defrost,var(--aqua));opacity:.95;animation:current 1.4s linear infinite}
+.boiler.defrosting .hp-art{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--heat-defrost,var(--aqua)) 45%,transparent))}
+.hp-port.out{--port:var(--heat-comp,var(--hot))}
+.hp-port.in{--port:var(--heat-defrost,var(--aqua))}
+.boiler{--heat-comp:#c45a48;--heat-defrost:#4f7f9e}
+.aura[data-theme=dark] .boiler{--heat-comp:#ff8f7e;--heat-defrost:#7eafc9}
 @keyframes flame{to{transform:scale(1.1,.86)}}
-.heat-rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-.heat-room{min-height:196px;justify-content:flex-start;padding-left:24px}
-.heat-room .label small{font-weight:400;color:var(--muted);margin-left:4px}
-.heat-room .heat-note{font-size:11.5px;color:var(--muted)}
+@keyframes flake-spin{to{transform:rotate(360deg)}}
+@keyframes flake-pulse{from{opacity:.55}to{opacity:1}}
+.heat-rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;min-height:100%;align-self:stretch}
+.heat-room{min-height:196px;height:100%;justify-content:flex-start;padding-left:24px;padding-right:24px}
+.heat-room .label{max-width:calc(100% - 8px)}
+.heat-room.has-pwr .label{max-width:calc(100% - 54px)}
+.heat-room .label small{display:inline;font-weight:400;color:var(--muted);margin-left:4px}
+.heat-room .heat-pwr{top:12px;right:12px}
+.heat-room .card-body{flex:1 1 auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;justify-content:center}
+.heat-room .climate-row{flex:0 0 auto;display:grid;grid-template-columns:42px minmax(0,152px) 42px;justify-content:center;align-items:center;column-gap:10px;width:max-content;max-width:100%}
+.heat-room .dial{width:152px;max-width:100%;height:auto;aspect-ratio:118 / 100;justify-self:center}
+.heat-room .dial .mid{inset:31% 0 auto}
+.heat-room .dial .mid b{font-size:clamp(28px,3.6vw,34px)}
+.heat-room .dial .mid span{font-size:11.5px}
+.heat-room .round{width:42px;height:42px;font-size:20px;justify-self:center}
+.heat-room .heat-note{font-size:12px;color:var(--muted);text-align:center;width:100%}
 .heat-room.flow .heat-note{color:var(--accent);font-weight:500}
 .heat-room.wait .heat-note{color:var(--warn);font-weight:500}
 .heat-room .floor{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
 .heat-room .floor.on{color:var(--accent)}
 .heat-room .floor svg{width:14px;height:14px}
+.heat-spark{width:100%;flex:0 1 auto;min-height:96px;display:grid;gap:6px}
+.heat-spark svg{display:block;width:100%;height:110px;overflow:visible;color:var(--muted)}
+.heat-spark .grid{stroke:color-mix(in srgb,var(--muted) 18%,transparent);stroke-width:1}
+.heat-spark .series{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.heat-spark .series.target{stroke-width:1.4;stroke-dasharray:4 3;opacity:.75}
+.heat-spark[data-kind=dhw] .series{stroke:var(--heat-defrost,var(--aqua))}
+.heat-spark[data-kind=floor] .series{stroke:var(--heat-comp,var(--hot))}
+.heat-spark .fill{fill:color-mix(in srgb,var(--accent) 16%,transparent);stroke:none}
+.heat-spark[data-kind=dhw] .fill{fill:color-mix(in srgb,var(--heat-defrost,var(--aqua)) 16%,transparent)}
+.heat-spark[data-kind=floor] .fill{fill:color-mix(in srgb,var(--heat-comp,var(--hot)) 16%,transparent)}
+.heat-spark .now-line{stroke:var(--accent);stroke-width:1.2;stroke-dasharray:3 3;opacity:.7}
+.heat-spark-meta{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.heat-spark-meta b{color:var(--ink);font-weight:550}
+.heat-alert{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:11px 14px;border-radius:16px;background:color-mix(in srgb,var(--bad) 14%,var(--concave));box-shadow:var(--sunken-sm);color:var(--bad);font-weight:550;font-size:13px}
+.heat-alert svg{width:16px;height:16px;flex:none}
+.heat-monitor{--mon:var(--good);margin-top:17px;justify-content:flex-start;gap:12px;padding-inline:11px}
+.heat-monitor[data-level=warn]{--mon:var(--warn)}
+.heat-monitor[data-level=alarm]{--mon:var(--bad)}
+.heat-monitor .card-body{gap:12px;align-items:stretch;flex:1 1 auto;min-height:0;width:calc(100% + 10px);margin-inline:-5px}
+.heat-monitor > .heat-chart-head{flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.heat-monitor > .heat-chart-head .label{flex:1 1 auto;min-width:0;max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.heat-monitor > .heat-chart-head .label svg{flex:none}
+.heat-monitor-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:flex-end;overflow:visible}
+.heat-monitor-tabs .mini .heat-monitor-badge{display:inline-grid;place-items:center;min-width:1.35em;height:1.35em;margin-left:6px;padding:0 4px;border-radius:999px;background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn);font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums;vertical-align:middle}
+.heat-monitor[data-level=alarm] .heat-monitor-tabs .mini .heat-monitor-badge{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.heat-monitor-overview{display:grid;justify-items:center;gap:12px;width:100%;align-content:start}
+.heat-monitor-log{display:grid;grid-template-rows:auto minmax(0,1fr);gap:0;width:100%;min-width:0;min-height:0;align-content:start;flex:1 1 auto}
+.heat-monitor-log-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.heat-monitor-log-head b{color:var(--ink);font-weight:550}
+.heat-monitor-log-list{display:grid;gap:0;margin:0;padding:0;list-style:none;position:relative;min-height:0;align-content:start}
+.heat-monitor-log-list::before{content:'';position:absolute;left:19px;top:8px;bottom:8px;width:2px;border-radius:2px;background:color-mix(in srgb,var(--muted) 22%,transparent)}
+.heat-monitor-log-item{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;position:relative}
+.heat-monitor-log-ico{width:40px;height:40px;display:grid;place-items:center;border-radius:14px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-xs);color:var(--symbol);position:relative;z-index:1}
+.heat-monitor-log-ico svg{width:17px;height:17px}
+.heat-monitor-log-item[data-level=warn] .heat-monitor-log-ico{color:var(--warn)}
+.heat-monitor-log-item[data-level=alarm] .heat-monitor-log-ico{color:var(--bad)}
+.heat-monitor-log-item[data-kind=short_cycle] .heat-monitor-log-ico{color:var(--heat-comp,var(--hot))}
+.heat-monitor-log-item[data-kind=defrost] .heat-monitor-log-ico{color:var(--heat-defrost,var(--aqua))}
+.heat-monitor-log-copy{min-width:0;padding-top:2px}
+.heat-monitor-log-copy b{display:block;font-size:13px;font-weight:550;letter-spacing:-.01em;line-height:1.3}
+.heat-monitor-log-copy small{display:block;margin-top:2px;font-size:11.5px;color:var(--muted);line-height:1.35}
+.heat-monitor-log-meta{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:4px;font-size:11px;color:var(--symbol);font-variant-numeric:tabular-nums}
+.heat-monitor-log-empty{margin:8px 0 0;font-size:12.5px;color:var(--muted);text-align:center}
+.tile.heat-fs.heat-monitor[data-tab=history] .card-body{display:flex;flex-direction:column;min-height:0}
+.tile.heat-fs .heat-monitor-log{height:100%}
+.tile.heat-fs .heat-monitor-log-list{overflow:auto;padding-right:4px;align-content:start}
+.heat-monitor-score{position:relative;display:grid;place-items:center;width:min(100%,168px);aspect-ratio:1;cursor:pointer;border:0;padding:0;background:none;color:inherit;font:inherit}
+.heat-monitor-ring{width:100%;height:100%;display:block}
+.heat-monitor-ring .track{fill:none;stroke:color-mix(in srgb,var(--muted) 22%,transparent);stroke-width:7}
+.heat-monitor-ring .value{fill:none;stroke:var(--mon);stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .45s ease}
+.heat-monitor-score-text{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:2px;pointer-events:none}
+.heat-monitor-score-text b{font-size:clamp(28px,3.4vw,36px);font-weight:550;letter-spacing:-.05em;font-variant-numeric:tabular-nums;line-height:1;color:var(--mon)}
+.heat-monitor-score-text span{font-size:12px;font-weight:550;color:var(--ink);letter-spacing:-.01em}
+.heat-monitor-score:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:50%}
+.heat-monitor-score[aria-expanded=true] .heat-monitor-ring .track{stroke:color-mix(in srgb,var(--accent) 28%,transparent)}
+.heat-monitor-checks{display:grid;gap:8px;min-width:0;width:100%;align-content:start}
+.heat-check{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;width:100%;padding:9px 11px;border-radius:14px;background:var(--concave);box-shadow:var(--sunken-sm);border:1px solid transparent;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.heat-check:active{box-shadow:var(--sunken)}
+.heat-check[aria-expanded=true]{border-color:color-mix(in srgb,var(--accent) 35%,transparent);background:color-mix(in srgb,var(--accent) 6%,var(--concave))}
+.heat-check-ico{width:28px;height:28px;display:grid;place-items:center;border-radius:10px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-xs);color:var(--symbol)}
+.heat-check-ico svg{width:15px;height:15px}
+.heat-check[data-level=ok] .heat-check-ico{color:var(--good)}
+.heat-check[data-level=warn] .heat-check-ico{color:var(--warn)}
+.heat-check[data-level=alarm] .heat-check-ico{color:var(--bad)}
+.heat-check-copy{min-width:0}
+.heat-check b{display:block;font-size:13px;font-weight:550;letter-spacing:-.01em;line-height:1.25}
+.heat-check small{display:block;margin-top:2px;font-size:11.5px;color:var(--muted);line-height:1.35}
+.heat-check-more{width:18px;height:18px;margin-top:4px;color:var(--symbol);opacity:.7;flex:none}
+.heat-check-more svg{width:14px;height:14px;display:block;transition:transform .2s ease}
+.heat-check[aria-expanded=true] .heat-check-more{color:var(--accent);opacity:1}
+.heat-check[aria-expanded=true] .heat-check-more svg{transform:rotate(90deg)}
+.heat-monitor-explain{width:100%;padding:12px 14px;border-radius:16px;background:var(--concave);box-shadow:var(--sunken-sm);display:grid;gap:8px}
+.heat-monitor-explain h3{margin:0;font-size:14px;font-weight:550;letter-spacing:-.015em}
+.heat-monitor-explain p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.heat-monitor-limits{display:flex;flex-wrap:wrap;gap:6px}
+.heat-monitor-limits span{display:inline-flex;align-items:baseline;gap:5px;padding:5px 9px;border-radius:999px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-xs);font-size:11.5px;color:var(--muted)}
+.heat-monitor-limits b{color:var(--ink);font-weight:550;font-variant-numeric:tabular-nums}
+.heat-monitor-guide{display:grid;gap:10px;width:100%;align-content:start}
+.heat-monitor-hint{margin:0;font-size:11.5px;color:var(--symbol);text-align:center}
+.heat-monitor-verdict{margin:0;font-size:13px;color:var(--muted);line-height:1.4;text-align:center;max-width:36rem}
+.heat-monitor[data-level=warn] .heat-monitor-verdict{color:var(--warn);font-weight:500}
+.heat-monitor[data-level=alarm] .heat-monitor-verdict{color:var(--bad);font-weight:550}
+.heat-monitor-metrics{display:flex;flex-wrap:wrap;gap:8px;width:100%;justify-content:center}
+.heat-monitor-metrics button{display:inline-flex;align-items:baseline;gap:6px;padding:6px 10px;border-radius:999px;background:var(--concave);box-shadow:var(--sunken-sm);border:1px solid transparent;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer}
+.heat-monitor-metrics button[aria-expanded=true]{border-color:color-mix(in srgb,var(--accent) 35%,transparent);color:var(--accent)}
+.heat-monitor-metrics button:active{box-shadow:var(--sunken)}
+.heat-monitor-metrics b{color:var(--ink);font-weight:550;font-variant-numeric:tabular-nums}
+.heat-monitor-metrics button[aria-expanded=true] b{color:var(--accent)}
+.tile.heat-fs.heat-monitor .heat-monitor-score{width:min(220px,46vw)}
+.tile.heat-fs.heat-monitor .heat-monitor-checks{max-height:none;overflow:visible}
+.tile.heat-fs.heat-monitor .heat-monitor-guide{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start}
+@media(max-width:700px){.heat-monitor-score{width:min(148px,56vw)}}
+.boiler.has-silent{padding-right:56px}
+.boiler .heat-silent{top:12px;right:12px}
+.boiler .heat-silent[aria-pressed=true]{color:var(--accent)}
 .heat-room::before{content:'';position:absolute;left:10px;top:20px;bottom:20px;width:3px;border-radius:3px;background:color-mix(in srgb,var(--muted) 22%,transparent)}
 .heat-room.flow::before{background:linear-gradient(var(--hot),transparent 45%,var(--hot));background-size:100% 200%;animation:pipe 1.5s linear infinite;box-shadow:0 0 8px color-mix(in srgb,var(--hot) 60%,transparent)}
 .heat-room.wait::before{background:var(--warn)}
 @keyframes pipe{to{background-position:0 -200%}}
-.heat-foot{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:17px;margin-top:17px}
-.heat-foot .tile{min-height:130px;justify-content:flex-start}
 .preset.arm{outline:2px dashed var(--accent);outline-offset:2px}.person-ava{overflow:hidden;font-weight:600;font-size:14px;color:var(--accent)}.person-ava img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.entity[data-away=true] .person-ava{opacity:.55;filter:grayscale(1)}.rooms-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px}.floor-sum{font-size:12px;color:var(--muted);font-weight:450}.tile.ac-tile{grid-column:span 2}.ac-panel{display:grid;gap:12px;width:100%;margin-top:4px}.ac-modes{display:flex;flex-wrap:wrap;gap:8px}.ac-modes .preset{padding:8px 12px;font-size:12.5px}.ac-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted)}.ac-step{display:flex;align-items:center;gap:8px}.ac-step b{min-width:104px;text-align:center;color:var(--ink);font-weight:550}.ac-step .round{width:32px;height:32px}.ac-presets{display:flex;flex-wrap:wrap;gap:6px}.ac-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}.overview[data-n='5'],.overview[data-n='6']{grid-template-columns:repeat(3,minmax(0,1fr))}.blind-art{width:100%;max-width:220px;align-self:center;color:var(--ink)}.blind-art .shade{fill:color-mix(in srgb,var(--ink) 9%,transparent)}.blind-art .slat{stroke-opacity:.45}.blind-art .glass{fill:color-mix(in srgb,#7aa7e0 14%,transparent)}.tile.blind.moving .slat{stroke-dasharray:3 3;animation:pipe 1.2s linear infinite}.blind-ctl{display:flex;align-items:center;gap:8px;width:100%}.air{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:15px}.air-hero{justify-content:center;gap:8px}.air-hero .label{white-space:nowrap}.air-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--aq);box-shadow:0 0 0 5px color-mix(in srgb,var(--aq) 18%,transparent);margin-right:10px;vertical-align:middle}.air-rows{display:grid;gap:10px;align-content:center}.air-row{display:grid;grid-template-columns:64px 1fr 92px;align-items:center;gap:12px;font-size:12.5px}.air-row b{font-weight:550}.air-row small{color:var(--muted);text-align:right}.air-bar{height:6px;border-radius:6px;background:var(--low);box-shadow:var(--sunken-sm);overflow:hidden}.air-bar i{display:block;height:100%;border-radius:inherit;background:var(--aq)}@media(max-width:700px){.air{grid-template-columns:1fr}}.blind-art .slat.unsure{stroke-dasharray:4 4}.tile.blind.off .blind-art{opacity:.4}.cover-pos{flex:1;min-width:0;accent-color:var(--hot)}@media(max-width:950px){.overview[data-n]{grid-template-columns:repeat(2,minmax(0,1fr))}.tile.ac-tile{grid-column:1 / -1}}@media(min-width:760px){.aura[data-nav=side]{display:grid;grid-template-columns:78px minmax(0,1fr);column-gap:26px;padding-left:14px;padding-right:26px;padding-top:14px}.aura[data-nav=side]>*{grid-column:2;min-width:0;width:100%;max-width:1192px;justify-self:center}.aura[data-nav=side]>.top{grid-column:1;grid-row:1 / span 40;position:sticky;top:calc(var(--header-height,0px) / var(--aura-zoom,1) + 14px);align-self:start;justify-self:stretch;max-width:none;box-sizing:border-box;height:calc((100vh - var(--header-height,0px)) / var(--aura-zoom,1) - 28px);min-height:0;margin:0;padding:14px 0 10px;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;gap:10px;border-radius:30px;background:var(--low);box-shadow:var(--sunken-sm)}.aura[data-nav=side] .brand{justify-content:center;flex:none}.aura[data-nav=side] #brand{display:none}.aura[data-nav=side] .nav{flex:1 1 auto;width:100%;flex-direction:column;align-items:center;gap:2px;padding:4px 0;background:none;box-shadow:none;border-radius:0;overflow-x:hidden;overflow-y:auto;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%)}.aura[data-nav=side] .nav button{display:grid;justify-items:center;gap:3px;width:62px;min-height:0;padding:7px 2px 6px;border-radius:18px;font-size:10px;line-height:1.1;white-space:normal;text-align:center}.aura[data-nav=side] .nav-ico{display:block;line-height:0}.aura[data-nav=side] .nav-ico svg{width:20px;height:20px}.aura[data-nav=side] .nav [aria-current=page]{background:var(--concave);box-shadow:var(--sunken-sm);border-color:transparent;color:var(--accent)}.aura[data-nav=side] .top-right{flex-direction:column;gap:8px;flex:none}.aura[data-nav=side] .connection{display:inline-flex;font-size:0;gap:0}}@media(min-width:760px) and (max-height:860px){.aura[data-nav=side] .nav{gap:0}.aura[data-nav=side] .nav button{padding:5px 2px 4px;gap:2px;font-size:9.5px}.aura[data-nav=side] .nav-ico svg{width:19px;height:19px}.aura[data-nav=side]>.top{gap:6px;padding:10px 0 8px}}
-@media(max-width:950px){.heat-grid,.heat-foot{grid-template-columns:1fr}}
-@media(max-width:600px){.heat-rooms{grid-template-columns:1fr}}
+.heat-chart,.heat-temp-chart,.heat-energy-chart,.heat-cop-chart,.heat-monitor{--heat-comp:#c45a48;--heat-defrost:#4f7f9e;--heat-out:#5f7f6a;--heat-energy:#b8864a;--heat-cop:#6a7fb8;margin-top:17px;justify-content:flex-start}
+.aura[data-theme=dark] .heat-chart,.aura[data-theme=dark] .heat-temp-chart,.aura[data-theme=dark] .heat-energy-chart,.aura[data-theme=dark] .heat-cop-chart,.aura[data-theme=dark] .heat-monitor{--heat-comp:#ff8f7e;--heat-defrost:#7eafc9;--heat-out:#8fb89a;--heat-energy:#e0b56a;--heat-cop:#9bb0e0}
+.heat-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;margin-top:17px;align-items:stretch}
+.heat-pair > .tile{margin-top:0;min-width:0;height:100%}
+.heat-pair .card-body{flex:1 1 auto;min-height:0}
+.heat-pair .heat-energy-plot,.heat-pair .heat-temp-plot{flex:1 1 auto;min-height:180px;align-self:stretch;align-items:stretch}
+.heat-pair .heat-energy-main,.heat-pair .heat-temp-main{height:100%;min-height:0;grid-template-rows:minmax(0,1fr) auto}
+.heat-pair .heat-energy-canvas,.heat-pair .heat-temp-canvas{height:100%;min-height:0}
+.heat-pair .heat-energy-svg,.heat-pair .heat-temp-svg{height:100%;min-height:180px}
+.heat-pair .heat-energy-y,.heat-pair .heat-temp-y{align-self:stretch}
+.heat-pair .heat-monitor-checks,.heat-pair .heat-monitor-guide{max-height:min(360px,48vh);overflow:auto;padding-right:2px}
+@media(max-width:950px){.heat-pair{grid-template-columns:1fr}}
+.heat-chart .card-body,.heat-temp-chart .card-body,.heat-energy-chart .card-body,.heat-cop-chart .card-body,.heat-monitor .card-body{gap:12px;justify-content:flex-start}
+.heat-cop-plot{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:4px;width:100%;touch-action:none;cursor:crosshair}
+.heat-cop-plot.has-out{grid-template-columns:34px minmax(0,1fr) 34px}
+.heat-cop-y,.heat-cop-y-out{display:flex;flex-direction:column;justify-content:space-between;padding:2px 0 26px;font-size:10.5px;line-height:1;font-variant-numeric:tabular-nums;font-weight:450}
+.heat-cop-y{align-items:flex-end;color:var(--heat-cop)}
+.heat-cop-y-out{align-items:flex-start;color:var(--heat-out)}
+.heat-cop-main{min-width:0;display:grid;gap:6px}
+.heat-cop-canvas{position:relative;width:100%}
+.heat-cop-canvas .heat-guide{top:0;bottom:0;height:auto}
+.heat-cop-svg{display:block;width:100%;height:200px;overflow:visible;color:var(--muted)}
+.heat-cop-svg .grid{stroke:color-mix(in srgb,var(--muted) 22%,transparent);stroke-width:1}
+.heat-cop-svg .series{fill:none;stroke:var(--heat-cop);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.heat-cop-svg .series[data-key=outdoor]{stroke:var(--heat-out);stroke-width:1.8;opacity:.92}
+.heat-cop-svg .fill{fill:color-mix(in srgb,var(--heat-cop) 16%,transparent);stroke:none}
+.heat-cop-svg .now-line{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 4;opacity:.75}
+.heat-cop-x{display:flex;justify-content:space-between;font-size:11px;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:450}
+.heat-cop-readout{min-height:1.35em;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.heat-cop-readout strong{color:var(--ink);font-weight:550}
+.heat-cop-sum{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:12.5px;color:var(--muted)}
+.heat-cop-sum b{color:var(--ink);font-weight:550;font-variant-numeric:tabular-nums}
+.heat-cop-legend{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:12px;color:var(--muted);justify-content:flex-end;flex:0 1 auto;min-width:0}
+.heat-cop-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;background:currentColor}
+.heat-cop-legend [data-key=cop]{color:var(--heat-cop)}
+.heat-cop-legend [data-key=outdoor]{color:var(--heat-out)}
+.heat-energy-plot{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:4px;width:100%;touch-action:none;cursor:crosshair}
+.heat-energy-y{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding:2px 0 26px;font-size:10.5px;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:450}
+.heat-energy-main{min-width:0;display:grid;gap:6px}
+.heat-energy-canvas{position:relative;width:100%}
+.heat-energy-canvas .heat-guide{top:0;bottom:0;height:auto}
+.heat-energy-svg{display:block;width:100%;height:180px;overflow:visible;color:var(--muted)}
+.heat-energy-svg .grid{stroke:color-mix(in srgb,var(--muted) 22%,transparent);stroke-width:1}
+.heat-energy-svg .bar{fill:color-mix(in srgb,var(--heat-energy) 72%,transparent)}
+.heat-energy-svg .bar.today{fill:var(--heat-energy)}
+.heat-energy-svg .bar:hover,.heat-energy-svg .bar[data-on]{fill:var(--accent)}
+.heat-energy-x{display:flex;justify-content:space-between;font-size:11px;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:450}
+.heat-energy-readout{min-height:1.35em;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.heat-energy-readout strong{color:var(--ink);font-weight:550}
+.heat-energy-sum{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:12.5px;color:var(--muted)}
+.heat-energy-sum b{color:var(--ink);font-weight:550;font-variant-numeric:tabular-nums}
+.heat-range{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.heat-range .mini{padding:5px 10px;font-size:12px;min-height:28px;box-shadow:none;background:var(--convex);border:1px solid var(--edge)}
+.heat-range .mini:active{box-shadow:var(--sunken-sm)}
+.heat-range .mini[aria-pressed=true]{color:var(--accent);background:var(--concave);border-color:transparent;box-shadow:var(--sunken-sm)}
+.tile.heat-day-panel{margin-top:17px;min-height:0;padding:12px 19px;justify-content:center;align-items:stretch;gap:0}
+.tile.heat-day-panel + .tile{margin-top:12px}
+.heat-log-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0;position:relative;z-index:2}
+.heat-log-nav b{flex:1;min-width:0;text-align:center;color:var(--ink);font-weight:550;font-size:13.5px;font-variant-numeric:tabular-nums}
+.heat-log-nav .round{width:32px;height:32px;flex:none}
+.heat-chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;position:relative;z-index:2}
+.heat-chart-head .label{max-width:none;flex:1 1 auto;min-width:0;margin:0}
+.heat-chart-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;flex:0 1 auto;pointer-events:auto}
+.heat-fs-btn{width:34px;height:34px;color:var(--muted);background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-xs)}
+.heat-fs-btn svg{width:16px;height:16px}
+.heat-fs-btn[aria-pressed=true]{color:var(--accent)}
+.tile.heat-fs{width:100%;margin-top:0;min-height:clamp(560px,72vh,820px);justify-content:flex-start}
+.tile.heat-fs .card-body{flex:1 1 auto;min-height:0}
+.tile.heat-fs .heat-temp-plot,.tile.heat-fs .heat-energy-plot,.tile.heat-fs .heat-cop-plot,.tile.heat-fs .heat-plot,.tile.heat-fs .heat-monitor-checks,.tile.heat-fs .heat-monitor-guide,.tile.heat-fs .heat-monitor-log{flex:1 1 auto;min-height:280px;align-self:stretch}
+.tile.heat-fs .heat-temp-main,.tile.heat-fs .heat-energy-main,.tile.heat-fs .heat-cop-main{height:100%;min-height:0;grid-template-rows:minmax(0,1fr) auto}
+.tile.heat-fs .heat-temp-canvas,.tile.heat-fs .heat-energy-canvas,.tile.heat-fs .heat-cop-canvas{height:100%;min-height:0}
+.tile.heat-fs .heat-temp-svg,.tile.heat-fs .heat-energy-svg,.tile.heat-fs .heat-cop-svg{height:100%;min-height:420px}
+.tile.heat-fs .heat-temp-y,.tile.heat-fs .heat-energy-y,.tile.heat-fs .heat-cop-y,.tile.heat-fs .heat-cop-y-out{align-self:stretch}
+.tile.heat-fs .heat-lane-track{height:28px}
+@media(pointer:coarse),(hover:none){.heat-fs-btn{width:44px;height:44px}.heat-fs-btn svg{width:18px;height:18px}}
+.heat-temp-chart,.heat-energy-chart,.heat-cop-chart,.heat-chart{gap:12px;padding-inline:11px 11px}
+.heat-temp-chart .card-body,.heat-energy-chart .card-body,.heat-cop-chart .card-body,.heat-chart .card-body{width:calc(100% + 10px);margin-inline:-5px}
+.heat-chart-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;width:100%}
+.heat-chart-tools .heat-temp-readout,.heat-chart-tools .heat-cop-readout,.heat-chart-tools .heat-energy-readout{flex:1 1 12rem;min-width:0;margin:0}
+.heat-temp-legend{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:12px;color:var(--muted);justify-content:flex-end;flex:0 1 auto;min-width:0}
+.heat-temp-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;background:currentColor}
+.heat-temp-legend [data-key=outdoor]{color:var(--heat-out)}
+.heat-temp-legend [data-key=outlet]{color:var(--heat-comp)}
+.heat-temp-legend [data-key=inlet]{color:var(--heat-defrost)}
+.heat-temp-plot{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:4px;width:100%;touch-action:none;cursor:crosshair}
+.heat-temp-y{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding:2px 0 26px;font-size:10.5px;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:450}
+.heat-temp-main{min-width:0;display:grid;gap:6px}
+.heat-temp-canvas{position:relative;width:100%}
+.heat-temp-canvas .heat-guide{top:0;bottom:0;height:auto}
+.heat-temp-svg{display:block;width:100%;height:200px;overflow:visible;color:var(--muted)}
+.heat-temp-svg .grid{stroke:color-mix(in srgb,var(--muted) 28%,transparent);stroke-width:1;stroke-dasharray:3 5;vector-effect:non-scaling-stroke}
+.heat-temp-svg .grid.v{stroke:color-mix(in srgb,var(--muted) 20%,transparent);stroke-dasharray:2 6}
+.heat-temp-svg .series{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.heat-temp-svg .series[data-key=outdoor]{stroke:var(--heat-out)}
+.heat-temp-svg .series[data-key=outlet]{stroke:var(--heat-comp)}
+.heat-temp-svg .series[data-key=inlet]{stroke:var(--heat-defrost)}
+.heat-temp-svg .now-line{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 4;opacity:.75}
+.heat-temp-x{display:flex;justify-content:space-between;font-size:11px;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:450}
+.heat-temp-readout{min-height:1.35em;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.heat-temp-readout strong{color:var(--ink);font-weight:550}
+.heat-scrub-readout{min-height:1.35em;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.heat-scrub-readout strong{color:var(--ink);font-weight:550}
+.heat-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 28px;width:100%;margin-top:2px}
+.heat-stats .device-rows{margin:0}
+.heat-stats-title{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:550;margin:0 0 6px;color:var(--ink)}
+.heat-stats-title svg{width:15px;height:15px;color:var(--symbol);flex:none}
+.heat-stats [data-key=compressor] .heat-stats-title svg{color:var(--heat-comp)}
+.heat-stats [data-key=defrost] .heat-stats-title svg{color:var(--heat-defrost)}
+.heat-plot{position:relative;display:grid;gap:14px;width:100%;touch-action:none;cursor:crosshair}
+.heat-lane,.heat-axis-row{display:grid;grid-template-columns:minmax(88px,120px) minmax(0,1fr);column-gap:8px;align-items:center}
+.heat-lane-meta{min-width:0}
+.heat-lane-meta b{display:flex;align-items:center;gap:6px;font-weight:550;font-size:13px;letter-spacing:-.01em}
+.heat-lane-meta b svg{width:15px;height:15px;color:var(--symbol);flex:none}
+.heat-lane-meta small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.heat-lane.on .heat-lane-meta b{color:var(--accent)}
+.heat-lane[data-key=compressor] .heat-lane-meta b svg{color:var(--heat-comp)}
+.heat-lane[data-key=defrost] .heat-lane-meta b svg{color:var(--heat-defrost)}
+.heat-lane-track{position:relative;height:22px;border-radius:9px;background:var(--low);box-shadow:var(--sunken-sm);overflow:hidden}
+.heat-lane-track i{position:absolute;top:3px;bottom:3px;border-radius:0;background:var(--heat-comp);min-width:3px;opacity:.92;transition:filter .15s,opacity .15s}
+.heat-lane-track i:hover,.heat-lane-track i:focus-visible{opacity:1;filter:brightness(1.08);outline:none;z-index:2}
+.heat-lane[data-key=defrost] .heat-lane-track i{background:var(--heat-defrost)}
+.heat-axis-wrap{position:relative;min-height:28px;padding-top:6px}
+.heat-axis{position:relative;height:18px;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.heat-axis span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+.heat-axis span[data-edge=start]{transform:none}
+.heat-axis span[data-edge=end]{transform:translateX(-100%)}
+.heat-guide{position:absolute;top:0;width:0;border-left:1.5px dashed color-mix(in srgb,var(--accent) 70%,transparent);pointer-events:none;z-index:3;opacity:0;transition:opacity .12s}
+.heat-guide[data-on]{opacity:1}
+.heat-guide.heat-now{border-left:1.5px solid var(--accent);opacity:.85}
+.heat-guide.heat-now::after{content:attr(data-label);position:absolute;top:-2px;left:6px;font-size:10px;font-weight:550;color:var(--accent);white-space:nowrap}
+@media(max-width:950px){.heat-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.heat-rooms{grid-template-columns:1fr}.heat-lane,.heat-axis-row{grid-template-columns:1fr}.heat-axis-row .heat-lane-meta{display:none}}
 
 /* ---------- wejście do pokoju: kafelki wyrastają z wklęsłego kółka ---------- */
 /* ten sam efekt na każdej zakładce z górnego menu (sekcje .inner) */
@@ -650,6 +919,37 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .card-list .round:disabled{opacity:.35}
 .card-list .toggle{margin-right:0;width:38px;height:38px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.scene svg{opacity:1;transform:none}.scene .beam,.room-banner .drawing{stroke-dashoffset:0}.signal-progress{display:none}}
+
+/* ---------- tablet / ekran dotykowy: większe cele i wygodniejszy scrub ---------- */
+@media (pointer:coarse),(hover:none){
+  .aura{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px));-webkit-text-size-adjust:100%}
+  .nav button{min-height:44px;padding:10px 16px}
+  .theme,.settings-shortcut{width:44px;height:44px}
+  .quiet{min-height:44px;padding:9px 15px}
+  .mini{min-height:44px;padding:0 16px}
+  .heat-range .mini,.heat-monitor-tabs .mini{min-height:44px;padding:9px 14px;font-size:13px}
+  .round{width:44px;height:44px}
+  .ac-step .round,.entity-extra .round,.heat-log-nav .round{width:44px;height:44px}
+  .toggle{width:44px;height:44px}
+  .tab-toggles .toggle,.card-list .toggle{width:44px;height:44px}
+  .bulb{width:48px;height:48px}
+  .bulb::after{content:'';position:absolute;inset:-6px;border-radius:50%}
+  .preset{min-height:44px}
+  .ac-modes .preset{min-height:44px;padding:10px 14px}
+  .room-strip{bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:8px}
+  .room-strip button{min-height:44px;padding:10px 16px}
+  .pick-opt{min-height:48px}
+  .dim,.cover-pos{height:28px;touch-action:none}
+  .heat-lane-track{height:28px}
+  .heat-plot,.heat-temp-plot,.heat-energy-plot,.heat-cop-plot{touch-action:none;-webkit-user-select:none;user-select:none}
+  .heat-temp-svg,.heat-energy-svg,.heat-cop-svg{min-height:220px}
+}
+@media (pointer:coarse) and (min-width:700px) and (max-width:1180px){
+  .aura{padding-inline:max(18px,calc((100% - 1192px)/2))}
+  .overview,.cards,.entity-grid{gap:16px}
+  .heat-pair{gap:16px}
+  .heat-range{gap:8px}
+}
 `;
 
 const glyphs = {
@@ -666,19 +966,26 @@ const glyphs = {
   kitchen:'M4 3v7a3 3 0 0 0 6 0V3 M7 3v18 M17 3c-2 2-3 6-3 10h4V3z M18 13v8', bed:'M3 6v14m18-7v7 M3 13h18v5H3 M6 13V9h5v4 M11 9h7a3 3 0 0 1 3 3v1',
   bath:'M3 12h18v3a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z M5 12V5a2 2 0 0 1 4 0 M7 19l-1 2m11-2 1 2', wash:'M4 3h16v18H4z M4 8h16 M7 5.5h1m3 0h1 M16 14.5a4 4 0 1 1-8 0 4 4 0 0 1 8 0z',
   door:'M3 21h18 M6 21V4h12v17 M10 13h1', weather:'M5 17a4 4 0 1 1 1-8 6 6 0 0 1 11 2 3 3 0 0 1 0 6z',
-  moon:'M20 15A8.5 8.5 0 0 1 9 4a8.5 8.5 0 1 0 11 11z', sun:'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M12 2v2m0 16v2M2 12h2m16 0h2 M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2',
+  moon:'M20 15A8.5 8.5 0 0 1 9 4a8.5 8.5 0 1 0 11 11z', mute:'M11 5 6 9H3v6h3l5 4V5z M22 9l-6 6m0-6 6 6',
+  limit:'m13 2-8 11h6.5L10.5 22l8-11H12z M4 4l16 16',
+  sun:'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M12 2v2m0 16v2M2 12h2m16 0h2 M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2',
   power:'M12 2v9 M7 5a8 8 0 1 0 10 0', arrow:'M5 12h14m-6-6 6 6-6 6', sensor:'M3 12h4l3-7 4 14 3-7h4', device:'M4 5h16v12H4z M8 21h8m-4-4v4',
-  fan:'M12 12c-6 0-8-5-4-7 3-1 5 2 4 7 4-4 9-3 8 1-1 4-5 3-8-1-1 6-5 8-7 4-1-3 2-5 7-4z', water:'M12 3c2 4 6 7 6 12a6 6 0 0 1-12 0c0-5 4-8 6-12z',
+  fan:'M12 12c-6 0-8-5-4-7 3-1 5 2 4 7 4-4 9-3 8 1-1 4-5 3-8-1-1 6-5 8-7 4-1-3 2-5 7-4z',
+  hpump:'M4 8h16v11H4z M8 8V5.5h8V8 M12 14.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M12 11.5h.01 M7 16.5h2.2m2.8 0H14m2.8 0H19',
+  water:'M12 3c2 4 6 7 6 12a6 6 0 0 1-12 0c0-5 4-8 6-12z',
   bell:'M4 18h16l-2-4V9a6 6 0 0 0-12 0v5z M10 21h4', spark:'M12 3v4m0 10v4M3 12h4m10 0h4 M6 6l2.5 2.5m7 7L18 18M6 18l2.5-2.5m7-7L18 6',
   tree:'M12 3 6 10h3l-5 6h16l-5-6h3z M12 16v5', sunrise:'M3 18h18 M7 18a5 5 0 0 1 10 0 M12 4v4 M5 9l2 2m12-2-2 2',
   settings:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15l1.6 1.2-2 3.5-1.9-.8a7 7 0 0 1-1.6.9L15.2 22h-4l-.3-2.2a7 7 0 0 1-1.6-.9l-1.9.8-2-3.5L7 15a7 7 0 0 1 0-1.9L5.4 12l2-3.5 1.9.8a7 7 0 0 1 1.6-.9L11.2 6h4l.3 2.2a7 7 0 0 1 1.6.9l1.9-.8 2 3.5-1.6 1.2a7 7 0 0 1 0 2z',
   fire:'M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 4 0-3 0-5 0-7z',
+  floor:'M3 20h18 M5 17c2.2-2.4 3.8 2.4 6 0s3.8 2.4 6 0 M5 12.5c2.2-2.4 3.8 2.4 6 0s3.8 2.4 6 0 M5 8c2.2-2.4 3.8 2.4 6 0s3.8 2.4 6 0',
   flag:'M5 21V3.5 M5 4h14v9H5 M5 4h3.5v3H5zM12 4h3.5v3H12zM8.5 7H12v3H8.5zM15.5 7H19v3h-3.5zM5 10h3.5v3H5zM12 10h3.5v3H12z', trophy:'M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M8 21h8 M9 17h6v4H9z',
   bin:'M6.6 8h10.8l-1 11.9a1.8 1.8 0 0 1-1.8 1.6H9.4a1.8 1.8 0 0 1-1.8-1.6z M4.6 8h14.8 M9.6 8V5.6c0-.7.5-1.2 1.2-1.2h2.4c.7 0 1.2.5 1.2 1.2V8 M10.4 11.4v6.4M13.6 11.4v6.4',
   rain:'M5 13a4 4 0 1 1 1-8 6 6 0 0 1 11 2 3 3 0 0 1 0 6z M8 16l-1 4m5-4-1 4m5-4-1 4', snow:'M5 13a4 4 0 1 1 1-8 6 6 0 0 1 11 2 3 3 0 0 1 0 6z M8 17.5h.01M12 19.5h.01M16 17.5h.01M10 21.5h.01M14 21.5h.01',
   storm:'M5 13a4 4 0 1 1 1-8 6 6 0 0 1 11 2 3 3 0 0 1 0 6z M12 14l-2 4h4l-2 4', fog:'M4 8h16M3 12h18M5 16h14M7 20h10', wind:'M3 8h11a3 3 0 1 0-3-3 M3 12h16a3 3 0 1 1-3 3 M3 16h8',
   partly:'M8 3v1.5M3.5 5.5l1 1M2 10h1.5 M12.5 9.5A4 4 0 0 0 5 11.5 M9 20a4 4 0 1 1 1-8 5 5 0 0 1 9 2 3 3 0 0 1 0 6z', clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M12 7v5l3 2',
-  film:'M4 5h16v14H4z M8 5v14m8-14v14 M4 9h4m8 0h4M4 15h4m8 0h4', out:'M14 4h5v16h-5 M10 8l-4 4 4 4 M6 12h10',
+  film:'M4 5h16v14H4z M8 5v14m8-14v14 M4 9h4m8 0h4M4 15h4m8 0h4',   out:'M14 4h5v16h-5 M10 8l-4 4 4 4 M6 12h10',
+  expand:'M15 3h6v6 M9 21H3v-6 M21 3l-7 7 M3 21l7-7',
+  compress:'M4 14h6v6 M14 4h6v6 M14 10l7-7 M3 21l7-7',
 };
 const art = {
   bins:'M61 44h29l4 5H57z M68 44v-4h15v4 M61 49l3 24h23l3-24 M70 54v14m9-14v14 M65 76a3 3 0 1 0 6 0a3 3 0 1 0-6 0'
@@ -785,6 +1092,57 @@ const EN = {
   'Aktywne obiegi':'Active circuits','Pompa obiegowa':'Circulation pump','pracuje':'running','stop':'stopped','grzejnik':'radiator','Podłogówka':'Floor heating','włączona':'on','wył.':'off','Dodaj pokoje w „heating_page → rooms”.':'Add rooms under “heating_page → rooms”.',
   'Stuknij ponownie, aby ustawić.':'Tap again to apply.','Tryb zmienia termostaty dopiero po drugim stuknięciu.':'A mode changes the thermostats only on the second tap.','koszt':'cost','Tryb ogrzewania':'Heating mode','Praca kotła dziś':'Boiler runtime today','według kotła':'from the boiler',
   'według żądań termostatu':'from thermostat demand','pokoje proszą o ciepło':'rooms calling for heat','Pokoje proszą o ciepło':'Rooms calling for heat','stan wg: {s}':'status from: {s}','Tryb systemu':'System mode','czuwa':'standby',
+  'Kompresor':'Compressor','Odmrażanie':'Defrost','Kompresor i odmrażanie':'Compressor and defrost','odmraża':'defrosting','Odmraża':'Defrosting','Odmraża pompę':'Defrosting the pump','Grzeje pokoje':'Heating rooms','Grzeje wodę':'Heating water','dziś {t}':'today {t}','od północy':'since midnight',
+  'Przesuń po osi, żeby zobaczyć stan.':'Drag along the timeline to see the state.','{a}–{b} · {d}':'{a}–{b} · {d}','jeszcze nie':'not yet',
+  'Czas pracy dziś':'Runtime today','Cykle dziś':'Cycles today','Czas pracy':'Runtime','Cykle':'Cycles','Najdłuższy cykl':'Longest cycle','Udział w dniu':'Share of the day','cykl':'cycle','cykle':'cycles','cykli':'cycles','brak cykli':'no cycles',
+  'Poprzedni dzień':'Previous day','Następny dzień':'Next day',
+  'powrót':'return','zasilanie':'flow','Pompa ciepła':'Heat pump','Temperatury dziś':'Temperatures today','Temperatura dziś':'Temperature today','Przesuń po osi, żeby zobaczyć temperatury.':'Drag along the timeline to see the temperatures.',
+  'Tryb cichy':'Silent mode','tryb cichy':'silent mode','Błąd pompy':'Heat pump fault','Przepływ':'Flow rate','Energia dziś':'Energy today','ΔT':'ΔT','pauza – grzanie CWU':'paused – heating DHW','grzeje – pompa pracuje':'heating – heat pump on','spada':'falling','rośnie':'rising','stabilnie':'steady',
+  'Energia':'Energy','Temperatury':'Temperatures','Przesuń po osi, żeby zobaczyć zużycie.':'Drag along the chart to see usage.','Suma {n} dni':'{n}-day total','Średnio / dzień':'Daily average','Zakres':'Range','Pełny ekran':'Fullscreen','Zamknij pełny ekran':'Close fullscreen','3 dni':'3 days','7 dni':'7 days','14 dni':'14 days','30 dni':'30 days',
+  'COP':'COP','Średni COP':'Average COP','Najwyższy':'Highest','Najniższy':'Lowest','Przesuń po osi, żeby zobaczyć COP.':'Drag along the chart to see COP.','szacunek z ciepła / energii':'estimate from heat / energy',
+  'Monitor pompy':'Pump monitor','Wszystko OK':'All clear','Wymaga uwagi':'Needs attention','Alarm':'Alarm',
+  'Wszystkie parametry w normie. Pompa pracuje optymalnie.':'All parameters look fine. The pump is running optimally.',
+  'Alarm: {d}':'Alarm: {d}','Wykryto krytyczny problem.':'A critical issue was detected.',
+  'Uwaga: {d}.':'Warning: {d}.','Uwaga: {n} sygnałów wymaga sprawdzenia.':'Warning: {n} signals need a check.',
+  'Brak błędu':'No fault','Czujnik błędu jest aktywny':'The fault sensor is active','Czujnik błędu spokojny':'The fault sensor is clear',
+  'Sensory online':'Sensors online','Kluczowe encje odpowiadają':'Key entities are responding',
+  '{n} z kluczowych sensorów niedostępnych':'{n} of the key sensors are unavailable',
+  'Brak przepływu':'No flow','Kompresor pracuje przy przepływie {v}':'Compressor running with flow {v}',
+  'Niski ΔT':'Low ΔT','Wysoki ΔT':'High ΔT','ΔT w normie':'ΔT in range',
+  'ΔT {v} · za niski przy grzaniu':'ΔT {v} · too low while heating','ΔT {v} · za wysoki przy grzaniu':'ΔT {v} · too high while heating',
+  'Częstotliwość':'Frequency','Kompresor on, lecz {v} Hz':'Compressor on, but {v} Hz',
+  'Bardzo niski COP':'Very low COP','Niski COP':'Low COP','COP {v} przy łagodnej pogodzie':'COP {v} in mild weather',
+  'Krótkie cykle':'Short cycling','{n} cykli, najdłuższy {t}':'{n} cycles, longest {t}','Cykle kompresora':'Compressor cycles',
+  'Dużo odmrażania':'Excessive defrost','{s}% dnia · {n} cykli':'{s}% of the day · {n} cycles','{s}% dnia':'{s}% of the day',
+  'Kompresor bez obiegów':'Compressor without circuits','Obiegi wyłączone, a kompresor pracuje':'Circuits are off, but the compressor is running',
+  'Zgodność obiegów':'Circuit match','Obiegi uzbrojone':'Circuits armed','{n} min':'{n} min',
+  'Przegląd':'Overview','Kontrole':'Checks','Historia':'History','Progi':'Thresholds','Zakładki monitora':'Monitor tabs',
+  'Dziennik zdarzeń':'Event log','Brak naruszeń progów dziś.':'No threshold breaches today.',
+  'Brak naruszeń progów w tym dniu.':'No threshold breaches on this day.',
+  'Pełna lista w trybie pełnoekranowym.':'Full list in fullscreen.',
+  'Wczytuję dziennik…':'Loading the log…','Krótki cykl kompresora':'Short compressor cycle',
+  'poniżej progu {t}':'below {t} threshold','Odmrażanie ponad próg':'Defrost over threshold',
+  'cykl {n}':'cycle {n}',
+  'Jak liczymy wynik':'How the score is calculated','Pokaż opis wyniku':'Show score explanation','Ukryj opis':'Hide explanation','Pokaż opis: {n}':'Show explanation: {n}',
+  'Stuknij wynik, check albo metrykę, żeby zobaczyć progi i sposób analizy.':'Tap the score, a check or a metric to see thresholds and how it is analysed.',
+  'Wynik startuje od 100. Każdy alarm odejmuje 40, każde ostrzeżenie 15. Brak sensora nie karze wyniku. Status: OK od 80 bez alarmów, Uwaga poniżej 80 albo przy ostrzeżeniu, Alarm przy błędzie krytycznym albo wyniku poniżej 50.':'The score starts at 100. Each alarm subtracts 40, each warning 15. A missing sensor does not lower the score. Status: OK from 80 with no alarms, Needs attention below 80 or with a warning, Alarm on a critical fault or a score below 50.',
+  'Progi wyniku':'Score thresholds','OK od {ok}':'OK from {ok}','Uwaga poniżej {ok}':'Attention below {ok}','Alarm poniżej {alarm}':'Alarm below {alarm}','Kara za alarm':'Alarm penalty','Kara za ostrzeżenie':'Warning penalty',
+  'Czujnik błędu pompy':'Heat pump fault sensor','Encja':'Entity','Odczytujemy skonfigurowaną encję błędu. Stan „on” / aktywny problem = alarm. Brak aktywnego błędu = OK.':'We read the configured fault entity. State “on” / active problem = alarm. No active fault = OK.',
+  'Dostępność sensorów':'Sensor availability','Sprawdzamy kluczowe encje z heating_page (kompresor, błąd, przepływ, ΔT, COP…). Jeśli któraś jest unavailable / unknown, pojawia się ostrzeżenie — bez kary za brak wpisu w YAML.':'We check key heating_page entities (compressor, fault, flow, ΔT, COP…). If one is unavailable / unknown, a warning appears — missing YAML entries are not penalised.',
+  'Niedostępne sensory':'Unavailable sensors',
+  'Przepływ wody':'Water flow','Gdy kompresor pracuje, przepływ powinien być powyżej minimum. Zerowy lub bardzo niski przepływ przy włączonym kompresorze to alarm (ryzyko braku obiegu).':'While the compressor is running, flow should stay above the minimum. Zero or very low flow with the compressor on is an alarm (risk of no circulation).',
+  'Minimum przepływu':'Minimum flow','Teraz':'Now',
+  'Różnica temperatur':'Temperature difference','ΔT = temperatura zasilania − powrót. Przy aktywnym grzaniu zbyt niski ΔT sugeruje słabe oddawanie ciepła, zbyt wysoki — za mały przepływ albo złą regulację. Poza grzaniem pokazujemy wartość bez kary.':'ΔT = flow temperature − return. While heating, a ΔT that is too low suggests weak heat delivery; too high suggests low flow or poor control. Outside heating we show the value without a penalty.',
+  'Zakres ΔT przy grzaniu':'ΔT range while heating','Min':'Min','Max':'Max',
+  'Częstotliwość kompresora':'Compressor frequency','Bierzemy odczyt Hz. Jeśli kompresor jest włączony, a częstotliwość wynosi 0 Hz lub mniej, to ostrzeżenie (stan niespójny).':'We read the Hz value. If the compressor is on but frequency is 0 Hz or less, that is a warning (inconsistent state).',
+  'Próg ostrzeżenia':'Warning threshold','do {v} Hz przy włączonym kompresorze':'up to {v} Hz while compressor is on',
+  'Współczynnik COP':'COP factor','COP to ciepło / energia (encja COP albo heat_energy / energy). Poniżej progu alarmu = alarm. Przy temperaturze zewnętrznej od progu „łagodnej pogody” COP poniżej progu ostrzeżenia = ostrzeżenie.':'COP is heat / energy (COP entity or heat_energy / energy). Below the alarm threshold = alarm. When outdoor temperature is at or above the mild-weather floor, COP below the warning threshold = warning.',
+  'COP ostrzeżenie':'COP warning','COP alarm':'COP alarm','Łagodna pogoda od':'Mild weather from','poniżej {v}':'below {v}',
+  'Krótkie cykle kompresora':'Compressor short cycling','Z historii dnia: jeśli jest dużo cykli i najdłuższy jest krótszy niż próg, uznajemy to za short-cycling (częste starty męczą sprężarkę).':'From today’s history: many cycles with the longest shorter than the threshold count as short-cycling (frequent starts wear the compressor).',
+  'Min. liczba cykli':'Min. cycle count','Max. długość cyklu':'Max. cycle length',
+  'Udział odmrażania':'Defrost share','Z historii odmrażania liczymy udział w dniu i liczbę cykli. Za dużo odmrażania = ostrzeżenie (wilgoć, niska temperatura zewnętrzna albo problem z odszranianiem).':'From defrost history we compute the share of the day and cycle count. Too much defrosting = warning (humidity, low outdoor temperature, or a defrost issue).',
+  'Max. udział dnia':'Max. share of day','Max. cykle odmrażania':'Max. defrost cycles',
+  'Zgodność z obiegami':'Match with circuits','Jeśli wszystkie obiegi ze switchami są wyłączone (pompa „nieuzbrojona”), a kompresor nadal pracuje — ostrzeżenie o niespójnym stanie.':'If every switched circuit is off (pump not armed) but the compressor is still running — a warning about an inconsistent state.',
   // ustawienia
   'Jasny':'Light','Ciemny':'Dark','Jak w systemie':'System','Ten ekran':'This screen','Te ustawienia zapamiętuje to urządzenie. Inne ekrany mają własny wybór.':'These settings are remembered on this device. Other screens keep their own choice.','Język':'Language','Jakość powietrza':'Air quality','jakość powietrza':'air quality','Bardzo dobra':'Very good','Dobra':'Good','Umiarkowana':'Moderate','Dostateczna':'Sufficient','Zła':'Poor','Bardzo zła':'Very poor','Indeks':'Index','Menu':'Menu','Górne':'Top','Boczne':'Side','Dolne':'Bottom','Więcej':'More','Zwiń':'Close','Animacje':'Animations','Zawsze':'Always','Stop po {n} min bez dotyku':'Stop after {n} min without touch','Stop po {n} s bez dotyku':'Stop after {n} s without touch','Wyłączone':'Off','Jak w Home Assistant':'Same as Home Assistant','Pulpit':'Dashboard',
   'Pokoje i urządzenia zmieniasz w konfiguracji karty (lista „rooms”).':'Rooms and devices are set in the card configuration (the “rooms” list).','Pulpit może zmieniać tylko administrator.':'Only an administrator can change the dashboard.','Edytuj pulpit':'Edit dashboard','Pokaż menu HA':'Show HA menu',
@@ -803,7 +1161,7 @@ const EN = {
 };
 // języki spoza kodu (i18n/<kod>.json): przy budowaniu w to miejsce trafiają słowniki {nazwa, locale, and, wind, plural,
 // countries, strings}; w src zostaje pusty obiekt. Tekst bez tłumaczenia w danym języku pokazuje się po angielsku.
-const I18N = {"ro":{"name":"Română","locale":"ro-RO","and":"și","wind":["N","NE","E","SE","S","SV","V","NV"],"plural":"ro","countries":{"Australia":"Australia","China":"China","Japan":"Japonia","Bahrain":"Bahrain","Saudi Arabia":"Arabia Saudită","USA":"SUA","United States":"SUA","Italy":"Italia","Monaco":"Monaco","Spain":"Spania","Canada":"Canada","Austria":"Austria","UK":"Marea Britanie","United Kingdom":"Marea Britanie","Belgium":"Belgia","Hungary":"Ungaria","Netherlands":"Țările de Jos","Azerbaijan":"Azerbaidjan","Singapore":"Singapore","Mexico":"Mexic","Brazil":"Brazilia","Qatar":"Qatar","UAE":"EAU","Abu Dhabi":"Abu Dhabi"},"strings":{"Widoki dashboardu":"Secțiuni","Dom":"Acasă","Pokoje":"Camere","Klimat":"Climă","Ogrzewanie":"Încălzire","Pogoda":"Vreme","Energia":"Energie","Ochrona":"Securitate","Kosze":"Coșuri","Ustawienia":"Setări","Formuła 1":"Formula 1","Status domu":"Starea casei","Aktualny czas":"Ora curentă","Pokaż zdarzenie lub stan domu":"Arată evenimentul sau starea casei","Pobór prądu":"Consum de curent","Zamknij podgląd":"Închide previzualizarea","Zamknij podgląd zdarzenia":"Închide previzualizarea evenimentului","Sceny":"Scene","Teraz":"Acum","Wszystkie pokoje":"Toate camerele","Ostatnie zdarzenia":"Evenimente recente","Przełącz pokój":"Schimbă camera","Zamknij":"Închide","Spokojnej nocy":"Noapte bună","Dzień dobry":"Bună dimineața","Miłego popołudnia":"Bună ziua","Dobry wieczór":"Bună seara","Bez pokoju":"Fără cameră","Wykryto alarm":"Alarmă detectată","wł.":"aprinse","grzeje":"încălzește","Kosze dziś":"Coșuri azi","Kosze jutro":"Coșuri mâine","Światła":"Lumini","Ogrzewanie pracuje":"Încălzirea funcționează","Stan urządzeń i pomieszczeń":"Starea dispozitivelor și a camerelor","Uwaga":"Atenție","Dom odpoczywa":"Casa se odihnește","Dom pracuje":"Casa este activă","Spokojnie":"Totul liniștit","{n} w pokojach":"{n} în camere","światło":"lumină","światła":"lumini","świateł":"lumini","Zgaś wszystkie":"Stinge tot","Zapal wszystkie":"Aprinde tot","tanio":"ieftin","średnio":"mediu","drogo":"scump","Brak czujnika mocy":"Fără senzor de putere","czujnik":"senzor","czujniki":"senzori","czujników":"senzori","Okna zamknięte":"Ferestre închise","Pozostałe okna zamknięte":"Celelalte ferestre sunt închise","Brak odczytu okien":"Fără citiri pentru ferestre","Brak odczytu":"Fără citire","i {n} więcej":"și încă {n}","Pokaż":"Arată","Brak termostatu":"Fără termostat","wyłączone":"oprit","cel":"țintă","Obniż temperaturę":"Scade temperatura","Podwyższ temperaturę":"Crește temperatura","Zgaszone":"Stinse","Brak urządzeń":"Fără dispozitive","encja":"entitate","encje":"entități","encji":"entități","Otwórz":"Deschide","Zgaś światła":"Stinge luminile","Zapal światła":"Aprinde luminile","Brak pomieszczeń. Dodaj listę „rooms” w konfiguracji karty.":"Nicio cameră. Adaugă o listă „rooms” în configurația cardului.","Dane demonstracyjne":"Date demonstrative","Połączono z HA":"Conectat la HA","Brak połączenia":"Fără conexiune","Włącz jasny motyw":"Comută la tema luminoasă","Włącz ciemny motyw":"Comută la tema întunecată","pomieszczenie":"cameră","pomieszczenia":"camere","pomieszczeń":"camere","pomieszczeniu":"cameră","pomieszczeniach":"camere","{n} wł. świateł":"{n} lumini aprinse","wszystkie światła zgaszone":"toate luminile sunt stinse","Brak połączenia z Home Assistantem":"Fără conexiune la Home Assistant","Zdarzenie":"Eveniment","Energia · na żywo":"Energie · în direct","Stan domu":"Starea casei","Chwilowy pobór mocy domu":"Consumul curent al casei","Brak encji":"Fără entitate","Brak encji w HA":"Entitatea nu a fost găsită în HA","O":"La","Ostatnio":"Ultima dată","Wykryto":"Detectat","Wykryto obecność":"Prezență detectată","Brak wykrycia":"Nimic detectat","Brak stanu":"Fără stare","Niedostępne":"Indisponibil","Nieznany stan":"Stare necunoscută","Wł.":"Pornit","Wył.":"Oprit","Grzanie":"Încălzire","Chłodzenie":"Răcire","Grzanie i chłodzenie":"Încălzire/răcire","Bezczynne":"Inactiv","Grzeje":"Încălzește","Chłodzi":"Răcește","Osuszanie":"Dezumidificare","Nawiew":"Doar ventilator","Otwarte":"Deschis","Zamknięte":"Închis","Zamknięty":"Blocat","Odblokowany":"Deblocat","Rozbrojony":"Dezarmat","Uzbrojony w domu":"Armat – acasă","Uzbrojony poza domem":"Armat – plecat","Tryb nocny":"Armat – noapte","Odtwarzanie":"Redare","Wstrzymane":"În pauză","W domu":"Acasă","Poza domem":"Plecat","W stacji":"În stație","Sprząta":"Curăță","Wraca":"Se întoarce","Aktywne":"Activ","Zakończone":"Finalizat","Czuwanie":"Standby","Doskonała":"Excelentă","Dobra":"Bună","Umiarkowana":"Moderată","Słaba":"Slabă","Bardzo słaba":"Foarte slabă","Zakończony":"Finalizat","Błąd":"Eroare","Pracuje":"Funcționează","Drukuje":"Se imprimă","Przygotowanie":"Se pregătește","Pauza":"Pauză","Gotowe":"Gata","Noc":"Noapte","Urlop":"Vacanță","Uzbrojony":"Armat","Uzbrajanie":"Se armează","Oczekuje":"În așteptare","Pochmurno":"Înnorat","Częściowe zachmurzenie":"Parțial înnorat","Deszcz":"Ploaie","Ulewa":"Ploaie torențială","Słonecznie":"Însorit","Pogodna noc":"Noapte senină","Śnieg":"Ninsoare","Mgła":"Ceață","Wietrznie":"Vânt","Wyjątkowe warunki":"Condiții excepționale","Grad":"Grindină","Burza":"Furtună","Burza z deszczem":"Furtună cu ploaie","Deszcz ze śniegiem":"Lapoviță","Wietrznie, chmury":"Vânt și nori","Zasilanie":"Alimentare","Jasność":"Luminozitate","{on} z {n} wł.":"{on} din {n} aprinse","Multimedia":"Multimedia","Czujniki":"Senzori","Urządzenia":"Dispozitive","Urządzenie":"Dispozitiv","Ten pokój nie ma jeszcze przypisanych urządzeń w konfiguracji karty.":"Această cameră nu are încă dispozitive atribuite în configurația cardului.","Dodaj listę „rooms” w konfiguracji karty, aby wybrać urządzenia tego pokoju.":"Adaugă o listă „rooms” în configurația cardului pentru a alege dispozitivele acestei camere.","Odtwórz / pauza":"Redare / pauză","Ciszej":"Volum mai mic","Głośniej":"Volum mai mare","Pełny":"Plin","Tak":"Da","Nie":"Nu","Stan":"Stare","Etap":"Etapă","Pozostało":"Rămas","Postęp":"Progres","Koniec":"Se termină","Warstwa":"Strat","Warstw":"Straturi","Zadanie":"Lucrare","Dysza":"Duză","Dysza · cel":"Duză · țintă","Stół":"Platformă","Stół · cel":"Platformă · țintă","Filtr":"Filtru","Porcje":"Porții","Wizyty dziś":"Vizite azi","Waga kota":"Greutatea pisicii","Czas wizyty":"Durata vizitei","Użycia":"Utilizări","Ostatnia porcja":"Ultima porție","Bateria":"Baterie","Pojemnik":"Recipient","Zbiornik wody":"Rezervor de apă","Temperatura":"Temperatură","Czyszczenie":"Curățare","Nakarm":"Hrănește","Wstrzymaj":"Pauză","Wznów":"Reia","Zatrzymaj":"Oprește","Światło":"Lumină","wilgotność":"umiditate","okno otwarte":"fereastră deschisă","Średnio {t} w {n}":"Medie {t} în {n}","Brak odczytów temperatury":"Fără citiri de temperatură","Na zewnątrz":"Afară","Pomieszczenia":"Camere","Termostaty i klimatyzacja":"Termostate și aer condiționat","Moc teraz":"Putere acum","Prąd dziś":"Curent azi","Koszt":"Cost","Wczoraj":"Ieri","Opłata stała":"Taxă fixă","Cena prądu":"Prețul curentului","Następna":"Următorul","Tanie grzanie":"Încălzire ieftină","Gaz dziś":"Gaz azi","Objętość":"Volum","Stawka":"Tarif","Woda wczoraj":"Apă ieri","Woda":"Apă","Ścieki":"Canalizare","Odczyt":"Citire","dziś":"azi","Dom pobiera teraz {p}":"Casa consumă acum {p}","Zużycie i koszty z liczników":"Consum și costuri din contoare","Liczniki":"Contoare","Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.":"Nu am găsit în Home Assistant entitățile din „energy_page”.","Dodaj sekcję „energy_page” w konfiguracji karty.":"Adaugă o secțiune „energy_page” în configurația cardului.","Wszystko w porządku":"Totul e în regulă","brak odczytu":"fără citire","Niepełne dane":"Date incomplete","Alarm!":"Alarmă!","{n} bez odczytu":"{n} fără citire","słaba bateria":"baterie slabă","słabe baterie":"baterii slabe","słabych baterii":"baterii slabe","Czujniki działają, nie ma alarmów":"Senzorii funcționează, nu sunt alarme","Tryb ochrony":"Mod de securitate","Okna":"Ferestre","Wycieki i czad":"Scurgeri și CO","Ruch i obecność":"Mișcare și prezență","Dzwonek":"Sonerie","Osoba":"Persoană","Ruch":"Mișcare","Kamera wyłączona":"Cameră oprită","Spokój":"Liniște","Kamery":"Camere video","Brak podglądu":"Fără previzualizare","Nagrywa":"Înregistrează","Baterie czujników":"Bateriile senzorilor","Dodaj sekcję „security_page” w konfiguracji karty.":"Adaugă o secțiune „security_page” în configurația cardului.","stan toru":"starea pistei","za {x}":"peste {x}","dzień":"zi","dni":"zile","za {n} godz.":"peste {n} h","za {n} min":"peste {n} min","Sesja":"Sesiune","Na żywo":"În direct","{s} trwa":"{s} este în desfășurare","Runda":"Runda","z":"din","Tydzień wyścigowy":"Săptămâna cursei","Pierwszy trening już blisko":"Primele antrenamente sunt aproape","Pierwszy trening za {x}":"Primele antrenamente peste {x}","Lider {n} +{p} pkt":"Lider {n} +{p} pct","Brak danych":"Fără date","czekam na stan toru":"se așteaptă starea pistei","lider":"lider","Stan toru":"Starea pistei","Okrążenie":"Tur","Do końca":"Până la final","Na torze":"Pe pistă","tor":"pistă","Automatyzacja F1":"Automatizare F1","automatyzacja włączona":"automatizare pornită","automatyzacja wyłączona":"automatizare oprită","otwórz pokój z telewizorem":"deschide camera cu televizorul","Sesja zaraz się zacznie":"Sesiunea începe în curând","trwa":"acum","najbliżej":"următoarea","godz.":"ore","Do wyścigu":"Până la cursă","Wyścig {d} o {h}":"Cursa {d} la {h}","{n} okrążeń":"{n} ture","weekend ze sprintem":"weekend cu sprint","Następny wyścig":"Următoarea cursă","zakończona":"încheiată","runda":"rundă","po {x}":"după {x}","rundzie":"rundă","rundach":"runde","Broni zwycięstwa":"Câștigător en-titre","start z":"start de pe","Ostatni zwycięzcy":"Ultimii câștigători","Pole position → zwycięstwo":"Pole position → victorie","w ostatnich wyścigach tutaj":"în ultimele curse de aici","Nie dojeżdża do mety":"Nu termină cursa","kierowców w ostatnich latach":"dintre piloți în ultimii ani","Obrys toru":"Conturul pistei","deszcz":"ploaie","wiatr":"vânt","Kwalifikacje":"Calificări","Wyścig":"Cursă","Okrążenia":"Ture","Tryb bez spoilerów":"Mod fără spoilere","włączony":"pornit","wyłączony":"oprit","wyścig":"cursă","wyścigi":"curse","wyścigów":"curse","Trening 1":"Antrenament 1","Trening 2":"Antrenament 2","Trening 3":"Antrenament 3","Kwalifikacje do sprintu":"Calificări sprint","Stan na torze":"Situația pe pistă","Pozycje":"Poziții","Dyrekcja wyścigu":"Direcția cursei","Dom w trakcie wyścigu":"Casa în timpul cursei","tylko podgląd":"doar vizualizare","Plan weekendu":"Programul weekendului","Twój czas":"ora ta","Ostatni wyścig":"Ultima cursă","Kierowcy":"Piloți","Zespoły":"Echipe","O torze":"Despre circuit","Pogoda na wyścig":"Vremea la cursă","Szybko":"Pe scurt","Pozycje pojawią się, gdy sesja ruszy.":"Pozițiile apar când pornește sesiunea.","Brak komunikatów.":"Fără mesaje.","Brak planu sesji.":"Fără program de sesiuni.","Brak wyników.":"Fără rezultate.","Wyniki ukryte, bo tryb bez spoilerów jest włączony.":"Rezultatele sunt ascunse, deoarece modul fără spoilere este activ.","Brak klasyfikacji.":"Fără clasament.","Klasyfikacja ukryta, bo tryb bez spoilerów jest włączony.":"Clasamentul este ascuns, deoarece modul fără spoilere este activ.","Brak danych o torze.":"Fără date despre circuit.","Prognoza pojawi się bliżej wyścigu.":"Prognoza apare mai aproape de cursă.","Nie widzę integracji F1 Sensor w Home Assistant.":"Integrarea F1 Sensor nu a fost găsită în Home Assistant.","Zielona flaga":"Steag verde","tor czysty, ścigamy się":"pistă liberă, se concurează","Żółta flaga":"Steag galben","uwaga, zdarzenie na torze":"atenție, incident pe pistă","Podwójna żółta":"Steag galben dublu","niebezpieczeństwo na torze":"pericol pe pistă","Wirtualny SC":"SC virtual","neutralizacja na całym torze":"neutralizare pe toată pista","Koniec VSC":"Sfârșit VSC","zaraz wracamy do ścigania":"în curând se reia cursa","stawka jedzie za samochodem bezpieczeństwa":"plutonul merge în spatele mașinii de siguranță","Czerwona flaga":"Steag roșu","sesja przerwana":"sesiune întreruptă","bezchmurnie":"senin","małe zachmurzenie":"parțial senin","pochmurno":"înnorat","mgła":"ceață","mżawka":"burniță","śnieg":"ninsoare","przelotny deszcz":"averse","burza":"furtună","czarny":"negru","brązowy":"maro","żółty":"galben","metale i tworzywa":"metale și plastic","Własny harmonogram":"Program propriu","zielony":"verde","niebieski":"albastru","szary":"gri","fioletowy":"violet","czerwony":"roșu","{c} kosz":"Coș: {c}","recykling":"reciclabile","odpady ogrodowe":"deșeuri de grădină","odpady spożywcze":"deșeuri alimentare","szkło":"sticlă","papier":"hârtie","odpady zmieszane":"deșeuri menajere","jutro":"mâine","za {n} dni":"peste {n} zile","Najbliższy odbiór {r}":"Următoarea ridicare {r}","Wczytuję harmonogram odbiorów…":"Se încarcă programul de ridicare…","Kalendarz nie ma żadnych przyszłych odbiorów.":"Calendarul nu are ridicări viitoare.","Odbiór jest dziś. Kosze powinny już stać przy drodze.":"Ridicarea este azi. Coșurile ar trebui să fie deja la drum.","Wystaw dziś wieczorem.":"Scoate-le în seara asta.","Co wystawić jako następne":"Ce se scoate următorul","Kolejne terminy pojawią się, gdy rada je opublikuje.":"Următoarele date vor apărea când le publică primăria.","Najbliższe terminy dla każdego kosza":"Următoarea dată pentru fiecare coș","Nadchodzące odbiory":"Ridicări viitoare","Źródło":"Sursă","z kierunku {d}":"dinspre {d}","wg prognozy na tę godzinę":"conform prognozei pentru această oră","Wiatr":"Vânt","Kierunek":"Direcție","Wilgotność":"Umiditate","Punkt rosy":"Punct de rouă","Ciśnienie":"Presiune","Zachmurzenie":"Nebulozitate","Indeks UV":"Indice UV","Widoczność":"Vizibilitate","Słońce":"Soare","wschód":"răsărit","zachód":"apus","Wschód":"Răsărit","Zachód":"Apus","Dziś":"Azi","Jutro":"Mâine","Czekam na prognozę z Home Assistant…":"Se așteaptă prognoza de la Home Assistant…","Najbliższe godziny":"Orele următoare","Kolejne dni":"Zilele următoare","Brak encji pogody w Home Assistant.":"Nicio entitate meteo în Home Assistant.","brak połączenia":"fără conexiune","grzeje – kocioł pracuje":"încălzește – centrala funcționează","temperatura osiągnięta":"temperatură atinsă","zawór {v}otwarty – grzeje":"supapă {v}deschisă – încălzește","zawór {v}otwarty – czeka na kocioł":"supapă {v}deschisă – așteaptă centrala","zawór zamknięty":"supapă închisă","Komfort":"Confort","termostat główny":"termostat principal","Auto: {s} wraca do swojego harmonogramu. Pokoje bez zmian.":"Auto: {s} revine la programul propriu. Camerele rămân neschimbate.","Komfort: {s} {a}°, pozostałe pokoje {b}°.":"Confort: {s} {a}°, celelalte camere {b}°.","Eco: {s} oszczędnie, pozostałe pokoje {b}°.":"Eco: {s} economic, celelalte camere {b}°.","Boost: wszystkie pokoje +{b}° od obecnej zadanej, bez automatycznego powrotu.":"Boost: toate camerele +{b}° peste ținta curentă, fără revenire automată.","{m} ustawiony":"{m} setat","Termostat nie przyjął zmiany.":"Termostatul nu a acceptat schimbarea.","Termostat":"Termostat","Wyłączone":"Oprit","instalacja na żywo":"instalație în direct","Kocioł":"Centrală","Czuwa":"Standby","Żądanie ciepła":"Cerere de căldură","TAK – grzeje":"DA – încălzește","Nie – czuwa":"Nu – standby","Aktywne obiegi":"Circuite active","Pompa obiegowa":"Pompă de circulație","pracuje":"funcționează","stop":"oprită","grzejnik":"calorifer","Podłogówka":"Încălzire în pardoseală","włączona":"pornită","wył.":"oprită","Dodaj pokoje w „heating_page → rooms”.":"Adaugă camere în „heating_page → rooms”.","Stuknij ponownie, aby ustawić.":"Atinge din nou pentru a aplica.","Tryb zmienia termostaty dopiero po drugim stuknięciu.":"Un mod schimbă termostatele abia la a doua atingere.","koszt":"cost","Tryb ogrzewania":"Mod de încălzire","Praca kotła dziś":"Funcționarea centralei azi","według kotła":"după centrală","według żądań termostatu":"după cererea termostatelor","pokoje proszą o ciepło":"camere care cer căldură","Pokoje proszą o ciepło":"Camere care cer căldură","stan wg: {s}":"stare după: {s}","Tryb systemu":"Mod sistem","czuwa":"standby","Jasny":"Luminos","Ciemny":"Întunecat","Jak w systemie":"Ca în sistem","Ten ekran":"Acest ecran","Język":"Limbă","Jak w Home Assistant":"Ca în Home Assistant","Pulpit":"Dashboard","Pokoje i urządzenia zmieniasz w konfiguracji karty (lista „rooms”).":"Camerele și dispozitivele se schimbă în configurația cardului (lista „rooms”).","Pulpit może zmieniać tylko administrator.":"Dashboardul poate fi modificat doar de un administrator.","Edytuj pulpit":"Editează dashboardul","Pokaż menu HA":"Arată meniul HA","Konto":"Cont","administrator":"administrator","użytkownik":"utilizator","Połączenie":"Conexiune","Połączono":"Conectat","Wersja HA":"Versiune HA","Urządzenia, integracje, użytkownicy i pozostałe pulpity ustawia się w Home Assistant.":"Dispozitivele, integrările, utilizatorii și celelalte dashboarduri se gestionează în Home Assistant.","Otwórz ustawienia Home Assistant":"Deschide setările Home Assistant","widoczna w menu":"afișat în meniu","ukryta":"ascuns","brak danych w Home Assistant":"fără date în Home Assistant","Ukryj zakładkę {n}":"Ascunde fila {n}","Pokaż zakładkę {n}":"Arată fila {n}","Zakładki w menu":"File din meniu","Wybierz, które zakładki mają być widoczne na tym urządzeniu. Wybór zapamiętuje przeglądarka, jak motyw. Dla wszystkich urządzeń ustawisz to w konfiguracji karty (\u003ccode>hidden_tabs\u003c/code>). Dom i Ustawienia są zawsze widoczne.":"Alege ce file să fie vizibile pe acest dispozitiv. Alegerea este reținută de browser, ca și tema. Pentru toate dispozitivele, setează în configurația cardului (\u003ccode>hidden_tabs\u003c/code>). Acasă și Setări sunt mereu vizibile.","pokoje":"camere","ochrona":"securitate","ogrzewanie":"încălzire","pokój":"cameră","pokoi":"camere","Ukryj szczegóły wydarzeń":"Ascunde detaliile evenimentelor","Gotowa konfiguracja":"Configurație gata făcută","Karta sama dobrała z obszarów Home Assistanta: {parts} ({rooms}, {ents}). Skopiuj YAML, wklej go w edytorze pulpitu (⋮ → Edytuj pulpit → ⋮ → Edytor kodu) w miejsce tej karty, popraw nazwy i dopisz urządzenia.":"Cardul a ales din zonele Home Assistant: {parts} ({rooms}, {ents}). Copiază YAML-ul, lipește-l în editorul dashboardului (⋮ → Editează dashboardul → ⋮ → Editor de cod) în locul acestui card, apoi corectează numele și adaugă dispozitivele.","Pulpit używa Twojej konfiguracji. Poniżej to, co karta z niej odczytała.":"Dashboardul folosește configurația ta. Mai jos este ce a citit cardul din ea.","Ukryj YAML":"Ascunde YAML","Pokaż YAML":"Arată YAML","Kopiuj":"Copiază","Skopiowano YAML do schowka":"YAML copiat în clipboard","Przeglądarka nie pozwala na schowek. Zaznacz YAML poniżej i skopiuj ręcznie.":"Browserul blochează clipboardul. Selectează YAML-ul de mai jos și copiază-l manual.","Urządzenie nie przyjęło polecenia.":"Dispozitivul nu a acceptat comanda.","Odtwarzacz nie przyjął polecenia.":"Playerul nu a acceptat comanda.","Nie udało się zmienić trybu.":"Nu s-a putut schimba modul.","Home Assistant nie przyjął polecenia.":"Home Assistant nu a acceptat comanda.","Nie udało się zmienić jasności.":"Nu s-a putut schimba luminozitatea.","Nie udało się zapalić świateł":"Nu s-au putut aprinde luminile","Nie udało się zgasić świateł":"Nu s-au putut stinge luminile","Nie udało się zgasić świateł.":"Nu s-au putut stinge luminile.","Zgaszono {n}":"Stinse {n}","Termostat nie przyjął temperatury.":"Termostatul nu a acceptat temperatura.","Nie udało się włączyć sceny.":"Nu s-a putut activa scena.","Suszenie zakończone":"Uscare terminată","Pranie zakończone":"Spălare terminată","Dzwonek do drzwi":"Sonerie la ușă","Czujnik wykrył zdarzenie alarmowe":"Un senzor a detectat un eveniment de alarmă","Zarejestrowano naciśnięcie dzwonka":"S-a înregistrat apăsarea soneriei","Program dobiegł końca":"Programul s-a încheiat"}}};
+const I18N = {"ro":{"name":"Română","locale":"ro-RO","and":"și","wind":["N","NE","E","SE","S","SV","V","NV"],"plural":"ro","countries":{"Australia":"Australia","China":"China","Japan":"Japonia","Bahrain":"Bahrain","Saudi Arabia":"Arabia Saudită","USA":"SUA","United States":"SUA","Italy":"Italia","Monaco":"Monaco","Spain":"Spania","Canada":"Canada","Austria":"Austria","UK":"Marea Britanie","United Kingdom":"Marea Britanie","Belgium":"Belgia","Hungary":"Ungaria","Netherlands":"Țările de Jos","Azerbaijan":"Azerbaidjan","Singapore":"Singapore","Mexico":"Mexic","Brazil":"Brazilia","Qatar":"Qatar","UAE":"EAU","Abu Dhabi":"Abu Dhabi"},"strings":{"Widoki dashboardu":"Secțiuni","Dom":"Acasă","Pokoje":"Camere","Klimat":"Climă","Ogrzewanie":"Încălzire","Pogoda":"Vreme","Energia":"Energie","Ochrona":"Securitate","Kosze":"Coșuri","Ustawienia":"Setări","Formuła 1":"Formula 1","Status domu":"Starea casei","Aktualny czas":"Ora curentă","Pokaż zdarzenie lub stan domu":"Arată evenimentul sau starea casei","Pobór prądu":"Consum de curent","Zamknij podgląd":"Închide previzualizarea","Zamknij podgląd zdarzenia":"Închide previzualizarea evenimentului","Sceny":"Scene","Teraz":"Acum","Wszystkie pokoje":"Toate camerele","Ostatnie zdarzenia":"Evenimente recente","Przełącz pokój":"Schimbă camera","Zamknij":"Închide","Spokojnej nocy":"Noapte bună","Dzień dobry":"Bună dimineața","Miłego popołudnia":"Bună ziua","Dobry wieczór":"Bună seara","Bez pokoju":"Fără cameră","Wykryto alarm":"Alarmă detectată","wł.":"aprinse","grzeje":"încălzește","Kosze dziś":"Coșuri azi","Kosze jutro":"Coșuri mâine","Światła":"Lumini","Ogrzewanie pracuje":"Încălzirea funcționează","Stan urządzeń i pomieszczeń":"Starea dispozitivelor și a camerelor","Uwaga":"Atenție","Dom odpoczywa":"Casa se odihnește","Dom pracuje":"Casa este activă","Spokojnie":"Totul liniștit","{n} w pokojach":"{n} în camere","światło":"lumină","światła":"lumini","świateł":"lumini","Zgaś wszystkie":"Stinge tot","Zapal wszystkie":"Aprinde tot","tanio":"ieftin","średnio":"mediu","drogo":"scump","Brak czujnika mocy":"Fără senzor de putere","czujnik":"senzor","czujniki":"senzori","czujników":"senzori","Okna zamknięte":"Ferestre închise","Pozostałe okna zamknięte":"Celelalte ferestre sunt închise","Brak odczytu okien":"Fără citiri pentru ferestre","Brak odczytu":"Fără citire","i {n} więcej":"și încă {n}","Pokaż":"Arată","Brak termostatu":"Fără termostat","wyłączone":"oprit","cel":"țintă","Obniż temperaturę":"Scade temperatura","Podwyższ temperaturę":"Crește temperatura","Zgaszone":"Stinse","Brak urządzeń":"Fără dispozitive","encja":"entitate","encje":"entități","encji":"entități","Otwórz":"Deschide","Zgaś światła":"Stinge luminile","Zapal światła":"Aprinde luminile","Brak pomieszczeń. Dodaj listę „rooms” w konfiguracji karty.":"Nicio cameră. Adaugă o listă „rooms” în configurația cardului.","Dane demonstracyjne":"Date demonstrative","Połączono z HA":"Conectat la HA","Brak połączenia":"Fără conexiune","Włącz jasny motyw":"Comută la tema luminoasă","Włącz ciemny motyw":"Comută la tema întunecată","pomieszczenie":"cameră","pomieszczenia":"camere","pomieszczeń":"camere","pomieszczeniu":"cameră","pomieszczeniach":"camere","{n} wł. świateł":"{n} lumini aprinse","wszystkie światła zgaszone":"toate luminile sunt stinse","Brak połączenia z Home Assistantem":"Fără conexiune la Home Assistant","Zdarzenie":"Eveniment","Energia · na żywo":"Energie · în direct","Stan domu":"Starea casei","Chwilowy pobór mocy domu":"Consumul curent al casei","Brak encji":"Fără entitate","Brak encji w HA":"Entitatea nu a fost găsită în HA","O":"La","Ostatnio":"Ultima dată","Wykryto":"Detectat","Wykryto obecność":"Prezență detectată","Brak wykrycia":"Nimic detectat","Brak stanu":"Fără stare","Niedostępne":"Indisponibil","Nieznany stan":"Stare necunoscută","Wł.":"Pornit","Wył.":"Oprit","Grzanie":"Încălzire","Chłodzenie":"Răcire","Grzanie i chłodzenie":"Încălzire/răcire","Bezczynne":"Inactiv","Grzeje":"Încălzește","Chłodzi":"Răcește","Osuszanie":"Dezumidificare","Nawiew":"Doar ventilator","Otwarte":"Deschis","Zamknięte":"Închis","Zamknięty":"Blocat","Odblokowany":"Deblocat","Rozbrojony":"Dezarmat","Uzbrojony w domu":"Armat – acasă","Uzbrojony poza domem":"Armat – plecat","Tryb nocny":"Armat – noapte","Odtwarzanie":"Redare","Wstrzymane":"În pauză","W domu":"Acasă","Poza domem":"Plecat","W stacji":"În stație","Sprząta":"Curăță","Wraca":"Se întoarce","Aktywne":"Activ","Zakończone":"Finalizat","Czuwanie":"Standby","Doskonała":"Excelentă","Dobra":"Bună","Umiarkowana":"Moderată","Słaba":"Slabă","Bardzo słaba":"Foarte slabă","Zakończony":"Finalizat","Błąd":"Eroare","Pracuje":"Funcționează","Drukuje":"Se imprimă","Przygotowanie":"Se pregătește","Pauza":"Pauză","Gotowe":"Gata","Noc":"Noapte","Urlop":"Vacanță","Uzbrojony":"Armat","Uzbrajanie":"Se armează","Oczekuje":"În așteptare","Pochmurno":"Înnorat","Częściowe zachmurzenie":"Parțial înnorat","Deszcz":"Ploaie","Ulewa":"Ploaie torențială","Słonecznie":"Însorit","Pogodna noc":"Noapte senină","Śnieg":"Ninsoare","Mgła":"Ceață","Wietrznie":"Vânt","Wyjątkowe warunki":"Condiții excepționale","Grad":"Grindină","Burza":"Furtună","Burza z deszczem":"Furtună cu ploaie","Deszcz ze śniegiem":"Lapoviță","Wietrznie, chmury":"Vânt și nori","Zasilanie":"Alimentare","Jasność":"Luminozitate","{on} z {n} wł.":"{on} din {n} aprinse","Multimedia":"Multimedia","Czujniki":"Senzori","Urządzenia":"Dispozitive","Urządzenie":"Dispozitiv","Ten pokój nie ma jeszcze przypisanych urządzeń w konfiguracji karty.":"Această cameră nu are încă dispozitive atribuite în configurația cardului.","Dodaj listę „rooms” w konfiguracji karty, aby wybrać urządzenia tego pokoju.":"Adaugă o listă „rooms” în configurația cardului pentru a alege dispozitivele acestei camere.","Odtwórz / pauza":"Redare / pauză","Ciszej":"Volum mai mic","Głośniej":"Volum mai mare","Pełny":"Plin","Tak":"Da","Nie":"Nu","Stan":"Stare","Etap":"Etapă","Pozostało":"Rămas","Postęp":"Progres","Koniec":"Se termină","Warstwa":"Strat","Warstw":"Straturi","Zadanie":"Lucrare","Dysza":"Duză","Dysza · cel":"Duză · țintă","Stół":"Platformă","Stół · cel":"Platformă · țintă","Filtr":"Filtru","Porcje":"Porții","Wizyty dziś":"Vizite azi","Waga kota":"Greutatea pisicii","Czas wizyty":"Durata vizitei","Użycia":"Utilizări","Ostatnia porcja":"Ultima porție","Bateria":"Baterie","Pojemnik":"Recipient","Zbiornik wody":"Rezervor de apă","Temperatura":"Temperatură","Czyszczenie":"Curățare","Nakarm":"Hrănește","Wstrzymaj":"Pauză","Wznów":"Reia","Zatrzymaj":"Oprește","Światło":"Lumină","wilgotność":"umiditate","okno otwarte":"fereastră deschisă","Średnio {t} w {n}":"Medie {t} în {n}","Brak odczytów temperatury":"Fără citiri de temperatură","Na zewnątrz":"Afară","Pomieszczenia":"Camere","Termostaty i klimatyzacja":"Termostate și aer condiționat","Moc teraz":"Putere acum","Prąd dziś":"Curent azi","Koszt":"Cost","Wczoraj":"Ieri","Opłata stała":"Taxă fixă","Cena prądu":"Prețul curentului","Następna":"Următorul","Tanie grzanie":"Încălzire ieftină","Gaz dziś":"Gaz azi","Objętość":"Volum","Stawka":"Tarif","Woda wczoraj":"Apă ieri","Woda":"Apă","Ścieki":"Canalizare","Odczyt":"Citire","dziś":"azi","Dom pobiera teraz {p}":"Casa consumă acum {p}","Zużycie i koszty z liczników":"Consum și costuri din contoare","Liczniki":"Contoare","Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.":"Nu am găsit în Home Assistant entitățile din „energy_page”.","Dodaj sekcję „energy_page” w konfiguracji karty.":"Adaugă o secțiune „energy_page” în configurația cardului.","Wszystko w porządku":"Totul e în regulă","brak odczytu":"fără citire","Niepełne dane":"Date incomplete","Alarm!":"Alarmă!","{n} bez odczytu":"{n} fără citire","słaba bateria":"baterie slabă","słabe baterie":"baterii slabe","słabych baterii":"baterii slabe","Czujniki działają, nie ma alarmów":"Senzorii funcționează, nu sunt alarme","Tryb ochrony":"Mod de securitate","Okna":"Ferestre","Wycieki i czad":"Scurgeri și CO","Ruch i obecność":"Mișcare și prezență","Dzwonek":"Sonerie","Osoba":"Persoană","Ruch":"Mișcare","Kamera wyłączona":"Cameră oprită","Spokój":"Liniște","Kamery":"Camere video","Brak podglądu":"Fără previzualizare","Nagrywa":"Înregistrează","Baterie czujników":"Bateriile senzorilor","Dodaj sekcję „security_page” w konfiguracji karty.":"Adaugă o secțiune „security_page” în configurația cardului.","stan toru":"starea pistei","za {x}":"peste {x}","dzień":"zi","dni":"zile","za {n} godz.":"peste {n} h","za {n} min":"peste {n} min","Sesja":"Sesiune","Na żywo":"În direct","{s} trwa":"{s} este în desfășurare","Runda":"Runda","z":"din","Tydzień wyścigowy":"Săptămâna cursei","Pierwszy trening już blisko":"Primele antrenamente sunt aproape","Pierwszy trening za {x}":"Primele antrenamente peste {x}","Lider {n} +{p} pkt":"Lider {n} +{p} pct","Brak danych":"Fără date","czekam na stan toru":"se așteaptă starea pistei","lider":"lider","Stan toru":"Starea pistei","Okrążenie":"Tur","Do końca":"Până la final","Na torze":"Pe pistă","tor":"pistă","Automatyzacja F1":"Automatizare F1","automatyzacja włączona":"automatizare pornită","automatyzacja wyłączona":"automatizare oprită","otwórz pokój z telewizorem":"deschide camera cu televizorul","Sesja zaraz się zacznie":"Sesiunea începe în curând","trwa":"acum","najbliżej":"următoarea","godz.":"ore","Do wyścigu":"Până la cursă","Wyścig {d} o {h}":"Cursa {d} la {h}","{n} okrążeń":"{n} ture","weekend ze sprintem":"weekend cu sprint","Następny wyścig":"Următoarea cursă","zakończona":"încheiată","runda":"rundă","po {x}":"după {x}","rundzie":"rundă","rundach":"runde","Broni zwycięstwa":"Câștigător en-titre","start z":"start de pe","Ostatni zwycięzcy":"Ultimii câștigători","Pole position → zwycięstwo":"Pole position → victorie","w ostatnich wyścigach tutaj":"în ultimele curse de aici","Nie dojeżdża do mety":"Nu termină cursa","kierowców w ostatnich latach":"dintre piloți în ultimii ani","Obrys toru":"Conturul pistei","deszcz":"ploaie","wiatr":"vânt","Kwalifikacje":"Calificări","Wyścig":"Cursă","Okrążenia":"Ture","Tryb bez spoilerów":"Mod fără spoilere","włączony":"pornit","wyłączony":"oprit","wyścig":"cursă","wyścigi":"curse","wyścigów":"curse","Trening 1":"Antrenament 1","Trening 2":"Antrenament 2","Trening 3":"Antrenament 3","Kwalifikacje do sprintu":"Calificări sprint","Stan na torze":"Situația pe pistă","Pozycje":"Poziții","Dyrekcja wyścigu":"Direcția cursei","Dom w trakcie wyścigu":"Casa în timpul cursei","tylko podgląd":"doar vizualizare","Plan weekendu":"Programul weekendului","Twój czas":"ora ta","Ostatni wyścig":"Ultima cursă","Kierowcy":"Piloți","Zespoły":"Echipe","O torze":"Despre circuit","Pogoda na wyścig":"Vremea la cursă","Szybko":"Pe scurt","Pozycje pojawią się, gdy sesja ruszy.":"Pozițiile apar când pornește sesiunea.","Brak komunikatów.":"Fără mesaje.","Brak planu sesji.":"Fără program de sesiuni.","Brak wyników.":"Fără rezultate.","Wyniki ukryte, bo tryb bez spoilerów jest włączony.":"Rezultatele sunt ascunse, deoarece modul fără spoilere este activ.","Brak klasyfikacji.":"Fără clasament.","Klasyfikacja ukryta, bo tryb bez spoilerów jest włączony.":"Clasamentul este ascuns, deoarece modul fără spoilere este activ.","Brak danych o torze.":"Fără date despre circuit.","Prognoza pojawi się bliżej wyścigu.":"Prognoza apare mai aproape de cursă.","Nie widzę integracji F1 Sensor w Home Assistant.":"Integrarea F1 Sensor nu a fost găsită în Home Assistant.","Zielona flaga":"Steag verde","tor czysty, ścigamy się":"pistă liberă, se concurează","Żółta flaga":"Steag galben","uwaga, zdarzenie na torze":"atenție, incident pe pistă","Podwójna żółta":"Steag galben dublu","niebezpieczeństwo na torze":"pericol pe pistă","Wirtualny SC":"SC virtual","neutralizacja na całym torze":"neutralizare pe toată pista","Koniec VSC":"Sfârșit VSC","zaraz wracamy do ścigania":"în curând se reia cursa","stawka jedzie za samochodem bezpieczeństwa":"plutonul merge în spatele mașinii de siguranță","Czerwona flaga":"Steag roșu","sesja przerwana":"sesiune întreruptă","bezchmurnie":"senin","małe zachmurzenie":"parțial senin","pochmurno":"înnorat","mgła":"ceață","mżawka":"burniță","śnieg":"ninsoare","przelotny deszcz":"averse","burza":"furtună","czarny":"negru","brązowy":"maro","żółty":"galben","metale i tworzywa":"metale și plastic","Własny harmonogram":"Program propriu","zielony":"verde","niebieski":"albastru","szary":"gri","fioletowy":"violet","czerwony":"roșu","{c} kosz":"Coș: {c}","recykling":"reciclabile","odpady ogrodowe":"deșeuri de grădină","odpady spożywcze":"deșeuri alimentare","szkło":"sticlă","papier":"hârtie","odpady zmieszane":"deșeuri menajere","jutro":"mâine","za {n} dni":"peste {n} zile","Najbliższy odbiór {r}":"Următoarea ridicare {r}","Wczytuję harmonogram odbiorów…":"Se încarcă programul de ridicare…","Kalendarz nie ma żadnych przyszłych odbiorów.":"Calendarul nu are ridicări viitoare.","Odbiór jest dziś. Kosze powinny już stać przy drodze.":"Ridicarea este azi. Coșurile ar trebui să fie deja la drum.","Wystaw dziś wieczorem.":"Scoate-le în seara asta.","Co wystawić jako następne":"Ce se scoate următorul","Kolejne terminy pojawią się, gdy rada je opublikuje.":"Următoarele date vor apărea când le publică primăria.","Najbliższe terminy dla każdego kosza":"Următoarea dată pentru fiecare coș","Nadchodzące odbiory":"Ridicări viitoare","Źródło":"Sursă","z kierunku {d}":"dinspre {d}","wg prognozy na tę godzinę":"conform prognozei pentru această oră","Wiatr":"Vânt","Kierunek":"Direcție","Wilgotność":"Umiditate","Punkt rosy":"Punct de rouă","Ciśnienie":"Presiune","Zachmurzenie":"Nebulozitate","Indeks UV":"Indice UV","Widoczność":"Vizibilitate","Słońce":"Soare","wschód":"răsărit","zachód":"apus","Wschód":"Răsărit","Zachód":"Apus","Dziś":"Azi","Jutro":"Mâine","Czekam na prognozę z Home Assistant…":"Se așteaptă prognoza de la Home Assistant…","Najbliższe godziny":"Orele următoare","Kolejne dni":"Zilele următoare","Brak encji pogody w Home Assistant.":"Nicio entitate meteo în Home Assistant.","brak połączenia":"fără conexiune","grzeje – kocioł pracuje":"încălzește – centrala funcționează","temperatura osiągnięta":"temperatură atinsă","zawór {v}otwarty – grzeje":"supapă {v}deschisă – încălzește","zawór {v}otwarty – czeka na kocioł":"supapă {v}deschisă – așteaptă centrala","zawór zamknięty":"supapă închisă","Komfort":"Confort","termostat główny":"termostat principal","Auto: {s} wraca do swojego harmonogramu. Pokoje bez zmian.":"Auto: {s} revine la programul propriu. Camerele rămân neschimbate.","Komfort: {s} {a}°, pozostałe pokoje {b}°.":"Confort: {s} {a}°, celelalte camere {b}°.","Eco: {s} oszczędnie, pozostałe pokoje {b}°.":"Eco: {s} economic, celelalte camere {b}°.","Boost: wszystkie pokoje +{b}° od obecnej zadanej, bez automatycznego powrotu.":"Boost: toate camerele +{b}° peste ținta curentă, fără revenire automată.","{m} ustawiony":"{m} setat","Termostat nie przyjął zmiany.":"Termostatul nu a acceptat schimbarea.","Termostat":"Termostat","Wyłączone":"Oprit","instalacja na żywo":"instalație în direct","Kocioł":"Centrală","Czuwa":"Standby","Żądanie ciepła":"Cerere de căldură","TAK – grzeje":"DA – încălzește","Nie – czuwa":"Nu – standby","Aktywne obiegi":"Circuite active","Pompa obiegowa":"Pompă de circulație","pracuje":"funcționează","stop":"oprită","grzejnik":"calorifer","Podłogówka":"Încălzire în pardoseală","włączona":"pornită","wył.":"oprită","Dodaj pokoje w „heating_page → rooms”.":"Adaugă camere în „heating_page → rooms”.","Stuknij ponownie, aby ustawić.":"Atinge din nou pentru a aplica.","Tryb zmienia termostaty dopiero po drugim stuknięciu.":"Un mod schimbă termostatele abia la a doua atingere.","koszt":"cost","Tryb ogrzewania":"Mod de încălzire","Praca kotła dziś":"Funcționarea centralei azi","według kotła":"după centrală","według żądań termostatu":"după cererea termostatelor","pokoje proszą o ciepło":"camere care cer căldură","Pokoje proszą o ciepło":"Camere care cer căldură","stan wg: {s}":"stare după: {s}","Tryb systemu":"Mod sistem","czuwa":"standby","Monitor pompy":"Monitor pompă","Wszystko OK":"Totul OK","Wymaga uwagi":"Necesită atenție","Alarm":"Alarmă","Wszystkie parametry w normie. Pompa pracuje optymalnie.":"Toți parametrii sunt în regulă. Pompa funcționează optim.","Alarm: {d}":"Alarmă: {d}","Wykryto krytyczny problem.":"A fost detectată o problemă critică.","Uwaga: {d}.":"Atenție: {d}.","Uwaga: {n} sygnałów wymaga sprawdzenia.":"Atenție: {n} semnale necesită verificare.","Brak błędu":"Fără eroare","Czujnik błędu jest aktywny":"Senzorul de eroare este activ","Czujnik błędu spokojny":"Senzorul de eroare este calm","Sensory online":"Senzori online","Kluczowe encje odpowiadają":"Entitățile cheie răspund","{n} z kluczowych sensorów niedostępnych":"{n} dintre senzorii cheie sunt indisponibili","Brak przepływu":"Fără debit","Kompresor pracuje przy przepływie {v}":"Compresorul rulează cu debit {v}","Niski ΔT":"ΔT scăzut","Wysoki ΔT":"ΔT ridicat","ΔT w normie":"ΔT în interval","ΔT {v} · za niski przy grzaniu":"ΔT {v} · prea scăzut la încălzire","ΔT {v} · za wysoki przy grzaniu":"ΔT {v} · prea ridicat la încălzire","Częstotliwość":"Frecvență","Kompresor on, lecz {v} Hz":"Compresor pornit, dar {v} Hz","Bardzo niski COP":"COP foarte scăzut","Niski COP":"COP scăzut","COP {v} przy łagodnej pogodzie":"COP {v} pe vreme blândă","Krótkie cykle":"Cicluri scurte","{n} cykli, najdłuższy {t}":"{n} cicluri, cel mai lung {t}","Cykle kompresora":"Cicluri compresor","Dużo odmrażania":"Dezghețare excesivă","{s}% dnia · {n} cykli":"{s}% din zi · {n} cicluri","{s}% dnia":"{s}% din zi","Kompresor bez obiegów":"Compresor fără circuite","Obiegi wyłączone, a kompresor pracuje":"Circuitele sunt oprite, dar compresorul rulează","Zgodność obiegów":"Potrivire circuite","Obiegi uzbrojone":"Circuite armate","{n} min":"{n} min","Przegląd":"Prezentare","Kontrole":"Controale","Historia":"Istoric","Progi":"Praguri","Zakładki monitora":"Filele monitorului","Dziennik zdarzeń":"Jurnal de evenimente","Brak naruszeń progów dziś.":"Nicio depășire a pragurilor azi.","Brak naruszeń progów w tym dniu.":"Nicio depășire a pragurilor în această zi.","Pełna lista w trybie pełnoekranowym.":"Lista completă în ecran complet.","Wczytuję dziennik…":"Se încarcă jurnalul…","od północy":"de la miezul nopții","Czas pracy":"Timp de funcționare","Cykle":"Cicluri","Poprzedni dzień":"Ziua anterioară","Następny dzień":"Ziua următoare","Krótki cykl kompresora":"Ciclu scurt al compresorului","poniżej progu {t}":"sub pragul {t}","Odmrażanie ponad próg":"Dezghețare peste prag","cykl {n}":"ciclul {n}","Jak liczymy wynik":"Cum calculăm scorul","Pokaż opis wyniku":"Arată explicația scorului","Ukryj opis":"Ascunde explicația","Pokaż opis: {n}":"Arată explicația: {n}","Stuknij wynik, check albo metrykę, żeby zobaczyć progi i sposób analizy.":"Atinge scorul, un check sau o metrică pentru a vedea pragurile și modul de analiză.","Wynik startuje od 100. Każdy alarm odejmuje 40, każde ostrzeżenie 15. Brak sensora nie karze wyniku. Status: OK od 80 bez alarmów, Uwaga poniżej 80 albo przy ostrzeżeniu, Alarm przy błędzie krytycznym albo wyniku poniżej 50.":"Scorul începe de la 100. Fiecare alarmă scade 40, fiecare avertisment 15. Lipsa unui senzor nu penalizează scorul. Status: OK de la 80 fără alarme, Atenție sub 80 sau cu avertisment, Alarmă la o eroare critică sau un scor sub 50.","Progi wyniku":"Praguri scor","OK od {ok}":"OK de la {ok}","Uwaga poniżej {ok}":"Atenție sub {ok}","Alarm poniżej {alarm}":"Alarmă sub {alarm}","Kara za alarm":"Penalizare alarmă","Kara za ostrzeżenie":"Penalizare avertisment","Czujnik błędu pompy":"Senzor de eroare pompă","Encja":"Entitate","Odczytujemy skonfigurowaną encję błędu. Stan „on” / aktywny problem = alarm. Brak aktywnego błędu = OK.":"Citim entitatea de eroare configurată. Starea „on” / problemă activă = alarmă. Fără eroare activă = OK.","Dostępność sensorów":"Disponibilitatea senzorilor","Sprawdzamy kluczowe encje z heating_page (kompresor, błąd, przepływ, ΔT, COP…). Jeśli któraś jest unavailable / unknown, pojawia się ostrzeżenie — bez kary za brak wpisu w YAML.":"Verificăm entitățile cheie din heating_page (compresor, eroare, debit, ΔT, COP…). Dacă una este unavailable / unknown, apare un avertisment — lipsa din YAML nu se penalizează.","Niedostępne sensory":"Senzori indisponibili","Przepływ wody":"Debitul apei","Gdy kompresor pracuje, przepływ powinien być powyżej minimum. Zerowy lub bardzo niski przepływ przy włączonym kompresorze to alarm (ryzyko braku obiegu).":"Când compresorul rulează, debitul trebuie să fie peste minim. Debit zero sau foarte mic cu compresorul pornit este alarmă (risc fără circulație).","Minimum przepływu":"Debit minim","Różnica temperatur":"Diferența de temperatură","ΔT = temperatura zasilania − powrót. Przy aktywnym grzaniu zbyt niski ΔT sugeruje słabe oddawanie ciepła, zbyt wysoki — za mały przepływ albo złą regulację. Poza grzaniem pokazujemy wartość bez kary.":"ΔT = temperatura tur − retur. La încălzire, un ΔT prea mic sugerează cedare slabă de căldură; prea mare — debit mic sau reglare greșită. În afara încălzirii arătăm valoarea fără penalizare.","Zakres ΔT przy grzaniu":"Interval ΔT la încălzire","Min":"Min","Max":"Max","Częstotliwość kompresora":"Frecvența compresorului","Bierzemy odczyt Hz. Jeśli kompresor jest włączony, a częstotliwość wynosi 0 Hz lub mniej, to ostrzeżenie (stan niespójny).":"Cităm valoarea Hz. Dacă compresorul este pornit, dar frecvența este 0 Hz sau mai puțin, este avertisment (stare inconsistentă).","Próg ostrzeżenia":"Prag avertisment","do {v} Hz przy włączonym kompresorze":"până la {v} Hz cu compresorul pornit","Współczynnik COP":"Factorul COP","COP to ciepło / energia (encja COP albo heat_energy / energy). Poniżej progu alarmu = alarm. Przy temperaturze zewnętrznej od progu „łagodnej pogody” COP poniżej progu ostrzeżenia = ostrzeżenie.":"COP este căldură / energie (entitate COP sau heat_energy / energy). Sub pragul de alarmă = alarmă. Când temperatura exterioară este de la pragul vremii blânde, COP sub pragul de avertisment = avertisment.","COP ostrzeżenie":"COP avertisment","COP alarm":"COP alarmă","Łagodna pogoda od":"Vreme blândă de la","poniżej {v}":"sub {v}","Krótkie cykle kompresora":"Cicluri scurte ale compresorului","Z historii dnia: jeśli jest dużo cykli i najdłuższy jest krótszy niż próg, uznajemy to za short-cycling (częste starty męczą sprężarkę).":"Din istoricul zilei: multe cicluri cu cel mai lung mai scurt decât pragul înseamnă short-cycling (porniri frecvente uzează compresorul).","Min. liczba cykli":"Nr. min. de cicluri","Max. długość cyklu":"Durata max. a ciclului","Udział odmrażania":"Ponderea dezghețării","Z historii odmrażania liczymy udział w dniu i liczbę cykli. Za dużo odmrażania = ostrzeżenie (wilgoć, niska temperatura zewnętrzna albo problem z odszranianiem).":"Din istoricul dezghețării calculăm ponderea zilei și nr. de cicluri. Prea multă dezghețare = avertisment (umiditate, temperatură exterioară scăzută sau problemă la defrost).","Max. udział dnia":"Pondere max. a zilei","Max. cykle odmrażania":"Cicluri max. de dezghețare","Zgodność z obiegami":"Potrivire cu circuitele","Jeśli wszystkie obiegi ze switchami są wyłączone (pompa „nieuzbrojona”), a kompresor nadal pracuje — ostrzeżenie o niespójnym stanie.":"Dacă toate circuitele cu switch sunt oprite (pompa „nearmată”), dar compresorul încă rulează — avertisment despre o stare inconsistentă.","Jasny":"Luminos","Ciemny":"Întunecat","Jak w systemie":"Ca în sistem","Ten ekran":"Acest ecran","Język":"Limbă","Jak w Home Assistant":"Ca în Home Assistant","Pulpit":"Dashboard","Pokoje i urządzenia zmieniasz w konfiguracji karty (lista „rooms”).":"Camerele și dispozitivele se schimbă în configurația cardului (lista „rooms”).","Pulpit może zmieniać tylko administrator.":"Dashboardul poate fi modificat doar de un administrator.","Edytuj pulpit":"Editează dashboardul","Pokaż menu HA":"Arată meniul HA","Konto":"Cont","administrator":"administrator","użytkownik":"utilizator","Połączenie":"Conexiune","Połączono":"Conectat","Wersja HA":"Versiune HA","Urządzenia, integracje, użytkownicy i pozostałe pulpity ustawia się w Home Assistant.":"Dispozitivele, integrările, utilizatorii și celelalte dashboarduri se gestionează în Home Assistant.","Otwórz ustawienia Home Assistant":"Deschide setările Home Assistant","widoczna w menu":"afișat în meniu","ukryta":"ascuns","brak danych w Home Assistant":"fără date în Home Assistant","Ukryj zakładkę {n}":"Ascunde fila {n}","Pokaż zakładkę {n}":"Arată fila {n}","Zakładki w menu":"File din meniu","Wybierz, które zakładki mają być widoczne na tym urządzeniu. Wybór zapamiętuje przeglądarka, jak motyw. Dla wszystkich urządzeń ustawisz to w konfiguracji karty (\u003ccode>hidden_tabs\u003c/code>). Dom i Ustawienia są zawsze widoczne.":"Alege ce file să fie vizibile pe acest dispozitiv. Alegerea este reținută de browser, ca și tema. Pentru toate dispozitivele, setează în configurația cardului (\u003ccode>hidden_tabs\u003c/code>). Acasă și Setări sunt mereu vizibile.","pokoje":"camere","ochrona":"securitate","ogrzewanie":"încălzire","pokój":"cameră","pokoi":"camere","Ukryj szczegóły wydarzeń":"Ascunde detaliile evenimentelor","Gotowa konfiguracja":"Configurație gata făcută","Karta sama dobrała z obszarów Home Assistanta: {parts} ({rooms}, {ents}). Skopiuj YAML, wklej go w edytorze pulpitu (⋮ → Edytuj pulpit → ⋮ → Edytor kodu) w miejsce tej karty, popraw nazwy i dopisz urządzenia.":"Cardul a ales din zonele Home Assistant: {parts} ({rooms}, {ents}). Copiază YAML-ul, lipește-l în editorul dashboardului (⋮ → Editează dashboardul → ⋮ → Editor de cod) în locul acestui card, apoi corectează numele și adaugă dispozitivele.","Pulpit używa Twojej konfiguracji. Poniżej to, co karta z niej odczytała.":"Dashboardul folosește configurația ta. Mai jos este ce a citit cardul din ea.","Ukryj YAML":"Ascunde YAML","Pokaż YAML":"Arată YAML","Kopiuj":"Copiază","Skopiowano YAML do schowka":"YAML copiat în clipboard","Przeglądarka nie pozwala na schowek. Zaznacz YAML poniżej i skopiuj ręcznie.":"Browserul blochează clipboardul. Selectează YAML-ul de mai jos și copiază-l manual.","Urządzenie nie przyjęło polecenia.":"Dispozitivul nu a acceptat comanda.","Odtwarzacz nie przyjął polecenia.":"Playerul nu a acceptat comanda.","Nie udało się zmienić trybu.":"Nu s-a putut schimba modul.","Home Assistant nie przyjął polecenia.":"Home Assistant nu a acceptat comanda.","Nie udało się zmienić jasności.":"Nu s-a putut schimba luminozitatea.","Nie udało się zapalić świateł":"Nu s-au putut aprinde luminile","Nie udało się zgasić świateł":"Nu s-au putut stinge luminile","Nie udało się zgasić świateł.":"Nu s-au putut stinge luminile.","Zgaszono {n}":"Stinse {n}","Termostat nie przyjął temperatury.":"Termostatul nu a acceptat temperatura.","Nie udało się włączyć sceny.":"Nu s-a putut activa scena.","Suszenie zakończone":"Uscare terminată","Pranie zakończone":"Spălare terminată","Dzwonek do drzwi":"Sonerie la ușă","Czujnik wykrył zdarzenie alarmowe":"Un senzor a detectat un eveniment de alarmă","Zarejestrowano naciśnięcie dzwonka":"S-a înregistrat apăsarea soneriei","Program dobiegł końca":"Programul s-a încheiat"}}};
 const LANG_LOCALE = {pl:'pl-PL',en:'en-GB'};
 const langCodes = () => ['pl','en',...Object.keys(I18N)];
 const langName = code => ({pl:'Polski',en:'English'})[code] || I18N[code]?.name || code;
@@ -988,6 +1346,20 @@ const boilerArt = `<svg class="boiler-art" viewBox="0 0 200 210" fill="none" str
   <path class="flow" d="M65 172v20h135M88 172v12h112M112 172v6h88"/>
   <circle class="pump" cx="150" cy="192" r="7"/><path class="pump" d="M150 186v12M144 192h12" opacity=".7"/>
 </svg>`;
+// outdoor heat-pump unit with right-side pipes (out = supply, in = return)
+const heatPumpArt = `<svg class="hp-art" viewBox="0 0 200 168" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <rect x="28" y="18" width="110" height="122" rx="12"/>
+  <path d="M42 34h82M42 42h82M42 50h70" opacity=".42"/>
+  <circle cx="83" cy="96" r="34" opacity=".9"/>
+  <circle cx="83" cy="96" r="8" opacity=".75"/>
+  <g class="fan-blade" opacity=".85"><path d="M83 70c8 8 8 20 0 28-8-8-8-20 0-28z"/><path d="M109 96c-8 8-20 8-28 0 8-8 20-8 28 0z"/><path d="M83 122c-8-8-8-20 0-28 8 8 8 20 0 28z"/><path d="M57 96c8-8 20-8 28 0-8 8-20 8-28 0z"/></g>
+  <g class="frost" stroke-width="1.35">
+    <g transform="translate(83 96)"><g class="flake"><path d="M0-16v32M-14 0h28M-12-8 12 8M-12 8 12-8"/><path d="M0-11l-3.2-3.2M0-11 3.2-3.2M0 11l-3.2 3.2M0 11 3.2 3.2M-11 0-14.2-3.2M-11 0-14.2 3.2M11 0 14.2-3.2M11 0 14.2 3.2M-8-5.3-12.2-5.3M-8-5.3-8-9.5M8 5.3 12.2 5.3M8 5.3 8 9.5M-8 5.3-12.2 5.3M-8 5.3-8 9.5M8-5.3 12.2-5.3M8-5.3 8-9.5"/><circle r="2" fill="currentColor" stroke="none"/></g></g>
+  </g>
+  <path d="M50 140v10M116 140v10" opacity=".7"/><path d="M44 150h78" opacity=".55"/>
+  <path class="pipe-out" d="M138 58h48"/><path class="flow out" d="M138 58h48"/><circle class="pipe-out" cx="186" cy="58" r="4.5" fill="none"/>
+  <path class="pipe-in" d="M138 112h48"/><path class="flow in" d="M138 112h48"/><circle class="pipe-in" cx="186" cy="112" r="4.5" fill="none"/>
+</svg>`;
 const pageOfHash = Object.fromEntries(Object.entries(pages).map(([k,v])=>[v,k]));
 const sensorGlyph = {window:'door',door:'door',leak:'water',motion:'sensor',co:'shield',battery:'bolt',pm:'fan',aq:'fan',temperature:'thermo',humidity:'water'};
 const deviceGlyph = {washer:'wash',dryer:'wash',dishwasher:'wash',vacuum:'vacuum',purifier:'fan',printer:'device',pet_feeder:'device',litter_box:'device'};
@@ -1124,6 +1496,7 @@ class AuraDomu extends HTMLElement {
     window.addEventListener('popstate',this.onPop);
     window.addEventListener('hashchange',this.onPop);
     this.onResize ||= () => {
+      this.placeHeatNow();
       const nav = this.$('.nav');
       if (nav.clientWidth !== this.navWidth) this.revealTab();
       clearTimeout(this.fitTimer); this.fitTimer = setTimeout(()=>this.fitHome(true),250);
@@ -1310,7 +1683,11 @@ class AuraDomu extends HTMLElement {
       const nav = this.$('.nav');
       if (nav?.contains(ev.target) && !nav.contains(ev.relatedTarget)) { this.navOpen = false; this.queue(); }
     });
-    this.root.addEventListener('keydown', ev => { if (ev.key === 'Escape' && this.navOpen) { this.navOpen = false; this.queue(); requestAnimationFrame(()=>this.$('.nav-more')?.focus({preventScroll:true})); } });
+    this.root.addEventListener('keydown', ev => {
+      if (ev.key !== 'Escape') return;
+      if (this.heatFs) { this.heatFs = null; this.queue(); return; }
+      if (this.navOpen) { this.navOpen = false; this.queue(); requestAnimationFrame(()=>this.$('.nav-more')?.focus({preventScroll:true})); }
+    });
     this.picking = null;
     const pick = this.$('.pick-dialog');
     // po zamknięciu fokus wraca na przycisk, który otworzył okienko (nie każda przeglądarka robi to po dotknięciu)
@@ -1326,11 +1703,37 @@ class AuraDomu extends HTMLElement {
       if (ev.target.matches('.dim')) void this.dim(ev.target.dataset.id,Number(ev.target.value));
       if (ev.target.matches('.cover-pos')) this.coverPos(ev.target.dataset.id,Number(ev.target.value));
     });
-    this.root.addEventListener('pointerdown',ev => { if (ev.target.matches?.('.dim, .cover-pos')) this.dragging = true; });
-    if (!this.pointerBound) { this.pointerBound = true; for (const type of ['pointerup','pointercancel']) window.addEventListener(type,() => { this.dragging = false; }); }
-    this.root.addEventListener('pointermove',ev => this.lightTile(ev),{passive:true});
+    const heatPlotSel = '.heat-plot, .heat-temp-plot, .heat-energy-plot, .heat-cop-plot';
+    this.root.addEventListener('pointerdown',ev => {
+      if (ev.target.matches?.('.dim, .cover-pos')) this.dragging = true;
+      const plot = ev.target.closest?.(heatPlotSel);
+      if (plot) {
+        this.heatPointerId = ev.pointerId;
+        try { plot.setPointerCapture?.(ev.pointerId); } catch {}
+        this.heatScrub(ev);
+      }
+    },{passive:true});
+    if (!this.pointerBound) {
+      this.pointerBound = true;
+      for (const type of ['pointerup','pointercancel']) window.addEventListener(type,ev => {
+        this.dragging = false;
+        if (this.heatPointerId != null && (ev.pointerId == null || ev.pointerId === this.heatPointerId)) {
+          this.heatPointerId = null;
+          // leave the last readout visible briefly on touch; clear on next unrelated move
+        }
+      });
+    }
+    this.root.addEventListener('pointermove',ev => {
+      this.lightTile(ev);
+      if (this.heatPointerId != null && ev.pointerId !== this.heatPointerId) return;
+      this.heatScrub(ev);
+    },{passive:true});
+    this.root.addEventListener('pointerleave',() => { if (this.heatPointerId == null) this.clearHeatScrub(); });
     this.root.addEventListener('pointerout',ev => {
       if (this.litTile && (!ev.relatedTarget || !this.litTile.contains(ev.relatedTarget))) this.resetTileLight();
+      if (this.heatPointerId != null) return;
+      const next = ev.relatedTarget;
+      if (this.heatScrubbing && !(next && typeof next.closest === 'function' && next.closest(heatPlotSel))) this.clearHeatScrub();
     });
   }
 
@@ -1833,19 +2236,29 @@ class AuraDomu extends HTMLElement {
     return `<article class="tile card${active ? ' active' : ''}"${clickable ? ` data-card="${group}"` : ''}><span class="label">${icon(glyph)}${label}</span><button class="arrow" data-group="${group}" aria-label="${T('Pokaż')}: ${label}">${icon('arrow')}</button><div class="card-body">${body}</div>${artwork}</article>`;
   }
 
-  climateBody(row) {
+  climateRange(row) {
+    const a = row?.attrs || {}, unit = this.tempUnit(), f = unit === '°F';
+    const hint = {name:row?.name || a.friendly_name,climate:row?.id};
+    if (this.heatIsDhw(hint)) return f ? {min:86,max:113} : {min:30,max:45};
+    if (this.heatIsFloor(hint)) return f ? {min:68,max:95} : {min:20,max:35};
+    const min = Number(a.min_temp), max = Number(a.max_temp);
+    if (Number.isFinite(min) && Number.isFinite(max) && max > min) return {min,max};
+    return f ? {min:59,max:82} : {min:15,max:28};
+  }
+  climateBody(row, opts = {}) {
     if (!row) return `<span class="value">—</span><small>${T('Brak termostatu')}</small>`;
     const a = row.attrs, unit = this.tempUnit();
     const pending = this.targets.get(row.id);
     if (pending && (pending.value === a.temperature || Date.now() - pending.at > 8000)) this.targets.delete(row.id);
     const target = this.targets.get(row.id)?.value ?? a.temperature;
     const current = Number(a.current_temperature);
-    const min = unit === '°F' ? 59 : 15, max = unit === '°F' ? 82 : 28;
+    const {min,max} = this.climateRange(row);
     const f = v => Math.min(1,Math.max(0,(v - min) / (max - min)));
     const len = 2 * Math.PI * 48 * .75;
     const off = row.state === 'off' || target == null;
     const action = stateLabels[a.hvac_action] ? stl(a.hvac_action) : stl(row.state);
     const id = escapeHTML(row.id);
+    const caption = opts.caption === false ? '' : `<small>${escapeHTML(this.labelFor(row))} · ${escapeHTML(action)}</small>`;
     return `<div class="climate-row">
       <button class="round" data-act="temp" data-step="-1" data-id="${id}" aria-label="${T('Obniż temperaturę')}" ${off ? 'disabled' : ''}>−</button>
       <div class="dial"><svg viewBox="0 0 118 100" fill="none" stroke-linecap="round" aria-hidden="true">
@@ -1855,7 +2268,7 @@ class AuraDomu extends HTMLElement {
         ${off ? '' : `<circle cx="107" cy="59" r="6" class="knob" style="transform:rotate(${(135 + f(target) * 270).toFixed(1)}deg)"/>`}
       </svg><div class="mid"><b>${format(current,'°')}</b><span>${off ? T('wyłączone') : `${T('cel')} ${format(target,'°')}`}</span></div></div>
       <button class="round" data-act="temp" data-step="1" data-id="${id}" aria-label="${T('Podwyższ temperaturę')}" ${off ? 'disabled' : ''}>+</button>
-    </div><small>${escapeHTML(this.labelFor(row))} · ${escapeHTML(action)}</small>`;
+    </div>${caption}`;
   }
 
   presets(rows) {
@@ -3039,16 +3452,458 @@ class AuraDomu extends HTMLElement {
     if (domain === 'sensor' || domain === 'number') { const n = Number(state); return Number.isFinite(n) ? n > 0 : /^(on|heating|burning|true)$/i.test(state); }
     return state === 'on';
   }
-  heatOn() { const r = this.row(this.heatBoilerId()); return Boolean(r) && this.heatOnState(r.domain,r.state,r.attrs); }
+  /* gdy wszystkie obiegi ze switchami są wył. — pompa nie ma czego robić */
+  heatArmed() {
+    let any = false;
+    for (const r of this.heatRooms()) {
+      if (!r.switch) continue;
+      any = true;
+      if (this.heatRoomPower(r)?.on) return true;
+    }
+    return !any;
+  }
+  heatOn() {
+    if (!this.heatArmed()) return false;
+    const r = this.row(this.heatBoilerId());
+    return Boolean(r) && this.heatOnState(r.domain,r.state,r.attrs);
+  }
+  heatDefrost() {
+    if (!this.heatArmed()) return false;
+    if (this.heatCycle() === 'defrost') return true;
+    const id = this.heatCfg()?.defrost, r = id ? this.row(id) : null;
+    return Boolean(r) && available(r) && this.heatOnState(r.domain, r.state, r.attrs);
+  }
   heatUnknown() { const r = this.row(this.heatBoilerId()); return !available(r); }
+  heatCycle() {
+    const id = this.heatCfg()?.cycle, r = id ? this.row(id) : null;
+    return available(r) ? String(r.state || '').toLowerCase() : null;
+  }
+  heatIsDhw(r) {
+    return /(?:^|[_\s.·\-])(dhw|cwu|hot_?water|woda|tank|zasobnik)(?:$|[_\s.·\-]|\d)/i.test(`${r?.name || ''} ${r?.climate || ''} ${r?.switch || ''} ${r?.sub || ''}`);
+  }
+  heatIsFloor(r) {
+    if (this.heatIsDhw(r)) return false;
+    const p = this.heatCfg(), id = r?.climate || r?.id;
+    if (p?.source && id === p.source) return true;
+    return /(?:^|[_\s.·\-])(floor|podlog|ufh|circuit_?\d*|heating_cooling|obieg|grzewcz)(?:$|[_\s.·\-]|\d)/i.test(`${r?.name || ''} ${r?.climate || ''} ${r?.switch || ''} ${r?.sub || ''}`);
+  }
+  heatRoomIcon(r) {
+    if (this.heatIsDhw(r)) return 'water';
+    if (this.heatIsFloor(r)) return 'floor';
+    return roomIcon(r?.name);
+  }
+  heatDhwHeating() {
+    if (!this.heatArmed()) return false;
+    const p = this.heatCfg();
+    if (p.dhw) {
+      const r = this.row(p.dhw);
+      if (r && available(r)) return this.heatOnState(r.domain, r.state, r.attrs);
+    }
+    const cycle = this.heatCycle();
+    if (cycle === 'dhw') return true;
+    if (cycle === 'heating' || cycle === 'defrost' || cycle === 'idle') return false;
+    for (const room of this.heatRooms()) {
+      if (!this.heatIsDhw(room)) continue;
+      const pw = this.heatRoomPower(room);
+      if (pw && !pw.on) continue;
+      const cl = this.row(room.climate);
+      if (cl && available(cl) && cl.attrs.hvac_action === 'heating') return true;
+    }
+    return false;
+  }
+  /* status dużej etykiety pompy: odmrażanie / woda / pokoje / czuwanie */
+  heatStatus() {
+    if (this.heatUnknown()) return {label:'Brak odczytu',chip:'brak odczytu',on:false,defrost:false,dhw:false};
+    const pump = Boolean(this.heatCfg()?.compressor || this.heatCfg()?.defrost || this.heatCfg()?.inlet || this.heatCfg()?.outlet || this.heatCfg()?.water_in || this.heatCfg()?.water_out || this.heatCfg()?.dhw || this.heatCfg()?.cycle);
+    if (!this.heatArmed()) return {label:'Czuwa',chip:'czuwa',on:false,defrost:false,dhw:false};
+    if (this.heatDefrost()) return {label:pump ? 'Odmraża pompę' : 'Odmraża',chip:'odmraża',on:false,defrost:true,dhw:false};
+    if (this.heatDhwHeating()) return {label:pump ? 'Grzeje wodę' : 'Grzeje',chip:'grzeje',on:true,defrost:false,dhw:true};
+    if (this.heatOn() || this.heatCycle() === 'heating') return {label:pump ? 'Grzeje pokoje' : 'Grzeje',chip:'grzeje',on:true,defrost:false,dhw:false};
+    return {label:'Czuwa',chip:'czuwa',on:false,defrost:false,dhw:false};
+  }
+  heatIsPump() {
+    const p = this.heatCfg();
+    return Boolean(p?.compressor || p?.defrost || p?.inlet || p?.outlet || p?.water_in || p?.water_out || p?.dhw || p?.cycle || p?.frequency);
+  }
+  heatError() {
+    const id = this.heatCfg()?.error, r = id ? this.row(id) : null;
+    return Boolean(r) && available(r) && this.heatOnState(r.domain, r.state, r.attrs);
+  }
+  heatMonitorThresholds() {
+    const m = this.heatCfg()?.monitor || {};
+    const num = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
+    return {
+      delta_t_min: num(m.delta_t_min, 2),
+      delta_t_max: num(m.delta_t_max, 10),
+      cop_warn: num(m.cop_warn, 2),
+      cop_alarm: num(m.cop_alarm, 1.5),
+      short_cycle_count: num(m.short_cycle_count, 6),
+      short_cycle_max_min: num(m.short_cycle_max_min, 8),
+      defrost_share: num(m.defrost_share, 20),
+      defrost_cycles: num(m.defrost_cycles, 8),
+      flow_min: num(m.flow_min, 1),
+      outdoor_cop_floor: num(m.outdoor_cop_floor, -5),
+    };
+  }
+  heatCompressorOn() {
+    const id = this.heatCfg()?.compressor, r = id ? this.row(id) : null;
+    if (r && available(r)) return this.heatOnState(r.domain, r.state, r.attrs);
+    return false;
+  }
+  heatMonitor() {
+    if (!this.heatIsPump()) return null;
+    const p = this.heatCfg(), th = this.heatMonitorThresholds(), unit = this.tempUnit();
+    const checks = [];
+    const push = (id, level, title, detail = '') => checks.push({id, level, title, detail});
+    const errId = p.error;
+    if (errId) {
+      const r = this.row(errId);
+      if (available(r) && this.heatOnState(r.domain, r.state, r.attrs)) push('error', 'alarm', T('Błąd pompy'), T('Czujnik błędu jest aktywny'));
+      else if (available(r)) push('error', 'ok', T('Brak błędu'), T('Czujnik błędu spokojny'));
+    }
+    const keyIds = [p.compressor, p.error, p.flow, p.frequency, p.inlet || p.water_in, p.outlet || p.water_out, p.outdoor, p.cop, p.energy, p.heat_energy, p.defrost].filter(Boolean);
+    const missing = keyIds.filter(id => !available(this.row(id)));
+    if (missing.length) push('availability', 'warn', T('Brak odczytu'), T('{n} z kluczowych sensorów niedostępnych', {n: missing.length}));
+    else if (keyIds.length) push('availability', 'ok', T('Sensory online'), T('Kluczowe encje odpowiadają'));
+    const compOn = this.heatCompressorOn();
+    if (p.flow) {
+      const flow = this.reading(p.flow), flowTxt = this.heatSensorText(p.flow);
+      if (flow != null) {
+        if (compOn && flow < th.flow_min) push('flow', 'alarm', T('Brak przepływu'), T('Kompresor pracuje przy przepływie {v}', {v: flowTxt || format(flow, '')}));
+        else push('flow', 'ok', T('Przepływ'), flowTxt || format(flow, ''));
+      }
+    }
+    const heating = this.heatOn() || this.heatDhwHeating();
+    const delta = this.heatDeltaT();
+    if (delta != null) {
+      const dTxt = format(delta, unit);
+      if (heating && delta < th.delta_t_min) push('delta_t', 'warn', T('Niski ΔT'), T('ΔT {v} · za niski przy grzaniu', {v: dTxt}));
+      else if (heating && delta > th.delta_t_max) push('delta_t', 'warn', T('Wysoki ΔT'), T('ΔT {v} · za wysoki przy grzaniu', {v: dTxt}));
+      else push('delta_t', 'ok', heating ? T('ΔT w normie') : T('ΔT'), dTxt);
+    }
+    if (p.frequency) {
+      const hz = this.reading(p.frequency);
+      if (hz != null) {
+        if (compOn && hz <= 0) push('frequency', 'warn', T('Częstotliwość'), T('Kompresor on, lecz {v} Hz', {v: 0}));
+        else push('frequency', 'ok', T('Częstotliwość'), this.heatSensorText(p.frequency) || format(hz, 'Hz'));
+      }
+    }
+    const cop = this.heatCopLive();
+    if (cop != null) {
+      const outdoor = p.outdoor ? this.reading(p.outdoor) : null;
+      const mild = outdoor == null || outdoor >= th.outdoor_cop_floor;
+      if (cop < th.cop_alarm) push('cop', 'alarm', T('Bardzo niski COP'), format(cop, ''));
+      else if (mild && cop < th.cop_warn) push('cop', 'warn', T('Niski COP'), T('COP {v} przy łagodnej pogodzie', {v: format(cop, '')}));
+      else push('cop', 'ok', T('COP'), format(cop, ''));
+    }
+    if (p.compressor) {
+      const st = this.heatPackStats(this.heatTimeline?.[p.compressor]);
+      if (st) {
+        if (st.cycles >= th.short_cycle_count && st.longest < th.short_cycle_max_min * 60000) {
+          push('short_cycle', 'warn', T('Krótkie cykle'), T('{n} cykli, najdłuższy {t}', {n: st.cycles, t: this.heatDur(st.longest)}));
+        } else {
+          push('short_cycle', 'ok', T('Cykle kompresora'), st.cycles ? plN(st.cycles, 'cykl', 'cykle', 'cykli') : T('brak cykli'));
+        }
+      }
+    }
+    if (p.defrost) {
+      const st = this.heatPackStats(this.heatTimeline?.[p.defrost]);
+      if (st) {
+        if (st.share > th.defrost_share || st.cycles >= th.defrost_cycles) {
+          push('defrost', 'warn', T('Dużo odmrażania'), T('{s}% dnia · {n} cykli', {s: st.share, n: st.cycles}));
+        } else {
+          push('defrost', 'ok', T('Odmrażanie'), T('{s}% dnia', {s: st.share}));
+        }
+      }
+    }
+    const compRow = p.compressor ? this.row(p.compressor) : null;
+    if (compOn && !this.heatArmed()) push('idle_mismatch', 'warn', T('Kompresor bez obiegów'), T('Obiegi wyłączone, a kompresor pracuje'));
+    else if (compRow && available(compRow)) push('idle_mismatch', 'ok', T('Zgodność obiegów'), T(this.heatArmed() ? 'Obiegi uzbrojone' : 'Czuwanie'));
+    let score = 100, hasAlarm = false, hasWarn = false;
+    for (const c of checks) {
+      if (c.level === 'alarm') { score -= 40; hasAlarm = true; }
+      else if (c.level === 'warn') { score -= 15; hasWarn = true; }
+    }
+    score = Math.max(0, Math.min(100, score));
+    const level = hasAlarm || score < 50 ? 'alarm' : hasWarn || score < 80 ? 'warn' : 'ok';
+    const order = {alarm: 0, warn: 1, ok: 2};
+    checks.sort((a, b) => (order[a.level] - order[b.level]) || String(a.id).localeCompare(String(b.id)));
+    const bad = checks.filter(c => c.level === 'alarm' || c.level === 'warn');
+    let verdict;
+    if (level === 'ok') verdict = T('Wszystkie parametry w normie. Pompa pracuje optymalnie.');
+    else if (level === 'alarm') verdict = bad[0] ? T('Alarm: {d}', {d: bad[0].title}) : T('Wykryto krytyczny problem.');
+    else verdict = bad.length === 1
+      ? T('Uwaga: {d}.', {d: bad[0].detail || bad[0].title})
+      : T('Uwaga: {n} sygnałów wymaga sprawdzenia.', {n: bad.length});
+    const statusLabel = T(level === 'ok' ? 'Wszystko OK' : level === 'warn' ? 'Wymaga uwagi' : 'Alarm');
+    const metrics = [];
+    if (cop != null) metrics.push({key: 'cop', label: T('COP'), value: format(cop, '')});
+    if (delta != null) metrics.push({key: 'delta', label: T('ΔT'), value: format(delta, unit)});
+    if (p.flow) {
+      const flowTxt = this.heatSensorText(p.flow);
+      if (flowTxt) metrics.push({key: 'flow', label: T('Przepływ'), value: flowTxt});
+    }
+    if (p.frequency) {
+      const hzTxt = this.heatSensorText(p.frequency);
+      if (hzTxt) metrics.push({key: 'hz', label: T('Kompresor'), value: hzTxt});
+    }
+    return {score, level, statusLabel, verdict, checks, metrics};
+  }
+  heatMonitorExplain(id) {
+    if (!id) return null;
+    const th = this.heatMonitorThresholds(), unit = this.tempUnit(), p = this.heatCfg() || {};
+    const chip = (label, value) => ({label, value});
+    const map = {
+      score: {
+        title: T('Jak liczymy wynik'),
+        body: T('Wynik startuje od 100. Każdy alarm odejmuje 40, każde ostrzeżenie 15. Brak sensora nie karze wyniku. Status: OK od 80 bez alarmów, Uwaga poniżej 80 albo przy ostrzeżeniu, Alarm przy błędzie krytycznym albo wyniku poniżej 50.'),
+        limits: [chip(T('OK od {ok}', {ok: 80}), '80–100'), chip(T('Uwaga poniżej {ok}', {ok: 80}), '50–79'), chip(T('Alarm poniżej {alarm}', {alarm: 50}), '0–49'), chip(T('Kara za alarm'), '−40'), chip(T('Kara za ostrzeżenie'), '−15')],
+      },
+      error: {
+        title: T('Czujnik błędu pompy'),
+        body: T('Odczytujemy skonfigurowaną encję błędu. Stan „on” / aktywny problem = alarm. Brak aktywnego błędu = OK.'),
+        limits: p.error ? [chip(T('Encja'), p.error)] : [],
+      },
+      availability: {
+        title: T('Dostępność sensorów'),
+        body: T('Sprawdzamy kluczowe encje z heating_page (kompresor, błąd, przepływ, ΔT, COP…). Jeśli któraś jest unavailable / unknown, pojawia się ostrzeżenie — bez kary za brak wpisu w YAML.'),
+        limits: [chip(T('Niedostępne sensory'), String([p.compressor, p.error, p.flow, p.frequency, p.inlet || p.water_in, p.outlet || p.water_out, p.outdoor, p.cop, p.energy, p.heat_energy, p.defrost].filter(id => id && !available(this.row(id))).length))],
+      },
+      flow: {
+        title: T('Przepływ wody'),
+        body: T('Gdy kompresor pracuje, przepływ powinien być powyżej minimum. Zerowy lub bardzo niski przepływ przy włączonym kompresorze to alarm (ryzyko braku obiegu).'),
+        limits: [chip(T('Minimum przepływu'), format(th.flow_min, this.row(p.flow)?.attrs?.unit_of_measurement || '')), chip(T('Teraz'), this.heatSensorText(p.flow) || '—')],
+      },
+      delta_t: {
+        title: T('Różnica temperatur'),
+        body: T('ΔT = temperatura zasilania − powrót. Przy aktywnym grzaniu zbyt niski ΔT sugeruje słabe oddawanie ciepła, zbyt wysoki — za mały przepływ albo złą regulację. Poza grzaniem pokazujemy wartość bez kary.'),
+        limits: [chip(T('Min'), format(th.delta_t_min, unit)), chip(T('Max'), format(th.delta_t_max, unit)), chip(T('Zakres ΔT przy grzaniu'), `${format(th.delta_t_min, unit)} – ${format(th.delta_t_max, unit)}`), chip(T('Teraz'), (() => { const d = this.heatDeltaT(); return d != null ? format(d, unit) : '—'; })())],
+      },
+      frequency: {
+        title: T('Częstotliwość kompresora'),
+        body: T('Bierzemy odczyt Hz. Jeśli kompresor jest włączony, a częstotliwość wynosi 0 Hz lub mniej, to ostrzeżenie (stan niespójny).'),
+        limits: [chip(T('Próg ostrzeżenia'), T('do {v} Hz przy włączonym kompresorze', {v: 0})), chip(T('Teraz'), this.heatSensorText(p.frequency) || '—')],
+      },
+      cop: {
+        title: T('Współczynnik COP'),
+        body: T('COP to ciepło / energia (encja COP albo heat_energy / energy). Poniżej progu alarmu = alarm. Przy temperaturze zewnętrznej od progu „łagodnej pogody” COP poniżej progu ostrzeżenia = ostrzeżenie.'),
+        limits: [chip(T('COP ostrzeżenie'), T('poniżej {v}', {v: format(th.cop_warn, '')})), chip(T('COP alarm'), T('poniżej {v}', {v: format(th.cop_alarm, '')})), chip(T('Łagodna pogoda od'), format(th.outdoor_cop_floor, unit)), chip(T('Teraz'), (() => { const v = this.heatCopLive(); return v != null ? format(v, '') : '—'; })())],
+      },
+      short_cycle: {
+        title: T('Krótkie cykle kompresora'),
+        body: T('Z historii dnia: jeśli jest dużo cykli i najdłuższy jest krótszy niż próg, uznajemy to za short-cycling (częste starty męczą sprężarkę).'),
+        limits: [chip(T('Min. liczba cykli'), String(th.short_cycle_count)), chip(T('Max. długość cyklu'), T('{n} min', {n: th.short_cycle_max_min}))],
+      },
+      defrost: {
+        title: T('Udział odmrażania'),
+        body: T('Z historii odmrażania liczymy udział w dniu i liczbę cykli. Za dużo odmrażania = ostrzeżenie (wilgoć, niska temperatura zewnętrzna albo problem z odszranianiem).'),
+        limits: [chip(T('Max. udział dnia'), `${th.defrost_share}%`), chip(T('Max. cykle odmrażania'), String(th.defrost_cycles))],
+      },
+      idle_mismatch: {
+        title: T('Zgodność z obiegami'),
+        body: T('Jeśli wszystkie obiegi ze switchami są wyłączone (pompa „nieuzbrojona”), a kompresor nadal pracuje — ostrzeżenie o niespójnym stanie.'),
+        limits: [chip(T('Kompresor'), T(this.heatCompressorOn() ? 'pracuje' : 'stop')), chip(T('Obiegi uzbrojone'), T(this.heatArmed() ? 'Tak' : 'Nie'))],
+      },
+    };
+    return map[id] || null;
+  }
+  heatMonitorExplainHtml(id) {
+    const ex = this.heatMonitorExplain(id);
+    if (!ex) return '';
+    const limits = ex.limits?.length
+      ? `<div class="heat-monitor-limits">${ex.limits.map(l => `<span>${escapeHTML(l.label)} <b>${escapeHTML(l.value)}</b></span>`).join('')}</div>`
+      : '';
+    return `<div class="heat-monitor-explain" data-explain="${escapeHTML(id)}"><h3>${escapeHTML(ex.title)}</h3><p>${escapeHTML(ex.body)}</p>${limits}</div>`;
+  }
+  heatMonitorTab() {
+    const t = this.heatMonTab;
+    return t === 'checks' || t === 'guide' || t === 'history' || t === 'overview' ? t : 'overview';
+  }
+  heatMonitorLogEvents() {
+    void this.heatHistory();
+    const p = this.heatCfg() || {}, th = this.heatMonitorThresholds(), now = Date.now(), events = [];
+    const today = this.heatLogIsToday();
+    const windowEnd = this.heatLogDayEnd();
+    const maxShort = th.short_cycle_max_min * 60000;
+    const glyphFor = {error: 'bolt', short_cycle: 'hpump', defrost: 'snow', flow: 'water', delta_t: 'thermo', frequency: 'bolt', cop: 'spark', availability: 'sensor', idle_mismatch: 'power'};
+    if (p.compressor) {
+      (this.heatViewPack(p.compressor)?.segs || []).forEach((s, i) => {
+        const open = today && s.t1 >= now - 1500;
+        const dur = Math.max(0, (open ? now : Math.min(s.t1, windowEnd)) - s.t0);
+        if (dur >= maxShort) return;
+        events.push({
+          t: s.t0,
+          kind: 'short_cycle',
+          level: 'warn',
+          glyph: glyphFor.short_cycle,
+          title: T('Krótki cykl kompresora'),
+          detail: `${T('cykl {n}', {n: i + 1})} · ${this.heatDur(dur)} · ${T('poniżej progu {t}', {t: this.heatDur(maxShort)})}`,
+          open,
+        });
+      });
+    }
+    if (p.defrost) {
+      const pack = this.heatPackStats(this.heatViewPack(p.defrost), this.heatLogDayStart(), windowEnd);
+      const over = pack && (pack.share > th.defrost_share || pack.cycles >= th.defrost_cycles);
+      if (over) {
+        (this.heatViewPack(p.defrost)?.segs || []).forEach((s, i) => {
+          const open = today && s.t1 >= now - 1500;
+          const dur = Math.max(0, (open ? now : Math.min(s.t1, windowEnd)) - s.t0);
+          events.push({
+            t: s.t0,
+            kind: 'defrost',
+            level: 'warn',
+            glyph: glyphFor.defrost,
+            title: T('Odmrażanie ponad próg'),
+            detail: `${T('cykl {n}', {n: i + 1})} · ${this.heatDur(dur)} · ${T('{s}% dnia · {n} cykli', {s: pack.share, n: pack.cycles})}`,
+            open,
+          });
+        });
+      }
+    }
+    if (p.error) {
+      const segs = this.heatViewPack(p.error)?.segs || [];
+      segs.forEach((s, i) => {
+        const open = today && s.t1 >= now - 1500;
+        events.push({
+          t: s.t0,
+          kind: 'error',
+          level: 'alarm',
+          glyph: glyphFor.error,
+          title: T('Błąd pompy'),
+          detail: open ? '' : `${T('cykl {n}', {n: i + 1})} · ${this.heatDur(Math.max(0, Math.min(s.t1, windowEnd) - s.t0))}`,
+          open,
+        });
+      });
+      if (today && !segs.length && this.heatError()) {
+        events.push({t: now, kind: 'error', level: 'alarm', glyph: glyphFor.error, title: T('Błąd pompy'), detail: '', open: true});
+      }
+    }
+    if (today) {
+      const mon = this.heatMonitor();
+      const liveKinds = new Set(['flow', 'delta_t', 'frequency', 'cop', 'availability', 'idle_mismatch']);
+      for (const ch of mon?.checks || []) {
+        if (ch.level !== 'warn' && ch.level !== 'alarm') continue;
+        if (!liveKinds.has(ch.id)) continue;
+        events.push({
+          t: now,
+          kind: ch.id,
+          level: ch.level,
+          glyph: glyphFor[ch.id] || (ch.level === 'alarm' ? 'shield' : 'bolt'),
+          title: ch.title,
+          detail: ch.detail || '',
+          open: true,
+        });
+      }
+    }
+    events.sort((a, b) => b.t - a.t || String(a.kind).localeCompare(String(b.kind)));
+    return events;
+  }
+  heatMonitorLogHtml() {
+    const ready = this.heatLogIsToday() ? this.heatTimeline != null : this.heatLogTimeline != null;
+    const events = this.heatMonitorLogEvents();
+    const full = this.heatFs === 'monitor';
+    const shown = full ? events : events.slice(0, 5);
+    const period = this.heatLogIsToday() ? T('od północy') : this.heatLogLabel();
+    const head = `<div class="heat-monitor-log-head"><span>${escapeHTML(T('Dziennik zdarzeń'))} · ${escapeHTML(period)}</span><b>${ready ? escapeHTML(String(events.length)) : '—'}</b></div>`;
+    if (!ready) {
+      return `<div class="heat-monitor-log">${head}<p class="heat-monitor-log-empty">${escapeHTML(T('Wczytuję dziennik…'))}</p></div>`;
+    }
+    if (!events.length) {
+      const empty = this.heatLogIsToday() ? T('Brak naruszeń progów dziś.') : T('Brak naruszeń progów w tym dniu.');
+      return `<div class="heat-monitor-log">${head}<p class="heat-monitor-log-empty">${escapeHTML(empty)}</p></div>`;
+    }
+    const items = shown.map(e => `<li class="heat-monitor-log-item" data-kind="${escapeHTML(e.kind)}" data-level="${escapeHTML(e.level || 'warn')}"><span class="heat-monitor-log-ico">${icon(e.glyph)}</span><div class="heat-monitor-log-copy"><b>${escapeHTML(e.title)}</b>${e.detail ? `<small>${escapeHTML(e.detail)}</small>` : ''}<div class="heat-monitor-log-meta"><span>${escapeHTML(this.time(e.t))}</span>${e.open ? `<span>${escapeHTML(T('trwa'))}</span>` : ''}</div></div></li>`).join('');
+    const more = !full && events.length > 5
+      ? `<p class="heat-monitor-log-empty">${escapeHTML(T('Pełna lista w trybie pełnoekranowym.'))}</p>`
+      : '';
+    return `<div class="heat-monitor-log">${head}<ul class="heat-monitor-log-list">${items}</ul>${more}</div>`;
+  }
+  heatMonitorPanel() {
+    const mon = this.heatMonitor();
+    if (!mon) return '';
+    const open = this.heatMonOpen || null;
+    const tab = this.heatMonitorTab();
+    const r = 42, circ = 2 * Math.PI * r, pct = mon.score / 100;
+    const dash = `${(circ * pct).toFixed(1)} ${(circ * (1 - pct)).toFixed(1)}`;
+    const scoreOpen = open === 'score';
+    const issues = mon.checks.filter(c => c.level === 'alarm' || c.level === 'warn').length;
+    const tabBtn = (id, label, badge = 0) =>
+      `<button type="button" class="mini" data-act="heat-monitor-tab" data-val="${id}" aria-pressed="${tab === id}">${escapeHTML(T(label))}${badge ? `<span class="heat-monitor-badge">${badge}</span>` : ''}</button>`;
+    const tabs = `<div class="heat-monitor-tabs heat-range" role="tablist" aria-label="${escapeHTML(T('Zakładki monitora'))}">${tabBtn('overview', 'Przegląd')}${tabBtn('checks', 'Kontrole', issues)}${tabBtn('history', 'Historia')}${tabBtn('guide', 'Progi')}</div>`;
+    const head = `<div class="heat-chart-head"><span class="label">${icon('hpump')}${escapeHTML(T('Monitor pompy'))}</span>${this.heatChartActions('monitor', tabs)}</div>`;
+    const scoreBtn = `<button type="button" class="heat-monitor-score" data-act="heat-monitor" data-val="score" aria-expanded="${scoreOpen}" aria-label="${escapeHTML(T(scoreOpen ? 'Ukryj opis' : 'Pokaż opis wyniku'))}"><svg class="heat-monitor-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="${r}"/><circle class="value" cx="50" cy="50" r="${r}" stroke-dasharray="${dash}" transform="rotate(-90 50 50)"/></svg><div class="heat-monitor-score-text"><b>${mon.score}</b><span>${escapeHTML(mon.statusLabel)}</span></div></button>`;
+    const metricKey = {cop: 'cop', delta: 'delta_t', flow: 'flow', hz: 'frequency'};
+    const metrics = mon.metrics.length
+      ? `<div class="heat-monitor-metrics">${mon.metrics.map(m => {
+          const id = metricKey[m.key] || m.key;
+          const expanded = open === id;
+          return `<button type="button" data-act="heat-monitor" data-val="${escapeHTML(id)}" aria-expanded="${expanded}" aria-label="${escapeHTML(T(expanded ? 'Ukryj opis' : 'Pokaż opis: {n}', {n: m.label}))}"><span>${escapeHTML(m.label)}</span><b>${escapeHTML(m.value)}</b></button>`;
+        }).join('')}</div>`
+      : '';
+    const checks = mon.checks.map(ch => {
+      const glyph = ch.level === 'ok' ? 'spark' : ch.level === 'warn' ? 'bolt' : 'shield';
+      const expanded = open === ch.id;
+      return `<button type="button" class="heat-check" data-act="heat-monitor" data-val="${escapeHTML(ch.id)}" data-level="${ch.level}" aria-expanded="${expanded}" aria-label="${escapeHTML(T(expanded ? 'Ukryj opis' : 'Pokaż opis: {n}', {n: ch.title}))}"><span class="heat-check-ico">${icon(glyph)}</span><span class="heat-check-copy"><b>${escapeHTML(ch.title)}</b>${ch.detail ? `<small>${escapeHTML(ch.detail)}</small>` : ''}</span><span class="heat-check-more" aria-hidden="true">${icon('arrow')}</span></button>${expanded ? this.heatMonitorExplainHtml(ch.id) : ''}`;
+    }).join('');
+    const guideIds = ['score', 'error', 'availability', 'flow', 'delta_t', 'frequency', 'cop', 'short_cycle', 'defrost', 'idle_mismatch'];
+    const guide = `<div class="heat-monitor-guide">${guideIds.map(id => this.heatMonitorExplainHtml(id)).filter(Boolean).join('')}</div>`;
+    let body = '';
+    if (tab === 'checks') {
+      body = `<div class="heat-monitor-checks">${checks || `<p class="note-line">${escapeHTML(T('Brak danych'))}</p>`}</div>`;
+    } else if (tab === 'history') {
+      body = this.heatMonitorLogHtml();
+    } else if (tab === 'guide') {
+      body = guide;
+    } else {
+      body = `<div class="heat-monitor-overview">${scoreBtn}<p class="heat-monitor-verdict">${escapeHTML(mon.verdict)}</p>${metrics}<p class="heat-monitor-hint">${escapeHTML(T('Stuknij wynik, check albo metrykę, żeby zobaczyć progi i sposób analizy.'))}</p>${scoreOpen ? this.heatMonitorExplainHtml('score') : ''}${open && open !== 'score' ? this.heatMonitorExplainHtml(open) : ''}</div>`;
+    }
+    return `<article class="tile heat-monitor${this.heatChartFsClass('monitor')}" data-level="${mon.level}" data-tab="${tab}">${head}<div class="card-body">${body}</div></article>`;
+  }
+  heatDeltaT() {
+    const io = this.heatIo();
+    if (io.outlet == null || io.inlet == null || !Number.isFinite(io.outlet) || !Number.isFinite(io.inlet)) return null;
+    return Math.round((io.outlet - io.inlet) * 10) / 10;
+  }
+  heatOutdoorTrend() {
+    const id = this.heatCfg()?.outdoor;
+    if (!id) return null;
+    const now = this.reading(id);
+    if (!Number.isFinite(now)) return null;
+    const ago = this.heatTempAt(id, Date.now() - 2 * 3600e3);
+    if (!Number.isFinite(ago)) return null;
+    const d = now - ago;
+    if (Math.abs(d) < 0.4) return 'stabilnie';
+    return d < 0 ? 'spada' : 'rośnie';
+  }
   heatRoomState(r) {
-    const p = this.heatCfg(), row = this.row(r.climate), a = row?.attrs || {}, main = r.climate === p.source;
+    const p = this.heatCfg(), row = this.row(r.climate), a = row?.attrs || {}, main = r.climate === p.source, plant = Boolean(r.switch) || this.heatIsDhw(r) || main;
     const valve = a.valve_open_percent != null ? Number(a.valve_open_percent) : null;
-    const wants = Boolean(row) && row.state !== 'off' && (main ? a.hvac_action === 'heating' : a.hvac_action === 'heating' || valve > 0);
-    const boiler = this.heatOn(), flow = boiler && (main || wants), v = valve != null ? `${valve}% ` : '';
-    const note = !available(row) ? T('brak połączenia') : row.state === 'off' ? T('wyłączone') : main ? T(boiler ? 'grzeje – kocioł pracuje' : 'temperatura osiągnięta')
+    const pw = this.heatRoomPower(r), powered = !pw || pw.on;
+    const wants = Boolean(row) && powered && row.state !== 'off' && (plant ? a.hvac_action === 'heating' : a.hvac_action === 'heating' || valve > 0);
+    const st = this.heatStatus(), boiler = st.on || st.defrost;
+    const pausedForDhw = Boolean(plant && st.dhw && this.heatIsFloor(r));
+    const flow = !pausedForDhw && boiler && powered && (plant || wants), v = valve != null ? `${valve}% ` : '';
+    const pump = this.heatIsPump();
+    const note = !available(row) ? T('brak połączenia') : !powered || row.state === 'off' ? T('wyłączone')
+      : pausedForDhw ? T('pauza – grzanie CWU')
+      : plant ? T(boiler ? (pump ? 'grzeje – pompa pracuje' : 'grzeje – kocioł pracuje') : 'temperatura osiągnięta')
       : wants && boiler ? T('zawór {v}otwarty – grzeje',{v}) : wants ? T('zawór {v}otwarty – czeka na kocioł',{v}) : T('zawór zamknięty');
-    return {row,main,wants,flow,note};
+    return {row,main,wants,flow,note,pw};
+  }
+  /* switch z YAML (Therma V itd.); bez niego climate tylko przy power: true */
+  heatRoomPower(r) {
+    if (r.switch) {
+      const sw = this.row(r.switch);
+      if (sw && available(sw) && ['on','off'].includes(sw.state)) return {id:sw.id,on:sw.state === 'on',via:'switch'};
+      return null;
+    }
+    if (!r.power) return null;
+    const cl = this.row(r.climate);
+    if (!cl || !available(cl)) return null;
+    const modes = cl.attrs.hvac_modes;
+    if (Array.isArray(modes) && modes.length && !modes.includes('off')) return null;
+    return {id:cl.id,on:cl.state !== 'off',via:'climate'};
   }
   heatModesCfg() { const p = this.heatCfg(); return {comfort:{main:22,rooms:21,...p.comfort},eco:{main:18,rooms:18,...p.eco},boost:Number(p.boost) || 1}; }
   heatPresets(id) { return this.row(id)?.attrs.preset_modes || []; }
@@ -3094,60 +3949,1060 @@ class AuraDomu extends HTMLElement {
     for (const [service,data] of calls) ok = await this.call(`heat:${k}`,'climate',service,data,'Termostat nie przyjął zmiany.') && ok;
     if (ok) this.toast(T('{m} ustawiony',{m:text.split(':')[0]}));
   }
-  async heatHistory() {
-    if (!this._hass?.callWS || Date.now() - (this.heatHistAt || 0) < 300000) return;
-    this.heatHistAt = Date.now();
-    const id = this.heatBoilerId(), domain = id.split('.')[0];
-    const start = new Date(); start.setHours(0,0,0,0);
+  heatTracks() {
+    const p = this.heatCfg();
+    if (!p) return [];
+    const track = (id, key, glyph, fallback) => id ? {id, key, glyph, label: this.displayText(p[`${key}_name`] || this.row(id)?.name || T(fallback))} : null;
+    return [track(p.compressor, 'compressor', 'bolt', 'Kompresor'), track(p.defrost, 'defrost', 'snow', 'Odmrażanie')].filter(Boolean);
+  }
+  heatSegs(list, domain, start, end) {
+    const segs = [];
+    let ms = 0;
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i], t0 = Math.max(start, (p.lu ?? p.lc) * 1000), t1 = i + 1 < list.length ? (list[i + 1].lu ?? list[i + 1].lc) * 1000 : end;
+      if (!this.heatOnState(domain, p.s, p.a || {})) continue;
+      const a = Math.max(0, t1 - t0);
+      ms += a;
+      if (a > 0) segs.push({t0, t1});
+    }
+    return {segs, ms: list.length ? ms : null};
+  }
+  heatDur(ms) {
+    if (ms == null) return '—';
+    const m = Math.round(ms / 60000);
+    return `${Math.floor(m / 60)} h ${m % 60} min`;
+  }
+  heatDayStart() { const start = new Date(); start.setHours(0, 0, 0, 0); return start.getTime(); }
+  heatTempRange() {
     try {
-      const res = await this._hass.callWS({type:'history/history_during_period',start_time:start.toISOString(),entity_ids:[id],minimal_response:false,no_attributes:false,significant_changes_only:false});
-      const list = res?.[id] || [];
-      let ms = 0;
-      list.forEach((p,i)=>{
-        const t0 = Math.max(start.getTime(),(p.lu ?? p.lc) * 1000), t1 = i + 1 < list.length ? (list[i + 1].lu ?? list[i + 1].lc) * 1000 : Date.now();
-        if (this.heatOnState(domain,p.s,p.a || {})) ms += Math.max(0,t1 - t0);
-      });
-      this.heatRunMs = list.length ? ms : null;
+      const v = Number(localStorage.getItem('aura-domu:heat-temp-range'));
+      if ([1, 3, 7].includes(v)) return v;
+    } catch {}
+    return 1;
+  }
+  heatEnergyRange() {
+    try {
+      const v = Number(localStorage.getItem('aura-domu:heat-energy-range'));
+      if ([7, 14, 30].includes(v)) return v;
+    } catch {}
+    return 30;
+  }
+  heatCopRange() {
+    try {
+      const v = Number(localStorage.getItem('aura-domu:heat-cop-range'));
+      if ([1, 3, 7, 14, 30].includes(v)) return v;
+    } catch {}
+    return 7;
+  }
+  heatTempWindowStart() { return this.heatLogDayStart() - (this.heatTempRange() - 1) * 86400e3; }
+  heatCopWindowStart() { return this.heatLogDayStart() - (this.heatCopRange() - 1) * 86400e3; }
+  heatViewEnd() { return this.heatLogDayEnd(); }
+  heatCopWhen(t) {
+    if (this.heatCopRange() === 1) return this.time(t);
+    return `${this.heatEnergyDayLabel(t)} · ${this.time(t)}`;
+  }
+  heatRangeButtons(kind, current, options) {
+    return `<div class="heat-range" role="group" aria-label="${escapeHTML(T('Zakres'))}">${options.map(([days, label]) =>
+      `<button type="button" class="mini" data-act="heat-range" data-kind="${kind}" data-days="${days}" aria-pressed="${current === days}">${escapeHTML(T(label))}</button>`
+    ).join('')}</div>`;
+  }
+  heatChartFsBtn(kind) {
+    const open = this.heatFs === kind;
+    const label = T(open ? 'Zamknij pełny ekran' : 'Pełny ekran');
+    return `<button type="button" class="round heat-fs-btn" data-act="heat-fs" data-kind="${kind}" aria-pressed="${open}" title="${escapeHTML(label)}" aria-label="${escapeHTML(label)}">${icon(open ? 'compress' : 'expand')}</button>`;
+  }
+  heatChartActions(kind, rangeBtns = '') {
+    return `<div class="heat-chart-actions">${rangeBtns || ''}${this.heatChartFsBtn(kind)}</div>`;
+  }
+  heatChartFsClass(kind) {
+    return this.heatFs === kind ? ' heat-fs' : '';
+  }
+  heatTempWhen(t) {
+    if (this.heatTempRange() === 1) return this.time(t);
+    return `${this.heatEnergyDayLabel(t)} · ${this.time(t)}`;
+  }
+  heatRangeOneLabel() { return this.heatLogIsToday() ? T('Dziś') : this.heatLogLabel(); }
+  heatLogMaxOffset() { return 30; }
+  heatLogOffset() {
+    const n = Number(this.heatLogDay);
+    if (!Number.isFinite(n)) return 0;
+    return Math.max(0, Math.min(this.heatLogMaxOffset(), Math.round(n)));
+  }
+  heatLogDayStart() { return this.heatDayStart() - this.heatLogOffset() * 86400e3; }
+  heatLogDayEnd() {
+    const end = this.heatLogDayStart() + 86400e3;
+    return this.heatLogOffset() === 0 ? Math.min(end, Date.now()) : end;
+  }
+  heatLogIsToday() { return this.heatLogOffset() === 0; }
+  heatLogLabel() {
+    const off = this.heatLogOffset();
+    if (off === 0) return T('Dziś');
+    if (off === 1) return T('Wczoraj');
+    return this.heatEnergyDayLabel(this.heatLogDayStart());
+  }
+  heatLogNavHtml() {
+    const off = this.heatLogOffset();
+    const max = this.heatLogMaxOffset();
+    return `<div class="heat-log-nav" role="group" aria-label="${escapeHTML(T('Historia'))}">
+      <button type="button" class="round" data-act="heat-log-day" data-step="1" aria-label="${escapeHTML(T('Poprzedni dzień'))}" ${off >= max ? 'disabled' : ''}>‹</button>
+      <b>${escapeHTML(this.heatLogLabel())}</b>
+      <button type="button" class="round" data-act="heat-log-day" data-step="-1" aria-label="${escapeHTML(T('Następny dzień'))}" ${off <= 0 ? 'disabled' : ''}>›</button>
+    </div>`;
+  }
+  heatDayPanelHtml() {
+    if (!this.heatTracks().length) return '';
+    return `<article class="tile wide-tile heat-day-panel">${this.heatLogNavHtml()}</article>`;
+  }
+  heatViewPack(id) {
+    if (this.heatLogIsToday()) return this.heatTimeline?.[id] || null;
+    return this.heatLogTimeline?.[id] || null;
+  }
+  heatOnAt(id, t) { return (this.heatViewPack(id)?.segs || []).some(s => s.t0 <= t && t < s.t1); }
+  heatStatusWord(tr, on) { return T(on ? (tr.key === 'defrost' ? 'odmraża' : 'pracuje') : 'stop'); }
+  heatPackStats(pack, windowStart = this.heatDayStart(), windowEnd = Date.now()) {
+    const segs = pack?.segs || [];
+    if (pack?.ms == null) return null;
+    const longest = segs.reduce((m, s) => Math.max(m, s.t1 - s.t0), 0);
+    const since = Math.max(1, windowEnd - windowStart);
+    return {
+      ms: pack.ms,
+      cycles: segs.length,
+      longest,
+      share: Math.round(pack.ms / since * 100),
+    };
+  }
+  heatStatsBlock() {
+    const tracks = this.heatTracks();
+    if (!tracks.length) return '';
+    const today = this.heatLogIsToday();
+    const runLabel = today ? T('Czas pracy dziś') : T('Czas pracy');
+    const cycleLabel = today ? T('Cykle dziś') : T('Cykle');
+    const row = (k, v) => `<div><span>${escapeHTML(k)}</span><b>${escapeHTML(v)}</b></div>`;
+    const cols = tracks.map(tr => {
+      const pack = this.heatViewPack(tr.id);
+      const st = this.heatPackStats(pack, this.heatLogDayStart(), this.heatLogDayEnd());
+      const body = !st
+        ? row(runLabel, '—') + row(cycleLabel, '—')
+        : [
+            row(runLabel, this.heatDur(st.ms)),
+            row(cycleLabel, st.cycles ? plN(st.cycles, 'cykl', 'cykle', 'cykli') : T('brak cykli')),
+            row(T('Najdłuższy cykl'), st.cycles ? this.heatDur(st.longest) : '—'),
+            row(T('Udział w dniu'), `${st.share}%`),
+          ].join('');
+      return `<div data-key="${tr.key}"><b class="heat-stats-title">${icon(tr.glyph)}${escapeHTML(tr.label)}</b><div class="device-rows">${body}</div></div>`;
+    }).join('');
+    return `<div class="heat-stats">${cols}</div>`;
+  }
+  heatGuideLeft(plot, x) {
+    const track = plot.querySelector('.heat-lane-track');
+    if (!track) return null;
+    const pr = plot.getBoundingClientRect(), tr = track.getBoundingClientRect();
+    if (tr.width < 1) return null;
+    const tracks = [...plot.querySelectorAll('.heat-lane-track')];
+    const top = tracks[0].getBoundingClientRect().top - pr.top;
+    const bottom = tracks.at(-1).getBoundingClientRect().bottom - pr.top;
+    return {left: tr.left - pr.left + x * tr.width, top, height: Math.max(0, bottom - top)};
+  }
+  clearHeatScrub() {
+    if (!this.heatScrubbing) return;
+    this.heatScrubbing = false;
+    for (const cursor of this.shadowRoot.querySelectorAll('.heat-guide.heat-cursor')) cursor.removeAttribute('data-on');
+    const readout = this.$('.heat-scrub-readout');
+    if (readout) readout.textContent = T('Przesuń po osi, żeby zobaczyć stan.');
+    const tempReadout = this.$('.heat-temp-readout');
+    if (tempReadout) tempReadout.textContent = T('Przesuń po osi, żeby zobaczyć temperatury.');
+    const energyReadout = this.$('.heat-energy-readout');
+    if (energyReadout) energyReadout.textContent = T('Przesuń po osi, żeby zobaczyć zużycie.');
+    const copReadout = this.$('.heat-cop-readout');
+    if (copReadout) copReadout.textContent = T('Przesuń po osi, żeby zobaczyć COP.');
+    for (const bar of this.shadowRoot.querySelectorAll('.heat-energy-svg .bar[data-on]')) bar.removeAttribute('data-on');
+  }
+  heatScrub(ev) {
+    const copPlot = ev.target.closest?.('.heat-cop-plot');
+    if (copPlot) { this.heatCopScrub(ev, copPlot); return; }
+    const energyPlot = ev.target.closest?.('.heat-energy-plot');
+    if (energyPlot) { this.heatEnergyScrub(ev, energyPlot); return; }
+    const tempPlot = ev.target.closest?.('.heat-temp-plot');
+    if (tempPlot) { this.heatTempScrub(ev, tempPlot); return; }
+    const plot = ev.target.closest?.('.heat-plot');
+    if (!plot || !this.heatTracks().length) { this.clearHeatScrub(); return; }
+    const track = plot.querySelector('.heat-lane-track');
+    if (!track) return;
+    const rect = track.getBoundingClientRect();
+    if (rect.width < 1) return;
+    const x = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+    const t0 = this.heatLogDayStart(), day = 86400e3, t = t0 + x * day, now = Date.now();
+    const cursor = plot.querySelector('.heat-guide.heat-cursor');
+    const pos = this.heatGuideLeft(plot, x);
+    if (cursor && pos) {
+      cursor.style.left = `${pos.left.toFixed(1)}px`;
+      cursor.style.top = `${pos.top.toFixed(1)}px`;
+      cursor.style.height = `${pos.height.toFixed(1)}px`;
+      cursor.setAttribute('data-on', '');
+    }
+    this.heatScrubbing = true;
+    const readout = plot.closest('.heat-chart')?.querySelector('.heat-scrub-readout');
+    if (!readout) return;
+    const seg = ev.target.closest?.('i[data-t0]');
+    if (seg) {
+      const a = Number(seg.dataset.t0), b = Number(seg.dataset.t1);
+      const name = seg.closest('.heat-lane')?.dataset.label || '';
+      readout.innerHTML = `<strong>${escapeHTML(name)}</strong> · ${escapeHTML(T('{a}–{b} · {d}', {a: this.time(a), b: this.time(b), d: this.heatDur(b - a)}))}`;
+      return;
+    }
+    if (t > this.heatViewEnd()) {
+      readout.innerHTML = `<strong>${escapeHTML(this.time(t))}</strong> · ${escapeHTML(T('jeszcze nie'))}`;
+      return;
+    }
+    const freqId = this.heatCfg()?.frequency;
+    const parts = this.heatTracks().map(tr => {
+      const on = this.heatOnAt(tr.id, t);
+      let bit = `${tr.label}: ${this.heatStatusWord(tr, on)}`;
+      if (tr.key === 'compressor' && on && freqId) {
+        const hz = this.heatTempAt(freqId, t);
+        if (hz != null && Number.isFinite(hz) && hz > 0) bit += ` · ${Math.round(hz)} Hz`;
+      }
+      return bit;
+    });
+    readout.innerHTML = `<strong>${escapeHTML(this.time(t))}</strong> · ${escapeHTML(parts.join(' · '))}`;
+  }
+  heatTimelineChart() {
+    const tracks = this.heatTracks();
+    if (!tracks.length) return '';
+    void this.heatHistory();
+    const today = this.heatLogIsToday();
+    const t0 = this.heatLogDayStart(), now = Date.now(), day = 86400e3;
+    const pct = t => Math.max(0, Math.min(100, ((t - t0) / day) * 100));
+    const nowX = today ? pct(now) : 100;
+    const lanes = tracks.map(tr => {
+      const row = this.row(tr.id);
+      const pack = this.heatViewPack(tr.id);
+      const segs = pack?.segs || [];
+      const liveOn = today && Boolean(row) && available(row) && this.heatOnState(row.domain, row.state, row.attrs);
+      const on = today ? liveOn : segs.length > 0 && segs.at(-1).t1 >= this.heatLogDayEnd() - 1500;
+      const bars = segs.map(s => {
+        const left = pct(s.t0), width = Math.max(0.25, pct(s.t1) - left);
+        return `<i style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%" data-t0="${s.t0}" data-t1="${s.t1}" tabindex="0" role="img" aria-label="${escapeHTML(`${tr.label}: ${this.time(s.t0)}–${this.time(s.t1)}`)}"></i>`;
+      }).join('');
+      const status = today && !available(row) ? T('brak połączenia') : this.heatStatusWord(tr, on);
+      const run = pack?.ms != null
+        ? (today ? T('dziś {t}', {t: this.heatDur(pack.ms)}) : `${this.heatLogLabel()} · ${this.heatDur(pack.ms)}`)
+        : (today ? T('od północy') : this.heatLogLabel());
+      return `<div class="heat-lane${on ? ' on' : ''}" data-key="${tr.key}" data-label="${escapeHTML(tr.label)}"><div class="heat-lane-meta"><b>${icon(tr.glyph)}${escapeHTML(tr.label)}</b><small>${escapeHTML(status)} · ${escapeHTML(run)}</small></div><div class="heat-lane-track">${bars}</div></div>`;
+    }).join('');
+    const hours = [0, 3, 6, 9, 12, 15, 18, 21, 24];
+    const axis = hours.map((h, i) => {
+      const edge = i === 0 ? 'start' : i === hours.length - 1 ? 'end' : '';
+      return `<span style="left:${(h / 24 * 100).toFixed(2)}%"${edge ? ` data-edge="${edge}"` : ''}>${String(h).padStart(2, '0')}:00</span>`;
+    }).join('');
+    const nowGuide = today
+      ? `<div class="heat-guide heat-now" data-label="${escapeHTML(T('teraz'))}" style="left:0;top:0;height:0" data-x="${nowX.toFixed(2)}"></div>`
+      : '';
+    return `<article class="tile wide-tile heat-chart${this.heatChartFsClass('timeline')}"><div class="heat-chart-head"><span class="label">${icon('clock')}${T('Kompresor i odmrażanie')}</span>${this.heatChartActions('timeline')}</div><div class="card-body"><p class="heat-scrub-readout">${escapeHTML(T('Przesuń po osi, żeby zobaczyć stan.'))}</p><div class="heat-plot">${lanes}<div class="heat-axis-row"><div class="heat-lane-meta" aria-hidden="true"></div><div class="heat-axis-wrap"><div class="heat-axis">${axis}</div></div></div>${nowGuide}<div class="heat-guide heat-cursor"></div></div>${this.heatStatsBlock()}</div></article>`;
+  }
+  placeHeatNow() {
+    if (!this.heatLogIsToday()) return;
+    const plot = this.$('.heat-plot');
+    const now = plot?.querySelector('.heat-guide.heat-now');
+    if (!plot || !now) return;
+    const x = Number(now.dataset.x) / 100;
+    const pos = this.heatGuideLeft(plot, Number.isFinite(x) ? x : 0);
+    if (!pos) return;
+    now.style.left = `${pos.left.toFixed(1)}px`;
+    now.style.top = `${pos.top.toFixed(1)}px`;
+    now.style.height = `${pos.height.toFixed(1)}px`;
+  }
+  async heatHistory() {
+    const tempDays = this.heatTempRange();
+    const logOffset = this.heatLogOffset();
+    const logFrom = this.heatLogDayStart();
+    const logEnd = this.heatLogDayEnd();
+    if (!this._hass?.callWS || (Date.now() - (this.heatHistAt || 0) < 300000 && this.heatHistTempRange === tempDays && this.heatHistLogOffset === logOffset && this.heatTempSeries && this.heatSparkSeries && this.heatLogTimeline)) return;
+    this.heatHistAt = Date.now();
+    this.heatHistTempRange = tempDays;
+    this.heatHistLogOffset = logOffset;
+    const id = this.heatBoilerId(), domain = id.split('.')[0], tracks = this.heatTracks(), temps = this.heatTempTracks();
+    const roomTemps = this.heatRooms().map(r => this.heatRoomTempId(r)).filter(Boolean);
+    const freq = this.heatCfg()?.frequency;
+    const errId = this.heatCfg()?.error;
+    const ids = [...new Set([id, ...tracks.map(t => t.id), ...temps.map(t => t.id), ...roomTemps, freq, errId].filter(Boolean))];
+    const dayStart = this.heatDayStart();
+    const tempFrom = this.heatTempWindowStart();
+    const fetchFrom = Math.min(dayStart, tempFrom, logFrom);
+    const end = Date.now();
+    const viewEnd = this.heatViewEnd();
+    const hadSpark = this.heatSparkSeries != null;
+    try {
+      const res = await this._hass.callWS({type: 'history/history_during_period', start_time: new Date(fetchFrom).toISOString(), entity_ids: ids, minimal_response: false, no_attributes: false, significant_changes_only: false});
+      if (this.heatTempRange() !== tempDays || this.heatLogOffset() !== logOffset) return;
+      const boiler = this.heatSegs(res?.[id] || [], domain, dayStart, end);
+      this.heatRunMs = boiler.ms;
+      this.heatTimeline = Object.fromEntries(tracks.map(t => [t.id, this.heatSegs(res?.[t.id] || [], t.id.split('.')[0], dayStart, end)]));
+      if (errId) this.heatTimeline[errId] = this.heatSegs(res?.[errId] || [], errId.split('.')[0], dayStart, end);
+      this.heatLogTimeline = Object.fromEntries(tracks.map(t => [t.id, this.heatSegs(res?.[t.id] || [], t.id.split('.')[0], logFrom, logEnd)]));
+      if (errId) this.heatLogTimeline[errId] = this.heatSegs(res?.[errId] || [], errId.split('.')[0], logFrom, logEnd);
+      const tempIds = [...new Set([...temps.map(t => t.id), ...roomTemps, freq].filter(Boolean))];
+      this.heatTempSeries = Object.fromEntries(tempIds.map(tid => [tid, this.heatTempPoints(res?.[tid] || [], tempFrom, viewEnd)]));
+      this.heatSparkSeries = Object.fromEntries(roomTemps.map(tid => [tid, this.heatTempPoints(res?.[tid] || [], dayStart, end)]));
+      if (hadSpark) this.heatRenderChartsOnly = true;
       this.queue();
-    } catch { this.heatRunMs = null; }
+    } catch { if (this.heatTempRange() === tempDays && this.heatLogOffset() === logOffset) { this.heatRunMs = null; this.heatTimeline = null; this.heatLogTimeline = null; this.heatTempSeries = null; } }
+  }
+  heatTempTracks() {
+    const p = this.heatCfg();
+    if (!p) return [];
+    const cap = s => { const t = String(s || ''); return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; };
+    const track = (id, key, fallback) => {
+      if (!id || !this.row(id)) return null;
+      return {id, key, label: this.displayText(p[`${key}_name`] || this.row(id)?.name || fallback)};
+    };
+    return [
+      track(p.outdoor, 'outdoor', T('Na zewnątrz')),
+      track(p.outlet || p.water_out, 'outlet', cap(T('zasilanie'))),
+      track(p.inlet || p.water_in, 'inlet', cap(T('powrót'))),
+    ].filter(Boolean);
+  }
+  heatTempPoints(list, start, end) {
+    const pts = [];
+    for (const p of list || []) {
+      const t = (p.lu ?? p.lc) * 1000;
+      const attr = p.a || p.attributes || {};
+      const v = Number(p.s);
+      const fromAttr = Number(attr.current_temperature);
+      const val = Number.isFinite(v) ? v : fromAttr;
+      if (!Number.isFinite(t) || !Number.isFinite(val) || t < start || t > end) continue;
+      pts.push({t, v: val});
+    }
+    pts.sort((a, b) => a.t - b.t);
+    return pts;
+  }
+  heatRoomTempId(r) {
+    if (!r) return null;
+    if (r.temp) return r.temp;
+    const p = this.heatCfg();
+    if (this.heatIsDhw(r)) return p?.dhw_temp || r.climate;
+    if (this.heatIsFloor(r) || r.climate === p?.source) return p?.outlet || p?.water_out || r.climate;
+    return r.climate;
+  }
+  heatRoomSpark(r) {
+    const id = this.heatRoomTempId(r);
+    if (!id || !this.row(id)) return '';
+    const kind = this.heatIsDhw(r) ? 'dhw' : this.heatIsFloor(r) || r.climate === this.heatCfg()?.source ? 'floor' : 'room';
+    const t0 = this.heatDayStart(), now = Date.now(), day = 86400e3, end = Math.min(now, t0 + day);
+    const pts = [...(this.heatSparkSeries?.[id] || [])].filter(p => p.t >= t0 && p.t <= end);
+    const live = this.reading(id);
+    const curAttr = Number(this.row(id)?.attrs?.current_temperature);
+    const cur = Number.isFinite(live) ? live : Number.isFinite(curAttr) ? curAttr : null;
+    if (Number.isFinite(cur)) {
+      const last = pts.at(-1);
+      if (!last || last.t < end) pts.push({t: end, v: cur});
+      else pts[pts.length - 1] = {t: end, v: cur};
+    }
+    const cl = this.row(r.climate);
+    const target = this.targets.get(r.climate)?.value ?? cl?.attrs?.temperature;
+    const targetN = Number(target);
+    if (pts.length < 2) {
+      return `<div class="heat-spark" data-kind="${kind}"><div class="heat-spark-meta"><span>${escapeHTML(T('Temperatura dziś'))}</span><b>${cur != null ? escapeHTML(format(cur, this.tempUnit())) : '—'}</b></div></div>`;
+    }
+    const vals = pts.map(p => p.v);
+    if (Number.isFinite(targetN)) vals.push(targetN);
+    let min = Math.min(...vals), max = Math.max(...vals);
+    if (min === max) { min -= 1; max += 1; }
+    const pad = Math.max(0.4, (max - min) * 0.12);
+    min -= pad; max += pad;
+    const span = max - min || 1, W = 240, H = 56;
+    const line = this.heatTempPath(pts, t0, day, min, span, W, H);
+    const area = line ? `${line} L${W} ${H} L0 ${H} Z` : '';
+    const nowX = Math.max(0, Math.min(1, (now - t0) / day)) * W;
+    const targetY = Number.isFinite(targetN) ? H - ((targetN - min) / span) * H : null;
+    const targetLine = targetY != null ? `<path class="series target" d="M0 ${targetY.toFixed(1)} L${W} ${targetY.toFixed(1)}"/>` : '';
+    return `<div class="heat-spark" data-kind="${kind}"><div class="heat-spark-meta"><span>${escapeHTML(T('Temperatura dziś'))}</span><b>${cur != null ? escapeHTML(format(cur, this.tempUnit())) : '—'}</b></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line class="grid" x1="0" y1="${(H / 2).toFixed(1)}" x2="${W}" y2="${(H / 2).toFixed(1)}"/>${targetLine}${area ? `<path class="fill" d="${area}"/>` : ''}<path class="series" d="${line}"/><line class="now-line" x1="${nowX.toFixed(1)}" y1="0" x2="${nowX.toFixed(1)}" y2="${H}"/></svg></div>`;
+  }
+  heatTempAt(id, t) {
+    const pts = this.heatTempSeries?.[id];
+    if (!pts?.length) return null;
+    let last = null;
+    for (const p of pts) {
+      if (p.t > t) break;
+      last = p.v;
+    }
+    return last;
+  }
+  heatTempPath(pts, t0, day, min, span, w, h) {
+    if (!pts.length || span <= 0) return '';
+    const x = t => Math.max(0, Math.min(1, (t - t0) / day)) * w;
+    const y = v => h - ((v - min) / span) * h;
+    return pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(2)} ${y(p.v).toFixed(2)}`).join('');
+  }
+  heatTempChart() {
+    const tracks = this.heatTempTracks();
+    if (!tracks.length) return '';
+    void this.heatHistory();
+    const unit = this.tempUnit();
+    const days = this.heatTempRange();
+    const t0 = this.heatTempWindowStart(), now = Date.now(), spanMs = days * 86400e3;
+    const end = this.heatViewEnd();
+    const rangeBtns = this.heatRangeButtons('temp', days, [[1, this.heatRangeOneLabel()], [3, '3 dni'], [7, '7 dni']]);
+    const title = days === 1
+      ? (this.heatLogIsToday() ? T('Temperatury dziś') : T('Temperatury'))
+      : T('Temperatury');
+    const series = tracks.map(tr => {
+      const pts = [...(this.heatTempSeries?.[tr.id] || [])].filter(p => p.t >= t0 && p.t <= end);
+      if (this.heatLogIsToday()) {
+        const live = this.reading(tr.id);
+        if (Number.isFinite(live)) {
+          const last = pts.at(-1);
+          if (!last || last.t < end) pts.push({t: end, v: live});
+          else pts[pts.length - 1] = {t: end, v: live};
+        }
+      }
+      return {...tr, pts};
+    }).filter(tr => tr.pts.length);
+    if (!series.length) {
+      return `<article class="tile heat-temp-chart${this.heatChartFsClass('temp')}"><div class="heat-chart-head"><span class="label">${icon('thermo')}${title}</span>${this.heatChartActions('temp', rangeBtns)}</div><div class="card-body"><p class="heat-temp-readout">${escapeHTML(T('Przesuń po osi, żeby zobaczyć temperatury.'))}</p><p class="note-line">${escapeHTML(this.heatLogIsToday() ? T('od północy') : this.heatLogLabel())}</p></div></article>`;
+    }
+    const vals = series.flatMap(s => s.pts.map(p => p.v));
+    let min = Math.min(...vals), max = Math.max(...vals);
+    if (min === max) { min -= 1; max += 1; }
+    const pad = Math.max(0.5, (max - min) * 0.08);
+    min -= pad; max += pad;
+    const span = max - min || 1;
+    const W = 1000, H = 200, yTicks = 4;
+    const xTicks = days === 1 ? [0, 3, 6, 9, 12, 15, 18, 21, 24] : Array.from({length: days + 1}, (_, i) => i);
+    const xMax = days === 1 ? 24 : days;
+    const gridH = Array.from({length: yTicks + 1}, (_, i) => {
+      const yy = (H * i / yTicks);
+      return `<line class="grid" x1="0" y1="${yy.toFixed(2)}" x2="${W}" y2="${yy.toFixed(2)}"/>`;
+    }).join('');
+    const gridV = xTicks.map(x => {
+      const xx = (x / xMax) * W;
+      return `<line class="grid v" x1="${xx.toFixed(2)}" y1="0" x2="${xx.toFixed(2)}" y2="${H}"/>`;
+    }).join('');
+    const yLabels = Array.from({length: yTicks + 1}, (_, i) => {
+      const v = max - (span * i / yTicks);
+      return `<span>${escapeHTML(format(v, ''))}</span>`;
+    }).join('');
+    const xLabels = days === 1
+      ? xTicks.map(h => `<span>${String(h).padStart(2, '0')}:00</span>`).join('')
+      : Array.from({length: days}, (_, i) => `<span>${escapeHTML(this.heatEnergyDayLabel(t0 + i * 86400e3))}</span>`).join('');
+    const lines = series.map(s => `<path class="series" data-key="${s.key}" d="${this.heatTempPath(s.pts, t0, spanMs, min, span, W, H)}"/>`).join('');
+    const nowX = this.heatLogIsToday() ? Math.max(0, Math.min(1, (now - t0) / spanMs)) * W : Math.max(0, Math.min(1, (end - t0) / spanMs)) * W;
+    const legend = series.map(s => {
+      const cur = this.heatLogIsToday() ? (this.reading(s.id) ?? this.heatTempAt(s.id, end)) : this.heatTempAt(s.id, end);
+      return `<span data-key="${s.key}"><i></i>${escapeHTML(s.label)}${cur != null && Number.isFinite(cur) ? ` · ${escapeHTML(format(cur, unit))}` : ''}</span>`;
+    }).join('');
+    const nowLine = this.heatLogIsToday()
+      ? `<line class="now-line" x1="${nowX.toFixed(2)}" y1="0" x2="${nowX.toFixed(2)}" y2="${H}"/>`
+      : '';
+    return `<article class="tile heat-temp-chart${this.heatChartFsClass('temp')}"><div class="heat-chart-head"><span class="label">${icon('thermo')}${title}</span>${this.heatChartActions('temp', rangeBtns)}</div><div class="card-body"><div class="heat-chart-tools"><p class="heat-temp-readout">${escapeHTML(T('Przesuń po osi, żeby zobaczyć temperatury.'))}</p><div class="heat-temp-legend">${legend}</div></div><div class="heat-temp-plot"><div class="heat-temp-y">${yLabels}</div><div class="heat-temp-main"><div class="heat-temp-canvas"><svg class="heat-temp-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${gridV}${gridH}${lines}${nowLine}</svg><div class="heat-guide heat-cursor"></div></div><div class="heat-temp-x">${xLabels}</div></div></div></div></article>`;
+  }
+  heatTempMonitorRow() {
+    const temp = this.heatTempChart();
+    const monitor = this.heatIsPump() ? this.heatMonitorPanel() : '';
+    if (!temp && !monitor) return '';
+    if (!temp || !monitor) return temp || monitor;
+    return `<div class="heat-pair">${temp}${monitor}</div>`;
+  }
+  heatTempScrub(ev, plot) {
+    const tracks = this.heatTempTracks();
+    if (!tracks.length) { this.clearHeatScrub(); return; }
+    const svg = plot.querySelector('.heat-temp-svg');
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    if (rect.width < 1) return;
+    const x = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+    const days = this.heatTempRange(), t0 = this.heatTempWindowStart(), spanMs = days * 86400e3;
+    const t = t0 + x * spanMs, now = Date.now();
+    const cursor = plot.querySelector('.heat-guide.heat-cursor');
+    if (cursor) {
+      cursor.style.left = `${(x * 100).toFixed(2)}%`;
+      cursor.setAttribute('data-on', '');
+    }
+    this.heatScrubbing = true;
+    const readout = plot.closest('.heat-temp-chart')?.querySelector('.heat-temp-readout');
+    if (!readout) return;
+    const viewEnd = this.heatViewEnd();
+    if (t > viewEnd) {
+      readout.innerHTML = `<strong>${escapeHTML(this.heatTempWhen(t))}</strong> · ${escapeHTML(T('jeszcze nie'))}`;
+      return;
+    }
+    const unit = this.tempUnit();
+    const parts = tracks.map(tr => {
+      const live = this.heatLogIsToday() ? this.reading(tr.id) : null;
+      const v = this.heatLogIsToday() && t >= now - 1000 && Number.isFinite(live) ? live : this.heatTempAt(tr.id, t);
+      return `${tr.label}: ${v != null && Number.isFinite(v) ? format(v, unit) : '—'}`;
+    });
+    readout.innerHTML = `<strong>${escapeHTML(this.heatTempWhen(t))}</strong> · ${escapeHTML(parts.join(' · '))}`;
   }
 
+  heatEnergyDayLabel(t) {
+    return new Intl.DateTimeFormat(loc(), {day: 'numeric', month: 'short', timeZone: this._hass?.config?.time_zone}).format(t);
+  }
+  heatEnergyDays() {
+    const n = this.heatEnergyRange();
+    const days = [];
+    const end = this.heatLogDayStart();
+    for (let i = n - 1; i >= 0; i--) days.push(end - i * 86400e3);
+    return days;
+  }
+  async heatEnergyHistory() {
+    const id = this.heatCfg()?.energy;
+    if (!id || !this.row(id) || !this._hass?.callWS) return;
+    const range = this.heatEnergyRange();
+    const logOffset = this.heatLogOffset();
+    if (Date.now() - (this.heatEnergyAt || 0) < 300000 && this.heatEnergyRangeCached === range && this.heatEnergyLogOffset === logOffset && this.heatEnergyDaysData) return;
+    this.heatEnergyAt = Date.now();
+    this.heatEnergyRangeCached = range;
+    this.heatEnergyLogOffset = logOffset;
+    const days = this.heatEnergyDays();
+    const start = new Date(days[0]);
+    const endAt = this.heatLogIsToday() ? Date.now() : this.heatLogDayEnd();
+    try {
+      const res = await this._hass.callWS({
+        type: 'recorder/statistics_during_period',
+        start_time: start.toISOString(),
+        end_time: new Date(endAt).toISOString(),
+        statistic_ids: [id],
+        period: 'day',
+      });
+      const rows = res?.[id] || [];
+      const byDay = new Map();
+      for (const p of rows) {
+        const raw = p.start ?? p.start_ts;
+        const t = typeof raw === 'number' ? (raw < 1e12 ? raw * 1000 : raw) : Date.parse(raw);
+        if (!Number.isFinite(t)) continue;
+        const key = this.dayKey(t);
+        const change = Number(p.change);
+        const state = Number(p.state ?? p.max);
+        const v = Number.isFinite(change) ? change : state;
+        if (!Number.isFinite(v)) continue;
+        byDay.set(key, Math.max(0, v));
+      }
+      const live = this.reading(id);
+      const selectedKey = this.dayKey(this.heatLogDayStart());
+      if (this.heatLogIsToday() && Number.isFinite(live)) {
+        const prev = byDay.get(selectedKey);
+        byDay.set(selectedKey, prev == null ? live : Math.max(prev, live));
+      }
+      if (this.heatEnergyRange() !== range || this.heatLogOffset() !== logOffset) return;
+      this.heatEnergyDaysData = days.map(t => {
+        const key = this.dayKey(t);
+        const v = byDay.has(key) ? byDay.get(key) : null;
+        return {t, key, v: v != null && Number.isFinite(v) ? Math.round(v * 10) / 10 : null, today: key === selectedKey};
+      });
+      if (this.$('#heating-live')) this.heatRenderChartsOnly = true;
+      this.queue();
+    } catch {
+      // fallback: historia punktów → max stanu w dniu (sensory „dziś”)
+      try {
+        const res = await this._hass.callWS({
+          type: 'history/history_during_period',
+          start_time: start.toISOString(),
+          entity_ids: [id],
+          minimal_response: true,
+          no_attributes: true,
+          significant_changes_only: false,
+        });
+        if (this.heatEnergyRange() !== range || this.heatLogOffset() !== logOffset) return;
+        const byDay = new Map();
+        for (const p of res?.[id] || []) {
+          const t = (p.lu ?? p.lc) * 1000;
+          const v = Number(p.s);
+          if (!Number.isFinite(t) || !Number.isFinite(v)) continue;
+          const key = this.dayKey(t);
+          byDay.set(key, Math.max(byDay.get(key) || 0, v));
+        }
+        const live = this.reading(id);
+        const selectedKey = this.dayKey(this.heatLogDayStart());
+        if (this.heatLogIsToday() && Number.isFinite(live)) byDay.set(selectedKey, Math.max(byDay.get(selectedKey) || 0, live));
+        this.heatEnergyDaysData = days.map(t => {
+          const key = this.dayKey(t);
+          const v = byDay.get(key);
+          return {t, key, v: v != null ? Math.round(v * 10) / 10 : null, today: key === selectedKey};
+        });
+        if (this.$('#heating-live')) this.heatRenderChartsOnly = true;
+        this.queue();
+      } catch { if (this.heatEnergyRange() === range && this.heatLogOffset() === logOffset) this.heatEnergyDaysData = null; }
+    }
+  }
+  heatEnergyChart() {
+    const id = this.heatCfg()?.energy;
+    if (!id || !this.row(id)) return '';
+    void this.heatEnergyHistory();
+    const range = this.heatEnergyRange();
+    const rangeBtns = this.heatRangeButtons('energy', range, [[7, '7 dni'], [14, '14 dni'], [30, '30 dni']]);
+    const days = this.heatEnergyDaysData?.length === range ? this.heatEnergyDaysData : null;
+    if (!days?.length) {
+      return `<article class="tile heat-energy-chart${this.heatChartFsClass('energy')}"><div class="heat-chart-head"><span class="label">${icon('bolt')}${T('Energia')}</span>${this.heatChartActions('energy', rangeBtns)}</div><div class="card-body"><p class="heat-energy-readout">${escapeHTML(T('Przesuń po osi, żeby zobaczyć zużycie.'))}</p><p class="note-line">${escapeHTML(T('Brak danych'))}</p></div></article>`;
+    }
+    const vals = days.map(d => d.v).filter(v => v != null && Number.isFinite(v));
+    const max = Math.max(1, ...(vals.length ? vals : [1]));
+    const sum = vals.reduce((a, b) => a + b, 0);
+    const avg = vals.length ? sum / vals.length : 0;
+    const W = 1000, H = 180, yTicks = 4, n = days.length;
+    const gap = 0.22, slot = W / n, barW = slot * (1 - gap);
+    const grid = Array.from({length: yTicks + 1}, (_, i) => {
+      const yy = (H * i / yTicks);
+      return `<line class="grid" x1="0" y1="${yy.toFixed(2)}" x2="${W}" y2="${yy.toFixed(2)}"/>`;
+    }).join('');
+    const yLabels = Array.from({length: yTicks + 1}, (_, i) => {
+      const v = max - (max * i / yTicks);
+      return `<span>${escapeHTML(format(v, ''))}</span>`;
+    }).join('');
+    const bars = days.map((d, i) => {
+      if (d.v == null || !Number.isFinite(d.v)) return '';
+      const h = Math.max(2, (d.v / max) * H);
+      const x = i * slot + (slot - barW) / 2;
+      const y = H - h;
+      return `<rect class="bar${d.today ? ' today' : ''}" data-i="${i}" x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${barW.toFixed(2)}" height="${h.toFixed(2)}" rx="3"/>`;
+    }).join('');
+    const ticks = n <= 8 ? n : 5;
+    const labelIdx = n <= 8
+      ? [...Array(n).keys()]
+      : Array.from({length: ticks}, (_, i) => Math.round(i * (n - 1) / (ticks - 1)));
+    const xRow = (() => {
+      const parts = [];
+      let prev = -1;
+      for (const i of labelIdx) {
+        if (prev >= 0) for (let k = prev + 1; k < i; k++) parts.push('<span aria-hidden="true"></span>');
+        parts.push(`<span>${escapeHTML(this.heatEnergyDayLabel(days[i].t))}</span>`);
+        prev = i;
+      }
+      return parts.join('');
+    })();
+    return `<article class="tile heat-energy-chart${this.heatChartFsClass('energy')}"><div class="heat-chart-head"><span class="label">${icon('bolt')}${T('Energia')}</span>${this.heatChartActions('energy', rangeBtns)}</div><div class="card-body">
+      <div class="heat-energy-sum"><span>${T('Suma {n} dni', {n: range})} · <b>${escapeHTML(format(sum, 'kWh'))}</b></span><span>${T('Średnio / dzień')} · <b>${escapeHTML(format(avg, 'kWh'))}</b></span></div>
+      <p class="heat-energy-readout">${escapeHTML(T('Przesuń po osi, żeby zobaczyć zużycie.'))}</p>
+      <div class="heat-energy-plot"><div class="heat-energy-y">${yLabels}</div><div class="heat-energy-main"><div class="heat-energy-canvas"><svg class="heat-energy-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid}${bars}</svg><div class="heat-guide heat-cursor"></div></div><div class="heat-energy-x">${xRow}</div></div></div>
+    </div></article>`;
+  }
+  heatEnergyCopRow() {
+    const energy = this.heatEnergyChart(), cop = this.heatCopChart();
+    if (!energy && !cop) return '';
+    if (!energy || !cop) return energy || cop;
+    return `<div class="heat-pair">${energy}${cop}</div>`;
+  }
+  heatEnergyScrub(ev, plot) {
+    const days = this.heatEnergyDaysData;
+    if (!days?.length) { this.clearHeatScrub(); return; }
+    const svg = plot.querySelector('.heat-energy-svg');
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    if (rect.width < 1) return;
+    const x = Math.max(0, Math.min(0.999, (ev.clientX - rect.left) / rect.width));
+    const i = Math.min(days.length - 1, Math.floor(x * days.length));
+    const d = days[i];
+    const cursor = plot.querySelector('.heat-guide.heat-cursor');
+    if (cursor) {
+      cursor.style.left = `${((i + 0.5) / days.length * 100).toFixed(2)}%`;
+      cursor.setAttribute('data-on', '');
+    }
+    for (const bar of svg.querySelectorAll('.bar[data-on]')) bar.removeAttribute('data-on');
+    svg.querySelector(`.bar[data-i="${i}"]`)?.setAttribute('data-on', '');
+    this.heatScrubbing = true;
+    const readout = plot.closest('.heat-energy-chart')?.querySelector('.heat-energy-readout');
+    if (!readout) return;
+    const when = `${this.heatEnergyDayLabel(d.t)}${d.today ? ` · ${this.heatLogIsToday() ? T('dziś') : this.heatLogLabel()}` : ''}`;
+    const val = d.v != null ? format(d.v, 'kWh') : '—';
+    readout.innerHTML = `<strong>${escapeHTML(when)}</strong> · ${escapeHTML(val)}`;
+  }
+
+  heatCopSource() {
+    const p = this.heatCfg();
+    if (!p) return null;
+    if (p.cop && this.row(p.cop)) return {mode: 'cop', id: p.cop};
+    if (p.heat_energy && p.energy && this.row(p.heat_energy) && this.row(p.energy)) {
+      return {mode: 'ratio', heat: p.heat_energy, elec: p.energy};
+    }
+    return null;
+  }
+  heatCopLive() {
+    const src = this.heatCopSource();
+    if (!src) return null;
+    if (src.mode === 'cop') {
+      const v = this.reading(src.id);
+      return Number.isFinite(v) && v > 0 ? Math.round(v * 10) / 10 : null;
+    }
+    const heat = this.reading(src.heat), elec = this.reading(src.elec);
+    if (!Number.isFinite(heat) || !Number.isFinite(elec) || elec <= 0) return null;
+    return Math.round((heat / elec) * 10) / 10;
+  }
+  heatStatsDayValue(p) {
+    const mean = Number(p.mean);
+    if (Number.isFinite(mean)) return mean;
+    const change = Number(p.change);
+    if (Number.isFinite(change)) return change;
+    const state = Number(p.state ?? p.max);
+    return Number.isFinite(state) ? state : null;
+  }
+  heatStatsByDay(rows) {
+    const byDay = new Map();
+    for (const p of rows || []) {
+      const raw = p.start ?? p.start_ts;
+      const t = typeof raw === 'number' ? (raw < 1e12 ? raw * 1000 : raw) : Date.parse(raw);
+      if (!Number.isFinite(t)) continue;
+      const v = this.heatStatsDayValue(p);
+      if (!Number.isFinite(v)) continue;
+      byDay.set(this.dayKey(t), v);
+    }
+    return byDay;
+  }
+  heatCopDownsample(pts, max = 360) {
+    if (!pts?.length || pts.length <= max) return pts || [];
+    const out = [];
+    const step = (pts.length - 1) / (max - 1);
+    for (let i = 0; i < max; i++) out.push(pts[Math.round(i * step)]);
+    return out;
+  }
+  heatCopRatioPoints(heatList, elecList, start, end) {
+    const heat = this.heatTempPoints(heatList, start, end);
+    const elec = this.heatTempPoints(elecList, start, end);
+    const times = [...new Set([...heat.map(p => p.t), ...elec.map(p => p.t)])].sort((a, b) => a - b);
+    const pts = [];
+    let hi = 0, ei = 0, hv = null, ev = null;
+    for (const t of times) {
+      while (hi < heat.length && heat[hi].t <= t) { hv = heat[hi].v; hi++; }
+      while (ei < elec.length && elec[ei].t <= t) { ev = elec[ei].v; ei++; }
+      if (hv != null && ev != null && ev > 0.05) pts.push({t, v: Math.round((hv / ev) * 10) / 10});
+    }
+    return pts;
+  }
+  heatCopAtTime(t, series = this.heatCopSeries) {
+    const pts = series;
+    if (!pts?.length) return null;
+    let last = null;
+    for (const p of pts) {
+      if (p.t > t) break;
+      last = p.v;
+    }
+    return last;
+  }
+  heatCopOutdoorId() {
+    const id = this.heatCfg()?.outdoor;
+    return id && this.row(id) ? id : null;
+  }
+  async heatCopHistory() {
+    const src = this.heatCopSource();
+    if (!src || !this._hass?.callWS) return;
+    const range = this.heatCopRange();
+    const logOffset = this.heatLogOffset();
+    if (Date.now() - (this.heatCopAt || 0) < 300000 && this.heatCopRangeCached === range && this.heatCopLogOffset === logOffset && this.heatCopSeries?.length) return;
+    this.heatCopAt = Date.now();
+    this.heatCopRangeCached = range;
+    this.heatCopLogOffset = logOffset;
+    const t0 = this.heatCopWindowStart();
+    const end = this.heatViewEnd();
+    const outdoorId = this.heatCopOutdoorId();
+    const finish = (pts, outPts = []) => {
+      if (this.heatCopRange() !== range || this.heatLogOffset() !== logOffset) return;
+      const series = this.heatCopDownsample(pts);
+      this.heatCopSeries = series;
+      this.heatCopOutdoorSeries = this.heatCopDownsample(outPts);
+      if (!series.length) { this.heatCopAt = 0; this.heatCopRangeCached = null; this.heatCopLogOffset = null; }
+      if (this.$('#heating-live')) this.heatRenderChartsOnly = true;
+      this.queue();
+    };
+    const dayList = () => {
+      const dayStart = this.heatLogDayStart(), days = [];
+      for (let i = range - 1; i >= 0; i--) days.push(dayStart - i * 86400e3);
+      return days;
+    };
+    const outdoorDaily = (res, days) => {
+      if (!outdoorId) return [];
+      const byDay = this.heatStatsByDay(res?.[outdoorId] || []);
+      return days.map(t => {
+        const v = byDay.get(this.dayKey(t));
+        return Number.isFinite(v) ? {t: t + 12 * 3600e3, v: Math.round(v * 10) / 10} : null;
+      }).filter(Boolean);
+    };
+    const fetchHistory = async () => {
+      const ids = [...new Set([...(src.mode === 'cop' ? [src.id] : [src.heat, src.elec]), outdoorId].filter(Boolean))];
+      const res = await this._hass.callWS({
+        type: 'history/history_during_period',
+        start_time: new Date(t0).toISOString(),
+        entity_ids: ids,
+        minimal_response: true,
+        no_attributes: true,
+        significant_changes_only: false,
+      });
+      const pts = src.mode === 'cop'
+        ? this.heatTempPoints(res?.[src.id] || [], t0, end).filter(p => p.v > 0)
+        : this.heatCopRatioPoints(res?.[src.heat] || [], res?.[src.elec] || [], t0, end);
+      const outPts = outdoorId ? this.heatTempPoints(res?.[outdoorId] || [], t0, end) : [];
+      return [pts, outPts];
+    };
+    const fetchDaily = async () => {
+      const ids = [...new Set([...(src.mode === 'cop' ? [src.id] : [src.heat, src.elec]), outdoorId].filter(Boolean))];
+      const res = await this._hass.callWS({
+        type: 'recorder/statistics_during_period',
+        start_time: new Date(t0).toISOString(),
+        end_time: new Date(end).toISOString(),
+        statistic_ids: ids,
+        period: 'day',
+      });
+      const days = dayList();
+      let pts;
+      if (src.mode === 'cop') {
+        const byDay = this.heatStatsByDay(res?.[src.id] || []);
+        pts = days.map(t => {
+          const v = byDay.get(this.dayKey(t));
+          return Number.isFinite(v) && v > 0 ? {t: t + 12 * 3600e3, v: Math.round(v * 10) / 10} : null;
+        }).filter(Boolean);
+      } else {
+        const heat = this.heatStatsByDay(res?.[src.heat] || []);
+        const elec = this.heatStatsByDay(res?.[src.elec] || []);
+        pts = days.map(t => {
+          const key = this.dayKey(t);
+          const h = heat.get(key), e = elec.get(key);
+          return Number.isFinite(h) && Number.isFinite(e) && e > 0
+            ? {t: t + 12 * 3600e3, v: Math.round((h / e) * 10) / 10}
+            : null;
+        }).filter(Boolean);
+      }
+      return [pts, outdoorDaily(res, days)];
+    };
+    try {
+      if (range <= 7) {
+        try {
+          finish(...await fetchHistory());
+          return;
+        } catch { /* daily fallback below */ }
+      }
+      finish(...await fetchDaily());
+    } catch {
+      try { finish(...await fetchHistory()); }
+      catch { if (this.heatCopRange() === range && this.heatLogOffset() === logOffset) { this.heatCopSeries = null; this.heatCopOutdoorSeries = null; } }
+    }
+  }
+  heatCopChart() {
+    const src = this.heatCopSource();
+    if (!src) return '';
+    void this.heatCopHistory();
+    const range = this.heatCopRange();
+    const t0 = this.heatCopWindowStart(), now = Date.now(), spanMs = range * 86400e3;
+    const end = this.heatViewEnd();
+    const rangeBtns = this.heatRangeButtons('cop', range, [[1, this.heatRangeOneLabel()], [3, '3 dni'], [7, '7 dni'], [14, '14 dni'], [30, '30 dni']]);
+    const note = src.mode === 'ratio' ? `<p class="note-line">${escapeHTML(T('szacunek z ciepła / energii'))}</p>` : '';
+    const unit = this.tempUnit();
+    const outdoorId = this.heatCopOutdoorId();
+    const ready = this.heatCopRangeCached === range && this.heatCopLogOffset === this.heatLogOffset();
+    const pts = [...(ready ? this.heatCopSeries || [] : [])].filter(p => p.t >= t0 && p.t <= end);
+    const outPts = [...(ready ? this.heatCopOutdoorSeries || [] : [])].filter(p => p.t >= t0 && p.t <= end);
+    const live = this.heatLogIsToday() ? this.heatCopLive() : null;
+    if (Number.isFinite(live)) {
+      const last = pts.at(-1);
+      if (!last || last.t < end) pts.push({t: end, v: live});
+      else pts[pts.length - 1] = {t: end, v: live};
+    }
+    const outLive = this.heatLogIsToday() && outdoorId ? this.reading(outdoorId) : null;
+    if (Number.isFinite(outLive)) {
+      const last = outPts.at(-1);
+      if (!last || last.t < end) outPts.push({t: end, v: outLive});
+      else outPts[outPts.length - 1] = {t: end, v: outLive};
+    }
+    if (pts.length < 2) {
+      return `<article class="tile heat-cop-chart${this.heatChartFsClass('cop')}"><div class="heat-chart-head"><span class="label">${icon('hpump')}${T('COP')}</span>${this.heatChartActions('cop', rangeBtns)}</div><div class="card-body">${note}<p class="heat-cop-readout">${escapeHTML(T('Przesuń po osi, żeby zobaczyć COP.'))}</p><p class="note-line">${escapeHTML(live != null ? `${T('Teraz')} · ${format(live, '')}` : T('Brak danych'))}</p></div></article>`;
+    }
+    const vals = pts.map(p => p.v);
+    let min = Math.min(...vals), max = Math.max(...vals);
+    if (min === max) { min = Math.max(0, min - 0.5); max += 0.5; }
+    const pad = Math.max(0.2, (max - min) * 0.1);
+    min = Math.max(0, min - pad); max += pad;
+    const span = max - min || 1;
+    let outMin = 0, outMax = 1, outSpan = 1;
+    if (outPts.length) {
+      const ovals = outPts.map(p => p.v);
+      outMin = Math.min(...ovals); outMax = Math.max(...ovals);
+      if (outMin === outMax) { outMin -= 1; outMax += 1; }
+      const opad = Math.max(0.5, (outMax - outMin) * 0.1);
+      outMin -= opad; outMax += opad;
+      outSpan = outMax - outMin || 1;
+    }
+    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const hi = Math.max(...vals), lo = Math.min(...vals);
+    const W = 1000, H = 200, yTicks = 4;
+    const grid = Array.from({length: yTicks + 1}, (_, i) => {
+      const yy = (H * i / yTicks);
+      return `<line class="grid" x1="0" y1="${yy.toFixed(2)}" x2="${W}" y2="${yy.toFixed(2)}"/>`;
+    }).join('');
+    const yLabels = Array.from({length: yTicks + 1}, (_, i) => {
+      const v = max - (span * i / yTicks);
+      return `<span>${escapeHTML(format(v, ''))}</span>`;
+    }).join('');
+    const yOutLabels = outPts.length
+      ? Array.from({length: yTicks + 1}, (_, i) => {
+          const v = outMax - (outSpan * i / yTicks);
+          return `<span>${escapeHTML(format(v, ''))}</span>`;
+        }).join('')
+      : '';
+    const xLabels = range === 1
+      ? [0, 3, 6, 9, 12, 15, 18, 21, 24].map(h => `<span>${String(h).padStart(2, '0')}:00</span>`).join('')
+      : Array.from({length: Math.min(range, range <= 7 ? range : 5)}, (_, i) => {
+          const day = range <= 7 ? i : Math.round(i * (range - 1) / 4);
+          return `<span>${escapeHTML(this.heatEnergyDayLabel(t0 + day * 86400e3))}</span>`;
+        }).join('');
+    const line = this.heatTempPath(pts, t0, spanMs, min, span, W, H);
+    const outLine = outPts.length >= 2 ? this.heatTempPath(outPts, t0, spanMs, outMin, outSpan, W, H) : '';
+    const area = line ? `${line} L${W} ${H} L0 ${H} Z` : '';
+    const nowX = this.heatLogIsToday() ? Math.max(0, Math.min(1, (now - t0) / spanMs)) * W : 0;
+    const legendEnd = this.heatLogIsToday() ? live : this.heatCopAtTime(end);
+    const legendOut = this.heatLogIsToday() ? outLive : this.heatCopAtTime(end, this.heatCopOutdoorSeries);
+    const legend = `<div class="heat-cop-legend"><span data-key="cop"><i></i>COP${legendEnd != null ? ` · ${escapeHTML(format(legendEnd, ''))}` : ''}</span>${outPts.length || Number.isFinite(legendOut) ? `<span data-key="outdoor"><i></i>${escapeHTML(T('Na zewnątrz'))}${legendOut != null && Number.isFinite(legendOut) ? ` · ${escapeHTML(format(legendOut, unit))}` : ''}</span>` : ''}</div>`;
+    const sumBits = [
+      live != null ? `<span>${T('Teraz')} · <b>${escapeHTML(format(live, ''))}</b></span>` : '',
+      `<span>${T('Średni COP')} · <b>${escapeHTML(format(avg, ''))}</b></span>`,
+      `<span>${T('Najniższy')}–${T('Najwyższy')} · <b>${escapeHTML(format(lo, ''))}–${escapeHTML(format(hi, ''))}</b></span>`,
+    ].filter(Boolean).join('');
+    const nowLine = this.heatLogIsToday()
+      ? `<line class="now-line" x1="${nowX.toFixed(2)}" y1="0" x2="${nowX.toFixed(2)}" y2="${H}"/>`
+      : '';
+    return `<article class="tile heat-cop-chart${this.heatChartFsClass('cop')}"><div class="heat-chart-head"><span class="label">${icon('hpump')}${T('COP')}</span>${this.heatChartActions('cop', rangeBtns)}</div><div class="card-body">
+      <div class="heat-cop-sum">${sumBits}</div>${note}
+      <div class="heat-chart-tools"><p class="heat-cop-readout">${escapeHTML(T('Przesuń po osi, żeby zobaczyć COP.'))}</p>${legend}</div>
+      <div class="heat-cop-plot${outPts.length ? ' has-out' : ''}"><div class="heat-cop-y">${yLabels}</div><div class="heat-cop-main"><div class="heat-cop-canvas"><svg class="heat-cop-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid}${area ? `<path class="fill" d="${area}"/>` : ''}${outLine ? `<path class="series" data-key="outdoor" d="${outLine}"/>` : ''}<path class="series" data-key="cop" d="${line}"/>${nowLine}</svg><div class="heat-guide heat-cursor"></div></div><div class="heat-cop-x">${xLabels}</div></div>${outPts.length ? `<div class="heat-cop-y-out">${yOutLabels}</div>` : ''}</div>
+    </div></article>`;
+  }
+  heatCopScrub(ev, plot) {
+    if (!this.heatCopSeries?.length && !(this.heatLogIsToday() && this.heatCopLive() != null)) { this.clearHeatScrub(); return; }
+    const svg = plot.querySelector('.heat-cop-svg');
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    if (rect.width < 1) return;
+    const x = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+    const range = this.heatCopRange(), t0 = this.heatCopWindowStart(), spanMs = range * 86400e3;
+    const t = t0 + x * spanMs, now = Date.now(), viewEnd = this.heatViewEnd();
+    const cursor = plot.querySelector('.heat-guide.heat-cursor');
+    if (cursor) {
+      cursor.style.left = `${(x * 100).toFixed(2)}%`;
+      cursor.setAttribute('data-on', '');
+    }
+    this.heatScrubbing = true;
+    const readout = plot.closest('.heat-cop-chart')?.querySelector('.heat-cop-readout');
+    if (!readout) return;
+    if (t > viewEnd) {
+      readout.innerHTML = `<strong>${escapeHTML(this.heatCopWhen(t))}</strong> · ${escapeHTML(T('jeszcze nie'))}`;
+      return;
+    }
+    const live = this.heatLogIsToday() ? this.heatCopLive() : null;
+    const v = this.heatLogIsToday() && t >= now - 1000 && Number.isFinite(live) ? live : this.heatCopAtTime(t);
+    const outdoorId = this.heatCopOutdoorId();
+    const outLive = this.heatLogIsToday() && outdoorId ? this.reading(outdoorId) : null;
+    const out = outdoorId
+      ? (this.heatLogIsToday() && t >= now - 1000 && Number.isFinite(outLive) ? outLive : this.heatCopAtTime(t, this.heatCopOutdoorSeries))
+      : null;
+    const bits = [`COP ${v != null ? format(v, '') : '—'}`];
+    if (outdoorId) bits.push(`${T('Na zewnątrz')} ${out != null && Number.isFinite(out) ? format(out, this.tempUnit()) : '—'}`);
+    readout.innerHTML = `<strong>${escapeHTML(this.heatCopWhen(t))}</strong> · ${escapeHTML(bits.join(' · '))}`;
+  }
+
+  heatIo() {
+    const p = this.heatCfg();
+    if (!p) return {inlet: null, outlet: null};
+    return {
+      inlet: this.reading(p.inlet || p.water_in),
+      outlet: this.reading(p.outlet || p.water_out),
+    };
+  }
+  heatSensorText(id) {
+    const row = id ? this.row(id) : null;
+    if (!available(row)) return null;
+    const n = Number(row.state);
+    if (!Number.isFinite(n)) return this.stateText(row);
+    const u = row.attrs?.unit_of_measurement || '';
+    return format(n, /°/.test(u) ? this.tempUnit() : u);
+  }
+  heatUnitArt() {
+    const p = this.heatCfg(), io = this.heatIo(), unit = this.tempUnit();
+    const heatPump = Boolean(p?.compressor || p?.defrost || p?.inlet || p?.outlet || p?.water_in || p?.water_out);
+    if (!heatPump) return boilerArt;
+    const deg = v => v != null && Number.isFinite(v) ? format(v, unit) : '—';
+    const cap = s => { const t = String(s || ''); return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; };
+    const port = (cls,label,v) => `<div class="hp-port ${cls}"><i class="hp-port-dot" aria-hidden="true"></i><span class="hp-port-text"><span>${escapeHTML(cap(T(label)))}</span><b>${escapeHTML(deg(v))}</b></span></div>`;
+    const delta = this.heatDeltaT();
+    const deltaHtml = delta != null
+      ? `<div class="hp-delta"><span>${escapeHTML(T('ΔT'))} <b>${escapeHTML(format(delta, unit))}</b></span></div>`
+      : '';
+    return `<div class="hp-visual">${heatPumpArt}<div class="hp-io${deltaHtml ? '' : ' no-delta'}">${port('out','zasilanie',io.outlet)}${deltaHtml}${port('in','powrót',io.inlet)}</div></div>`;
+  }
   renderHeating() {
     const unk = this.heatUnknown();
-    const p = this.heatCfg(), on = this.heatOn(), src = this.row(p.source), sa = src?.attrs || {}, srcN = this.displayText(p.source_name || src?.name || T('Termostat'));
+    const p = this.heatCfg(), st = this.heatStatus(), on = st.on, defrost = st.defrost, src = this.row(p.source), sa = src?.attrs || {}, srcN = this.displayText(p.source_name || src?.name || T('Termostat'));
     void this.heatHistory();
     const unit = this.tempUnit();
     const weather = this.getModel().rows.find(row=>row.domain === 'weather' && available(row) && (!this.config?.weather_entity || row.id === this.config.weather_entity));
     const out = p.outdoor ? this.reading(p.outdoor) : weather ? Number(weather.attrs.temperature) : null;
+    const outTrend = this.heatOutdoorTrend();
     const mode = !src ? '—' : T(src.state === 'off' ? 'Wyłączone' : sa.preset_mode === 'eco' ? 'Eco' : 'Ogrzewanie');
     const chip = (g,t) => `<span class="state-chip">${icon(g)}${escapeHTML(t)}</span>`;
     this.$('#heating-intro').textContent = [this.displayText(p.boiler_name),srcN].filter(Boolean).join(' · ') + ` · ${T('instalacja na żywo')}`;
     const rooms = this.heatRooms(), states = rooms.map(r=>this.heatRoomState(r)), open = states.filter(x=>x.flow).length;
+    const zones = rooms.filter((r,i)=>!r.switch && r.climate !== p.source && !this.heatIsDhw(r));
     const row = (k,v) => `<div><span>${escapeHTML(k)}</span><b>${escapeHTML(v)}</b></div>`;
-    const boiler = `<article class="tile boiler${on ? ' heating active' : ''}"><span class="label">${icon('fire')}${escapeHTML(this.displayText(p.boiler_name || T('Kocioł')))}</span><div class="card-body">
-      ${boilerArt}<span class="big-value">${T(unk ? 'Brak odczytu' : on ? 'Grzeje' : 'Czuwa')}</span>${p.boiler && this.row(p.boiler) ? '' : `<small>${escapeHTML(T('stan wg: {s}',{s:srcN}))}</small>`}
-      <div class="device-rows">${row(srcN,`${src ? format(sa.current_temperature,'°') : '—'} → ${src && sa.temperature != null ? format(sa.temperature,'°') : '—'}`)}${row(T('Żądanie ciepła'),unk ? '—' : T(on ? 'TAK – grzeje' : 'Nie – czuwa'))}${row(T('Aktywne obiegi'),`${open} / ${rooms.length}`)}${row(T('Pokoje proszą o ciepło'),`${states.filter(x=>x.wants).length} / ${rooms.length}`)}${(()=>{ const pump = this.row(p.pump); return pump ? row(T('Pompa obiegowa'),available(pump) ? T(this.heatOnState(pump.domain,pump.state,pump.attrs) ? 'pracuje' : 'stop') : '—') : row(T('Pompa obiegowa'),unk ? '—' : T(on ? 'pracuje' : 'stop')); })()}</div></div></article>`;
+    const heatPump = this.heatIsPump();
+    const freq = this.heatSensorText(p.frequency);
+    const flow = this.heatSensorText(p.flow);
+    const energy = this.heatSensorText(p.energy);
+    const copLive = this.heatCopLive();
+    const silent = p.silent ? this.row(p.silent) : null;
+    const silentOn = Boolean(silent) && available(silent) && this.heatOnState(silent.domain, silent.state, silent.attrs);
+    const ioRows = [
+      heatPump && freq != null ? row(T('Kompresor'), freq) : '',
+      heatPump && flow != null ? row(T('Przepływ'), flow) : '',
+      heatPump && energy != null ? row(T('Energia dziś'), energy) : '',
+      heatPump && copLive != null ? row(T('COP'), format(copLive, '')) : '',
+    ].join('');
+    const zoneRows = zones.length ? `${row(T('Aktywne obiegi'),`${open} / ${rooms.length}`)}${row(T('Pokoje proszą o ciepło'),`${states.filter(x=>x.wants).length} / ${rooms.length}`)}` : '';
+    const silentBtn = silent && available(silent)
+      ? `<button class="bulb heat-silent" data-act="heat-silent" data-id="${escapeHTML(silent.id)}" aria-pressed="${silentOn}" aria-label="${escapeHTML(T('Tryb cichy'))}" ${this.pending.has(silent.id) ? 'disabled' : ''}>${icon('limit')}</button>`
+      : '';
+    const boilerName = this.displayText(p.boiler_name || T(heatPump ? 'Pompa ciepła' : 'Kocioł'));
+    const boilerTitle = silentOn ? `${boilerName} - ${T('tryb cichy')}` : boilerName;
+    const boiler = `<article class="tile boiler${on ? ' heating' : ''}${defrost ? ' defrosting' : ''}${on || defrost ? ' active' : ''}${silentBtn ? ' has-silent' : ''}"><span class="label">${icon(heatPump ? 'hpump' : 'fire')}${escapeHTML(boilerTitle)}</span>${silentBtn}<div class="card-body">
+      ${this.heatUnitArt()}<span class="big-value">${T(st.label)}</span>${p.boiler && this.row(p.boiler) ? '' : `<small>${escapeHTML(T('stan wg: {s}',{s:srcN}))}</small>`}
+      <div class="device-rows">${ioRows}${zoneRows}${(()=>{ const pump = this.row(p.pump), armed = this.heatArmed(); return pump ? row(T('Pompa obiegowa'),available(pump) ? T(armed && this.heatOnState(pump.domain,pump.state,pump.attrs) ? 'pracuje' : 'stop') : '—') : row(T('Pompa obiegowa'),unk ? '—' : T(on || defrost ? 'pracuje' : 'stop')); })()}</div></div></article>`;
     const roomTiles = rooms.map((r,i)=>{
       const x = states[i], fl = this.row(r.floor_climate), flOn = Boolean(fl) && available(fl) && fl.state !== 'off';
       const ft = r.floor ? this.reading(r.floor) : fl?.attrs.current_temperature != null ? Number(fl.attrs.current_temperature) : null;
       const hum = this.reading(r.humidity) ?? (x.row?.attrs.current_humidity != null ? Number(x.row.attrs.current_humidity) : null);
       const sub = this.displayText(r.sub ?? (x.main ? p.source_name || T('termostat główny') : T('grzejnik')));
-      return `<article class="tile heat-room${x.flow ? ' flow active' : ''}${x.wants && !x.flow ? ' wait' : ''}"><span class="label">${icon(roomIcon(r.name))}${escapeHTML(this.displayText(r.name))}<small>${escapeHTML(sub)}</small></span><div class="card-body">
-        ${available(x.row) ? this.climateBody(x.row) : '<span class="value">—</span>'}
+      const pw = x.pw, name = this.displayText(r.name);
+      const pwrBtn = pw ? `<button class="bulb heat-pwr" data-act="heat-power" data-id="${escapeHTML(pw.id)}" aria-pressed="${pw.on}" aria-label="${escapeHTML(T('Zasilanie') + ' · ' + name)}" ${this.pending.has(pw.id) ? 'disabled' : ''}>${icon('power')}</button>` : '';
+      const climateView = x.row && pw && !pw.on ? {...x.row,state:'off',attrs:{...x.row.attrs,hvac_action:'off'}} : x.row;
+      return `<article class="tile heat-room${pw ? ' has-pwr' : ''}${x.flow ? ' flow active' : ''}${x.wants && !x.flow ? ' wait' : ''}"><span class="label">${icon(this.heatRoomIcon(r))}${escapeHTML(name)}<small>${escapeHTML(sub)}</small></span>${pwrBtn}<div class="card-body">
+        ${available(climateView) ? this.climateBody(climateView, {caption: false}) : '<span class="value">—</span>'}
         <span class="heat-note">${escapeHTML(x.note)}${hum != null ? ` · ${T('wilgotność')} ${format(hum)}%` : ''}</span>
-        ${ft != null || fl ? `<span class="floor${flOn ? ' on' : ''}">${icon('thermo')}${T('Podłogówka')}${ft != null ? ` ${escapeHTML(format(ft,unit))}` : ''} · ${T(flOn ? 'włączona' : 'wył.')}</span>` : ''}</div></article>`;
+        ${ft != null || fl ? `<span class="floor${flOn ? ' on' : ''}">${icon('thermo')}${T('Podłogówka')}${ft != null ? ` ${escapeHTML(format(ft,unit))}` : ''} · ${T(flOn ? 'włączona' : 'wył.')}</span>` : ''}
+        ${this.heatRoomSpark(r)}</div></article>`;
     }).join('') || `<p class="empty">${T('Dodaj pokoje w „heating_page → rooms”.')}</p>`;
-    const gasKwh = this.row(p.gas_kwh || this.config?.energy_page?.gas_today_kwh), gasCost = this.row(p.gas_cost || this.config?.energy_page?.gas_cost);
-    const cur = this.heatCurrent();
-    const modes = this.heatModes().map(([k,n,g])=>`<button class="preset${this.heatArm === k ? ' arm' : ''}" data-act="heat-mode" data-mode="${k}" aria-pressed="${cur === k}" ${this.pending.has(`heat:${k}`) ? 'disabled' : ''}>${icon(g)}${T(n)}</button>`).join('');
-    const note = this.heatArm ? `${this.heatPlan(this.heatArm)[0]} ${T('Stuknij ponownie, aby ustawić.')}` : T('Tryb zmienia termostaty dopiero po drugim stuknięciu.');
-    const m = this.heatRunMs != null ? Math.round(this.heatRunMs / 60000) : null;
-    const foot = `<div class="heat-foot">
-      <article class="tile"><span class="label">${icon('fire')}${T('Gaz dziś')}</span><div class="card-body"><span class="big-value">${gasKwh ? escapeHTML(this.stateText(gasKwh)) : '—'}</span>${gasCost ? `<small>${T('koszt')} ${escapeHTML(money(gasCost))}</small>` : ''}</div></article>
-      <article class="tile"><span class="label">${icon('thermo')}${T('Tryb ogrzewania')}</span><div class="card-body"><div class="modes">${modes}</div><p class="note-line">${escapeHTML(note)}</p></div></article>
-      <article class="tile"><span class="label">${icon('clock')}${T('Praca kotła dziś')}</span><div class="card-body"><span class="big-value">${m == null ? '—' : `${Math.floor(m / 60)} h ${m % 60} min`}</span><small>${T(p.boiler && this.row(p.boiler) ? 'według kotła' : 'według żądań termostatu')}</small></div></article></div>`;
-    const top = `<div class="heat-top">${chip('weather',`${T('Na zewnątrz')} ${out != null && Number.isFinite(out) ? format(out,unit) : '—'}`)}${chip('thermo',`${T('Tryb systemu')}: ${mode}`)}${chip('fire',`${T('Kocioł')}: ${T(unk ? 'brak odczytu' : on ? 'grzeje' : 'czuwa')}`)}</div>`;
-    this.setHTML('#heating-body',`${top}<div class="heat-grid">${boiler}<div class="heat-rooms">${roomTiles}</div></div>${foot}`);
+    const outLabel = `${T('Na zewnątrz')} ${out != null && Number.isFinite(out) ? format(out,unit) : '—'}${outTrend ? ` · ${T(outTrend)}` : ''}`;
+    const top = `<div class="heat-top">${chip('weather',outLabel)}${chip('thermo',`${T('Tryb systemu')}: ${mode}`)}${chip(heatPump ? (defrost ? 'snow' : st.dhw ? 'water' : 'hpump') : 'fire',`${T(heatPump ? 'Pompa ciepła' : 'Kocioł')}: ${T(st.chip)}`)}</div>`;
+    const dayPanel = this.heatDayPanelHtml();
+    const charts = `${dayPanel}${this.heatTimelineChart()}${this.heatTempMonitorRow()}${this.heatEnergyCopRow()}`;
+    const live = `${top}<div class="heat-grid">${boiler}<div class="heat-rooms">${roomTiles}</div></div>`;
+    if (this.heatFs) {
+      this.heatRenderChartsOnly = false;
+      const expanded = ({
+        timeline: () => this.heatTimelineChart(),
+        temp: () => this.heatTempChart(),
+        energy: () => this.heatEnergyChart(),
+        cop: () => this.heatCopChart(),
+        monitor: () => this.heatMonitorPanel(),
+      }[this.heatFs] || (() => ''))();
+      this.setHTML('#heating-body', expanded
+        ? `<div id="heating-charts">${dayPanel}${expanded}</div>`
+        : `<div id="heating-live">${live}</div><div id="heating-charts">${charts}</div>`);
+      if (!expanded) this.heatFs = null;
+    } else if (this.heatRenderChartsOnly && this.$('#heating-charts') && this.$('#heating-live')) {
+      this.heatRenderChartsOnly = false;
+      this.setHTML('#heating-charts', charts);
+    } else {
+      this.heatRenderChartsOnly = false;
+      this.setHTML('#heating-body', `<div id="heating-live">${live}</div><div id="heating-charts">${charts}</div>`);
+    }
+    requestAnimationFrame(() => {
+      this.placeHeatNow();
+      if (this.heatFs) this.$('.tile.heat-fs')?.scrollIntoView({block:'nearest', behavior:'smooth'});
+    });
   }
 
   /* ---------- zakładka Ustawienia (jak w Home Pulse: wyjście do HA tylko stąd) ---------- */
@@ -3256,6 +5111,7 @@ class AuraDomu extends HTMLElement {
   navigate(page,area = '') {
     this.resetTileLight();
     if (this.lockArm) { this.lockArm = null; clearTimeout(this.lockArmTimer); }
+    if (page !== 'heating') this.heatFs = null;
     if (page !== this.ui.page || area !== this.ui.area) {
       this.stopSectionEnter();
       this.playEnter = true;
@@ -3340,6 +5196,79 @@ class AuraDomu extends HTMLElement {
     if (act === 'close-event') this.showEvent(null);
     if (act === 'details') this.details(id);
     if (act === 'toggle') void this.toggle(id);
+    if (act === 'heat-power') void this.heatPower(id);
+    if (act === 'heat-silent') void this.toggle(id);
+    if (act === 'heat-monitor-tab') {
+      const tab = button.dataset.val;
+      if (tab === 'overview' || tab === 'checks' || tab === 'history' || tab === 'guide') {
+        this.heatMonTab = tab;
+        if (tab !== 'checks' && tab !== 'overview') this.heatMonOpen = null;
+        this.queue();
+      }
+    }
+    if (act === 'heat-monitor') {
+      const key = button.dataset.val || '';
+      if (key === 'score') this.heatMonTab = this.heatMonitorTab() === 'guide' ? 'guide' : 'overview';
+      else if (['cop', 'delta_t', 'flow', 'frequency', 'error', 'availability', 'short_cycle', 'defrost', 'idle_mismatch'].includes(key)) {
+        this.heatMonTab = this.heatMonitorTab() === 'overview' ? 'overview' : 'checks';
+        if (this.heatMonitorTab() === 'guide') this.heatMonTab = 'checks';
+      }
+      this.heatMonOpen = this.heatMonOpen === key ? null : key;
+      this.queue();
+    }
+    if (act === 'heat-fs') {
+      const kind = button.dataset.kind;
+      this.heatFs = this.heatFs === kind ? null : kind;
+      this.queue();
+    }
+    if (act === 'heat-log-day') {
+      const step = Number(button.dataset.step);
+      if (!Number.isFinite(step) || !step) return;
+      const next = Math.max(0, Math.min(this.heatLogMaxOffset(), this.heatLogOffset() + step));
+      if (next === this.heatLogOffset()) return;
+      this.heatLogDay = next;
+      this.heatHistAt = 0;
+      this.heatHistLogOffset = null;
+      this.heatLogTimeline = null;
+      this.heatTempSeries = null;
+      this.heatEnergyAt = 0;
+      this.heatEnergyRangeCached = null;
+      this.heatEnergyLogOffset = null;
+      this.heatEnergyDaysData = null;
+      this.heatCopAt = 0;
+      this.heatCopRangeCached = null;
+      this.heatCopLogOffset = null;
+      this.heatCopSeries = null;
+      this.heatCopOutdoorSeries = null;
+      this.heatRenderChartsOnly = true;
+      this.queue();
+    }
+    if (act === 'heat-range') {
+      const kind = button.dataset.kind;
+      const days = Number(button.dataset.days);
+      if (kind === 'temp' && [1, 3, 7].includes(days)) {
+        try { localStorage.setItem('aura-domu:heat-temp-range', String(days)); } catch {}
+        this.heatHistAt = 0;
+        this.heatHistTempRange = null;
+        this.heatTempSeries = null;
+      }
+      if (kind === 'energy' && [7, 14, 30].includes(days)) {
+        try { localStorage.setItem('aura-domu:heat-energy-range', String(days)); } catch {}
+        this.heatEnergyAt = 0;
+        this.heatEnergyRangeCached = null;
+        this.heatEnergyDaysData = null;
+      }
+      if (kind === 'cop' && [1, 3, 7, 14, 30].includes(days)) {
+        try { localStorage.setItem('aura-domu:heat-cop-range', String(days)); } catch {}
+        this.heatCopAt = 0;
+        this.heatCopRangeCached = null;
+        this.heatCopLogOffset = null;
+        this.heatCopSeries = null;
+        this.heatCopOutdoorSeries = null;
+      }
+      this.heatRenderChartsOnly = true;
+      this.queue();
+    }
     if (act === 'room') void this.toggleRoom(id,ev);
     if (act === 'all-off') void this.allOff();
     if (act === 'temp') this.stepTemp(id,Number(step));
@@ -3425,6 +5354,19 @@ class AuraDomu extends HTMLElement {
     await this.call(id,domain,entity.state === 'on' ? 'turn_off' : 'turn_on',{entity_id:id},'Home Assistant nie przyjął polecenia.');
   }
 
+  async heatPower(id) {
+    const row = this.row(id);
+    if (!row || !available(row) || this.pending.has(id)) return;
+    if (toggleDomains.has(row.domain) && ['on','off'].includes(row.state)) return this.toggle(id);
+    if (row.domain !== 'climate' && row.domain !== 'water_heater') return;
+    this.heatLast ||= {};
+    if (row.state !== 'off') this.heatLast[id] = row.state;
+    const modes = (row.attrs.hvac_modes || []).filter(m=>m !== 'off');
+    const back = this.heatLast[id] && modes.includes(this.heatLast[id]) ? this.heatLast[id] : modes.find(m=>m === 'heat') || modes[0] || 'heat';
+    const off = row.state === 'off';
+    await this.call(id,'climate','set_hvac_mode',{entity_id:id,hvac_mode:off ? back : 'off'},'Home Assistant nie przyjął polecenia.');
+  }
+
   async dim(id,pct) {
     if (!id || !Number.isFinite(pct)) return;
     await this.call(id,'light','turn_on',{entity_id:id,brightness_pct:Math.max(1,Math.min(100,Math.round(pct)))},'Nie udało się zmienić jasności.');
@@ -3453,6 +5395,30 @@ class AuraDomu extends HTMLElement {
     if (await this.call('all-off','homeassistant','turn_off',{entity_id:ids},'Nie udało się zgasić świateł.')) this.toast(T('Zgaszono {n}',{n:plN(ids.length,'światło','światła','świateł')}));
   }
 
+  /* lokalna aktualizacja pokrętła — bez pełnego przerysowania zakładki (bez mrugania) */
+  paintClimateTarget(id,target) {
+    const row = this.row(id) || {id,attrs:this._hass?.states?.[id]?.attributes || {},name:this._hass?.states?.[id]?.attributes?.friendly_name};
+    const {min,max} = this.climateRange(row);
+    const f = Math.min(1,Math.max(0,(Number(target) - min) / (max - min)));
+    const deg = (135 + f * 270).toFixed(1);
+    const label = `${T('cel')} ${format(target,'°')}`;
+    for (const btn of this.shadowRoot.querySelectorAll(`[data-act="temp"][data-id="${CSS.escape(id)}"]`)) {
+      const dial = btn.closest('.climate-row')?.querySelector('.dial');
+      if (!dial) continue;
+      const mid = dial.querySelector('.mid span');
+      if (mid) mid.textContent = label;
+      const knob = dial.querySelector('.knob');
+      if (knob) {
+        knob.style.transform = `rotate(${deg}deg)`;
+        knob.hidden = false;
+      } else {
+        const svg = dial.querySelector('svg');
+        if (svg) svg.insertAdjacentHTML('beforeend',`<circle cx="107" cy="59" r="6" class="knob" style="transform:rotate(${deg}deg)"/>`);
+      }
+    }
+    delete this.signatures['#heating-body'];
+    delete this.signatures['#climate-body'];
+  }
   stepTemp(id,dir) {
     const entity = this._hass?.states?.[id];
     if (!entity || !dir || ['off','unavailable','unknown'].includes(entity.state)) return;
@@ -3460,9 +5426,11 @@ class AuraDomu extends HTMLElement {
     const step = a.target_temp_step || (this.tempUnit() === '°F' ? 1 : .5);
     const current = this.targets.get(id)?.value ?? a.temperature;
     if (current == null) return;
-    const value = Math.min(a.max_temp ?? 35,Math.max(a.min_temp ?? 7,Math.round((Number(current) + dir * step) / step) * step));
+    const row = this.row(id) || {id,name:a.friendly_name,attrs:a};
+    const {min,max} = this.climateRange(row);
+    const value = Math.min(max,Math.max(min,Math.round((Number(current) + dir * step) / step) * step));
     this.targets.set(id,{value,at:Date.now()});
-    this.queue();
+    this.paintClimateTarget(id,value);
     // każdy termostat ma własne odliczanie: szybkie klikanie dwóch termostatów nie gubi pierwszej nastawy
     this.tempTimers ||= new Map();
     clearTimeout(this.tempTimers.get(id));
@@ -3538,7 +5506,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.17.10 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.17.11-dev.202612061948 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];

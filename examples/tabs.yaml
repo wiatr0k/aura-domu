@@ -8,12 +8,38 @@ heating_page:
   # boiler: binary_sensor.kociol_pali    # encja samego kotła (on / heating / > 0); bez niej stan kotła wynika z termostatu
   # pump: binary_sensor.pompa_obiegowa    # encja pompy obiegowej (opcjonalnie)
   # outdoor: sensor.temperatura_zewnatrz
+  # frequency: sensor.lg_therma_v_compressor_frequency            # częstotliwość kompresora (Hz)
+  # compressor: binary_sensor.kotlownia_lg_therma_v_compressor   # oś czasu pracy kompresora pompy ciepła
+  # defrost: binary_sensor.kotlownia_lg_therma_v_defrosting       # oś czasu odmrażania
+  # dhw: binary_sensor.kotlownia_lg_therma_v_dhw_heating          # grzanie CWU → status „Grzeje wodę”
+  # dhw_temp: sensor.lg_therma_v_dhw_tank_temperature             # mały wykres na kafelku Ciepła woda
+  # cycle: sensor.kotlownia_lg_therma_v_operation_cycle           # heating / dhw / idle / defrost
+  # inlet: sensor.kotlownia_lg_therma_v_water_inlet_temperature   # powrót
+  # outlet: sensor.lg_therma_v_water_outlet_temperature           # zasilanie
+  # silent: switch.kotlownia_lg_therma_v_silent_mode              # tryb cichy na kafelku pompy
+  # error: binary_sensor.kotlownia_lg_therma_v_error              # alert „Błąd pompy”
+  # flow: sensor.kotlownia_lg_therma_v_water_flow_rate            # przepływ L/min
+  # energy: sensor.kotlownia_lg_therma_v_energy_today             # energia pompy dziś (wykres kWh)
+  # heat_energy: sensor.kotlownia_lg_therma_v_heat_energy_today   # ciepło dziś — COP = ciepło / energia (gdy brak cop)
+  # cop: sensor.kotlownia_lg_therma_v_cop                         # COP (wykres 7/14/30 dni)
+  # compressor_name: Kompresor
+  # defrost_name: Odmrażanie
+  # monitor:                    # progi panelu „Monitor pompy” (opcjonalnie)
+  #   delta_t_min: 2
+  #   delta_t_max: 10
+  #   cop_warn: 2.0
+  #   cop_alarm: 1.5
+  #   short_cycle_count: 6
+  #   short_cycle_max_min: 8
+  #   defrost_share: 20
+  #   flow_min: 1
   comfort: {main: 22, rooms: 21}   # tryb Komfort: główny i pozostałe pokoje
   eco: {main: 18, rooms: 18}       # tryb Eco (preset „eco” głównego termostatu, jeśli jest)
   boost: 1                         # tryb Boost: +1° od obecnej zadanej
   rooms:
-    - {name: Salon, climate: climate.salon, sub: Termostat, humidity: sensor.salon_wilgotnosc, floor_climate: climate.salon_podloga, floor: sensor.salon_podloga_temperatura}
-    - {name: Sypialnia, climate: climate.sypialnia_glowica}
+    # tylko obiegi, które masz — bez osobnych pokoi, jeśli nie ma głowic/stref
+    - {name: Podłogówka, climate: climate.kotlownia_lg_therma_v_circuit_1, switch: switch.kotlownia_lg_therma_v_heating_cooling, sub: Obieg grzewczy}
+    - {name: Ciepła woda, climate: climate.kotlownia_lg_therma_v_dhw, switch: switch.kotlownia_lg_therma_v_dhw, sub: Zasobnik CWU}
 
 energy_page:
   power: sensor.dom_moc                     # chwilowy pobór (wykres z 3 godzin)

@@ -2,9 +2,22 @@
 
 ## Następna wersja (w przygotowaniu)
 
-- Powitanie na Domu wyświetla pełną nazwę z konta HA albo pełną nazwę ustawioną w konfiguracji karty.
+- Ogrzewanie: osobny panel dnia (‹ ›) nad osią kompresora — przełącza datę dla timeline, temperatur, monitora, energii i COP.
+- Ogrzewanie: wykres zużycia energii, liniowy wykres COP oraz wybieralne zakresy — temperatury (dziś / 3 / 7 dni), energia (7 / 14 / 30), COP (dziś / 3 / 7 / 14 / 30); wybór zapamiętuje przeglądarka.
+- COP z `heating_page.cop` albo szacunek `heat_energy / energy`.
+- Lepsza obsługa na tablecie: większe przyciski i przełączniki, wygodniejsze przeciąganie wykresów (w tym COP), bez przypadkowego przewijania strony.
 
-- Opcja „Ukryj szczegóły wydarzeń” jest teraz w **Ustawienia → Kalendarz**. Zapisany wybór pozostaje aktywny. ([#7](https://github.com/krystianokris/aura-domu/issues/7))
+## 0.17.11 — pompa ciepła: więcej odczytów i skrótów
+
+**Ogrzewanie**
+- Tryb cichy, ΔT, przepływ, energia dziś, alert błędu oraz trend temperatury na zewnątrz.
+- Na kafelkach: szybkie cele, „Dogrzej teraz” dla CWU, ETA nagrzewania, linia celu na mini-wykresie i notatka priorytetu CWU.
+- Oś kompresora pokazuje Hz przy przeciąganiu; w statystykach średnia Hz z dnia.
+
+**Heating (EN)**
+- Silent mode, ΔT, flow rate, energy today, fault alert and outdoor temperature trend.
+- Room tiles: quick setpoints, DHW “Heat now”, ETA, target line on the mini chart and a DHW-priority note.
+- Compressor timeline shows Hz while scrubbing; stats include today’s average Hz.
 
 ## 0.17.10 — ustawienia Kalendarza i pełna nazwa w powitaniu
 

@@ -3952,7 +3952,8 @@ class AuraDomu extends HTMLElement {
   heatTracks() {
     const p = this.heatCfg();
     if (!p) return [];
-    const track = (id, key, glyph, fallback) => id ? {id, key, glyph, label: this.displayText(p[`${key}_name`] || this.row(id)?.name || T(fallback))} : null;
+    // Prefer short heating labels; HA friendly names often include the device prefix (e.g. "LG Therma V …").
+    const track = (id, key, glyph, fallback) => id ? {id, key, glyph, label: this.displayText(p[`${key}_name`] || T(fallback))} : null;
     return [track(p.compressor, 'compressor', 'bolt', 'Kompresor'), track(p.defrost, 'defrost', 'snow', 'Odmrażanie')].filter(Boolean);
   }
   heatSegs(list, domain, start, end) {
@@ -4254,7 +4255,8 @@ class AuraDomu extends HTMLElement {
     const cap = s => { const t = String(s || ''); return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; };
     const track = (id, key, fallback) => {
       if (!id || !this.row(id)) return null;
-      return {id, key, label: this.displayText(p[`${key}_name`] || this.row(id)?.name || fallback)};
+      // Prefer short labels over HA friendly names that include the device brand/model.
+      return {id, key, label: this.displayText(p[`${key}_name`] || fallback)};
     };
     return [
       track(p.outdoor, 'outdoor', T('Na zewnątrz')),
@@ -5506,7 +5508,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU FORK %c v0.17.11-dev.202612062003 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU FORK %c v0.17.11-dev.202612062026 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu-fork')) {
   customElements.define('aura-domu-fork',AuraDomu);
   window.customCards = window.customCards || [];

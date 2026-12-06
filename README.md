@@ -83,8 +83,8 @@ Theme (light, dark, system), **language** (one list: same as Home Assistant, Pol
 HACS adds the resource for you and tells you about new versions. Added it earlier as a custom repository? You can remove that entry — Aura domu is now in the default HACS list.
 
 ### Manual
-1. Download `aura-domu.js` from the [latest release](../../releases/latest) to `/config/www/aura-domu.js`.
-2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.17.6`, type **JavaScript module**.
+1. Download `aura-domu-fork.js` from the [latest release](../../releases/latest) to `/config/www/aura-domu-fork.js`.
+2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu-fork.js?v=0.17.6`, type **JavaScript module**.
 3. Change `?v=` after every update — browsers cache `/local` files for up to 31 days.
 
 ### Add the dashboard
@@ -95,12 +95,12 @@ views:
     path: dom
     type: panel
     cards:
-      - type: custom:aura-domu
+      - type: custom:aura-domu-fork
 ```
 
 ## Zero-config start
 
-`type: custom:aura-domu` alone shows the whole dashboard. The card builds it from your Home Assistant **areas**:
+`type: custom:aura-domu-fork` alone shows the whole dashboard. The card builds it from your Home Assistant **areas**:
 
 | What | From |
 |---|---|
@@ -127,7 +127,7 @@ Each device has its own settings, so changing a tablet does not affect your phon
 Once you list your own `rooms`, the card shows **only those entities**.
 
 ```yaml
-type: custom:aura-domu
+type: custom:aura-domu-fork
 weather_entity: weather.home
 climate_entity: climate.living_room
 power_entity: sensor.house_power

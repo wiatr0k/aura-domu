@@ -1,9 +1,9 @@
-// Aura domu — karta Home Assistanta · v0.17.11
-// https://github.com/krystianokris/aura-domu · licencja MIT
-// Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
-//   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
-//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.17.11 (Moduł JavaScript)
-//   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
+// Aura domu fork — karta Home Assistanta · v0.17.11
+// https://github.com/wiatr0k/aura-domu-fork · forked from krystianokris/aura-domu · licencja MIT
+// Instalacja obok oficjalnej: HACS → Custom repositories → ten fork (Dashboard), albo ręcznie:
+//   1) skopiuj dist/aura-domu-fork.js do /config/www/aura-domu-fork.js
+//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu-fork.js?v=0.17.11 (Moduł JavaScript)
+//   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu-fork`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
 
@@ -5058,7 +5058,7 @@ class AuraDomu extends HTMLElement {
     const homeTile = `<article class="tile wide-tile"><span class="label">${icon('rooms')}${T('Karty na Domu')}</span><div class="card-body"><p class="note-line">${T('Wybierz karty w części „Teraz” i ich kolejność. Wybór zapamiętuje to urządzenie.')}</p><div class="card-list">${homeRows}</div></div></article>`;
     // gotowa konfiguracja: to, co karta teraz pokazuje, jako YAML do skopiowania (karta nie zapisuje pulpitu sama)
     const eff = this.effective(), m = this.getModel();
-    const yaml = `type: custom:aura-domu\n${toYaml(eff)}`;
+    const yaml = `type: custom:aura-domu-fork\n${toYaml(eff)}`;
     const autoParts = [m.autoRooms && T('pokoje'), !this.config?.security_page && !this.config?.security && eff.security_page && T('ochrona'), !this.config?.heating_page && eff.heating_page && T('ogrzewanie')].filter(Boolean);
     const count = eff.rooms.reduce((n,r)=>n + ['lights','climate','media','sensors','cameras','covers'].reduce((k,key)=>k + listOf(r[key]).length,0),0);
     const gen = `<article class="tile wide-tile"><span class="label">${icon('spark')}${T('Gotowa konfiguracja')}</span><div class="card-body">
@@ -5506,9 +5506,9 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.17.11-dev.202612061948 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
-if (!customElements.get('aura-domu')) {
-  customElements.define('aura-domu',AuraDomu);
+console.info('%c AURA-DOMU FORK %c v0.17.11-dev.202612062003 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+if (!customElements.get('aura-domu-fork')) {
+  customElements.define('aura-domu-fork',AuraDomu);
   window.customCards = window.customCards || [];
-  window.customCards.push({type:'aura-domu',name:'Aura domu',description:'Full-screen dashboard: rooms, climate, heating, weather, energy, security, bins and F1 (English / Polski).'});
+  window.customCards.push({type:'aura-domu-fork',name:'Aura domu fork',description:'Fork of Aura domu — full-screen dashboard with heating day history (English / Polski).'});
 }

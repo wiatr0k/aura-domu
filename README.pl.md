@@ -83,8 +83,8 @@ Motyw (jasny, ciemny, jak w systemie), **język** (jedna lista: jak w Home Assis
 HACS sam doda zasób i będzie informował o nowych wersjach. Jeśli Aura była wcześniej dodana jako repozytorium niestandardowe, ten wpis można usunąć — Aura domu jest już na domyślnej liście HACS.
 
 ### Ręcznie
-1. Pobierz `aura-domu.js` z [najnowszego wydania](../../releases/latest) i skopiuj do `/config/www/aura-domu.js`.
-2. **Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób**: `/local/aura-domu.js?v=0.17.6`, typ **Moduł JavaScript**.
+1. Pobierz `aura-domu-fork.js` z [najnowszego wydania](../../releases/latest) i skopiuj do `/config/www/aura-domu-fork.js`.
+2. **Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób**: `/local/aura-domu-fork.js?v=0.17.6`, typ **Moduł JavaScript**.
 3. Przy każdej aktualizacji zmień `?v=` na nowy numer — przeglądarka trzyma pliki z `/local` nawet 31 dni.
 
 ### Dodanie pulpitu
@@ -96,13 +96,13 @@ views:
     path: dom
     type: panel
     cards:
-      - type: custom:aura-domu
+      - type: custom:aura-domu-fork
 ```
 3. Zapisz. Gotowe.
 
 ## Start bez konfiguracji
 
-Samo `type: custom:aura-domu` wystarczy, żeby zobaczyć cały pulpit. Karta buduje go z **obszarów Home Assistanta**:
+Samo `type: custom:aura-domu-fork` wystarczy, żeby zobaczyć cały pulpit. Karta buduje go z **obszarów Home Assistanta**:
 
 | Co | Skąd |
 |---|---|
@@ -134,7 +134,7 @@ Każde urządzenie ma własne ustawienia, więc zmiany na tablecie nie wpływaj�
 Gdy wpiszesz własną listę `rooms`, karta pokazuje **tylko te encje** — dokładnie tak, jak chcesz.
 
 ```yaml
-type: custom:aura-domu
+type: custom:aura-domu-fork
 weather_entity: weather.home
 climate_entity: climate.salon
 power_entity: sensor.dom_moc

@@ -9,7 +9,7 @@
 # dates:  pojedyncze terminy / one-off dates (np. choinki / e.g. Christmas trees)
 # name:   własna nazwa / custom name (opcjonalnie / optional)
 
-type: custom:aura-domu
+type: custom:aura-domu-fork-fork
 bins:
   schedule:
     - color: czarny

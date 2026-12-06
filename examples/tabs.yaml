@@ -1,4 +1,4 @@
-# Aura domu — zakładki Ogrzewanie, Energia, Ochrona, Kosze, F1 (fragment karty custom:aura-domu)
+# Aura domu — zakładki Ogrzewanie, Energia, Ochrona, Kosze, F1 (fragment karty custom:aura-domu-fork)
 # Bez tych sekcji Ochrona i Ogrzewanie budują się same z obszarów HA, a Kosze i F1 z integracji.
 
 heating_page:

@@ -7,4 +7,4 @@ views:
     path: dom
     type: panel          # karta na cały widok
     cards:
-      - type: custom:aura-domu
+      - type: custom:aura-domu-fork-fork

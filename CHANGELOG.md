@@ -2,6 +2,7 @@
 
 ## Następna wersja (w przygotowaniu)
 
+- Fork jako osobna karta HACS: `Aura domu fork` (`custom:aura-domu-fork`, plik `aura-domu-fork.js`) — można trzymać obok oficjalnej instalacji.
 - Ogrzewanie: osobny panel dnia (‹ ›) nad osią kompresora — przełącza datę dla timeline, temperatur, monitora, energii i COP.
 - Ogrzewanie: wykres zużycia energii, liniowy wykres COP oraz wybieralne zakresy — temperatury (dziś / 3 / 7 dni), energia (7 / 14 / 30), COP (dziś / 3 / 7 / 14 / 30); wybór zapamiętuje przeglądarka.
 - COP z `heating_page.cop` albo szacunek `heat_energy / energy`.

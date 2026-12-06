@@ -17,11 +17,12 @@ const stamp = new Date().toISOString().slice(0,16).replace(/[-:T]/g,'');
 // języki z i18n/*.json wklejane do jednego pliku karty (HACS pobiera jeden plik)
 const langs = languages();
 const out = inject(src, langs);
-fs.writeFileSync('dist/aura-domu.js', dev ? out.replace(`%c v${version} '`, `%c v${version}-dev.${stamp} '`) : out);
+const distName = 'aura-domu-fork.js';
+fs.writeFileSync(`dist/${distName}`, dev ? out.replace(`%c v${version} '`, `%c v${version}-dev.${stamp} '`) : out);
 // demo: adres pliku karty z numerem wersji, żeby GitHub Pages nie podawał starej kopii z pamięci podręcznej
 const demo = 'demo/index.html';
 if (fs.existsSync(demo)) {
-  const html = fs.readFileSync(demo, 'utf8'), next = html.replace(/'\.\.\/dist\/aura-domu\.js(\?v=[^']*)?'/, `'../dist/aura-domu.js?v=${version}'`);
+  const html = fs.readFileSync(demo, 'utf8'), next = html.replace(/'\.\.\/dist\/aura-domu(?:-fork)?\.js(\?v=[^']*)?'/, `'../dist/${distName}?v=${version}'`);
   if (next !== html) fs.writeFileSync(demo, next);
 }
-console.log(`dist/aura-domu.js · v${version}${dev ? `-dev.${stamp}` : ''} · ${out.length} B · języki: pl, en${Object.keys(langs).map(k=>`, ${k}`).join('')}`);
+console.log(`dist/${distName} · v${version}${dev ? `-dev.${stamp}` : ''} · ${out.length} B · języki: pl, en${Object.keys(langs).map(k=>`, ${k}`).join('')}`);

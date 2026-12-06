@@ -9,7 +9,7 @@ views:
     path: dom
     type: panel
     cards:
-      - type: custom:aura-domu
+      - type: custom:aura-domu-fork-fork
         title: Aura domu                     # nazwa w lewym górnym rogu
         weather_entity: weather.home
         climate_entity: climate.salon        # termostat na kafelku „Klimat” na stronie Dom

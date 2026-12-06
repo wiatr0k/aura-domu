@@ -1,40 +1,50 @@
-# Aura domu — kosze bez integracji (własny harmonogram)
-# Bin collection without any integration (your own schedule)
+# Aura domu — kosze: Szubin rejon 16 (Wiejska / Szubin-Wieś)
+# Źródło: https://mojkubel.pl/gmina/szubin#r16
+# Oficjalny PDF Remondis/gmina Szubin 2026 (grudzień zgodny z MojKubeł)
 #
-# color:  kolor kosza / bin colour — black, brown, green, blue, yellow, grey, purple, red
-#         (po polsku też: czarny, brązowy, zielony, niebieski, żółty, szary…) albo #hex
-# type:   co do niego wrzucasz / what goes in (opcjonalnie / optional)
-# start:  pierwszy odbiór / first collection (RRRR-MM-DD / YYYY-MM-DD)
-# every:  co ile dni / every N days   (albo / or  weeks: 2)
-# dates:  pojedyncze terminy / one-off dates (np. choinki / e.g. Christmas trees)
-# name:   własna nazwa / custom name (opcjonalnie / optional)
+# color:  kolor kosza — black/czarny, brown/brązowy, green/zielony, blue/niebieski,
+#         yellow/żółty, grey/szary… albo #hex
+# type:   co do niego wrzucasz (opcjonalnie)
+# dates:  terminy odbioru (RRRR-MM-DD)
+# name:   własna nazwa (opcjonalnie)
 
 type: custom:aura-domu-fork-fork
 bins:
   schedule:
     - color: czarny
       type: odpady zmieszane
-      start: 2026-12-01
-      every: 14
+      dates: [
+      "2026-01-14", "2026-01-28", "2026-02-11", "2026-02-25", "2026-03-11", "2026-03-25",
+      "2026-04-09", "2026-04-22", "2026-05-06", "2026-05-20", "2026-06-03", "2026-06-17",
+      "2026-07-01", "2026-07-15", "2026-07-29", "2026-08-12", "2026-08-26", "2026-09-09",
+      "2026-09-23", "2026-10-07", "2026-10-21", "2026-11-04", "2026-11-18", "2026-12-02",
+      "2026-12-16", "2026-12-30"
+    ]
     - color: żółty
       type: metale i tworzywa
-      start: 2026-12-08
-      weeks: 2
+      dates: [
+      "2026-01-05", "2026-02-02", "2026-03-02", "2026-03-30", "2026-04-27", "2026-05-25",
+      "2026-06-22", "2026-07-20", "2026-08-17", "2026-09-14", "2026-10-12", "2026-11-09",
+      "2026-12-07"
+    ]
     - color: niebieski
       type: papier
-      start: 2026-12-03
-      every: 28
+      dates: [
+      "2026-01-05", "2026-02-02", "2026-03-02", "2026-03-30", "2026-04-27", "2026-05-25",
+      "2026-06-22", "2026-07-20", "2026-08-17", "2026-09-14", "2026-10-12", "2026-11-09",
+      "2026-12-07"
+    ]
+    - color: zielony
+      type: szkło
+      dates: [
+      "2026-01-05", "2026-02-02", "2026-03-02", "2026-03-30", "2026-04-27", "2026-05-25",
+      "2026-06-22", "2026-07-20", "2026-08-17", "2026-09-14", "2026-10-12", "2026-11-09",
+      "2026-12-07"
+    ]
     - color: brązowy
       type: bio
-      start: 2026-12-02
-      every: 7
-    - name: Choinki
-      color: green
-      dates: [2027-01-12, 2027-01-26]
-
-# English example:
-# bins:
-#   schedule:
-#     - {color: black, type: general waste, start: 2026-12-01, every: 14}
-#     - {color: green, type: recycling, start: 2026-12-08, every: 14}
-#     - {color: brown, type: garden waste, start: 2026-12-04, weeks: 2}
+      dates: [
+      "2026-01-08", "2026-02-04", "2026-03-04", "2026-04-01", "2026-04-29", "2026-05-27",
+      "2026-06-24", "2026-07-22", "2026-08-19", "2026-09-16", "2026-10-14", "2026-11-12",
+      "2026-12-09"
+    ]

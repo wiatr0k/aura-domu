@@ -123,9 +123,10 @@ views:
           batteries: [{entity: sensor.kuchnia_okno_bateria, name: Okno · kuchnia}]
           # cameras: [{name: Wejście, motion: binary_sensor.kamera_ruch, person: binary_sensor.kamera_osoba}]
 
-        # bins:                     # zakładka Kosze — sama znajduje kalendarz Waste Collection Schedule
+        # bins:                     # zakładka Kosze — kalendarz WCS albo własny schedule
         #   calendar: calendar.waste_collection_schedule
         #   types: {czarny: odpady zmieszane, zielony: recykling}
+        # Szubin rejon 16 (Mój Kubeł): pełny przykład w examples/bins.yaml
 
         # f1:                       # zakładka F1 — sama znajduje encje integracji F1 Sensor
         #   led: automation.flagi_f1_na_led   # opcjonalnie: automatyzacja pokazywana w trakcie wyścigu

@@ -1025,8 +1025,20 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .heat-guide[data-on]{opacity:1}
 .heat-guide.heat-now{border-left:1.5px solid var(--accent);opacity:.85}
 .heat-guide.heat-now::after{content:attr(data-label);position:absolute;top:-2px;left:6px;font-size:10px;font-weight:550;color:var(--accent);white-space:nowrap}
-@media(max-width:950px){.heat-grid{grid-template-columns:1fr}}
-@media(max-width:600px){.heat-rooms{grid-template-columns:1fr}.heat-lane,.heat-axis-row{grid-template-columns:1fr}.heat-axis-row .heat-lane-meta{display:none}}
+@media(max-width:950px){
+  .heat-grid{grid-template-columns:1fr;grid-auto-rows:auto;align-items:start}
+  .boiler,.heat-room{height:auto;min-height:0}
+  .boiler .card-body{justify-content:flex-start}
+  .heat-rooms{min-height:0;align-self:start}
+}
+@media(max-width:600px){
+  .heat-rooms{grid-template-columns:1fr}
+  .heat-room{min-height:0}
+  .heat-lane,.heat-axis-row{grid-template-columns:1fr}
+  .heat-axis-row .heat-lane-meta{display:none}
+  .hp-visual{flex-wrap:wrap;gap:12px}
+  .hp-visual .hp-art{max-width:140px}
+}
 
 /* ---------- wejście do pokoju: kafelki wyrastają z wklęsłego kółka ---------- */
 /* ten sam efekt na każdej zakładce z górnego menu (sekcje .inner) */

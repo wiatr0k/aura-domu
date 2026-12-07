@@ -2456,13 +2456,21 @@ class AuraDomu extends HTMLElement {
     const sidebar = this.haChromeOn('sidebar');
     const header = this.haChromeOn('header');
     const main = this.haMainRoot();
+    const drawer = main?.querySelector('ha-drawer');
     this.injectHaStyle(main, 'aura-ha-chrome-main', [
       !sidebar ? `
-        :host { --mdc-drawer-width: 0px !important; --ha-drawer-width: 0px !important; }
-        ha-drawer { --mdc-drawer-width: 0px !important; }
-        ha-drawer ha-aside-bar, ha-drawer ha-sidebar, ha-drawer .mdc-drawer { display: none !important; width: 0 !important; min-width: 0 !important; }
-        ha-drawer .mdc-drawer-app-content { margin-left: 0 !important; padding-left: 0 !important; --mdc-top-app-bar-width: 100% !important; }
+        :host { --mdc-drawer-width: 0px !important; --ha-drawer-width: 0px !important; --ha-sidebar-width: 0px !important; }
+        ha-drawer { --mdc-drawer-width: 0px !important; --ha-drawer-width: 0px !important; --ha-sidebar-width: 0px !important; }
+        ha-drawer ha-aside-bar, ha-drawer ha-sidebar { display: none !important; width: 0 !important; min-width: 0 !important; }
         ha-menu-button { display: none !important; }
+      ` : '',
+    ].join(''));
+    // newer HA keeps a narrow rail via --ha-sidebar-width on .sidebar-shell / .app-content
+    this.injectHaStyle(drawer?.shadowRoot, 'aura-ha-chrome-drawer', [
+      !sidebar ? `
+        :host { --ha-sidebar-width: 0px !important; --mdc-drawer-width: 0px !important; --ha-drawer-width: 0px !important; }
+        .sidebar-shell { width: 0 !important; min-width: 0 !important; border: none !important; overflow: hidden !important; pointer-events: none !important; }
+        .app-content { padding-inline-start: 0 !important; margin-inline-start: 0 !important; }
       ` : '',
     ].join(''));
     this.injectHaStyle(this.haHuiRoot(), 'aura-ha-chrome-hui', [
@@ -2471,8 +2479,6 @@ class AuraDomu extends HTMLElement {
         #view { min-height: 100vh !important; margin-top: 0 !important; padding-top: 0 !important; }
       ` : '',
     ].join(''));
-    // keep HA drawer closed when sidebar is hidden
-    const drawer = main?.querySelector('ha-drawer');
     if (drawer && !sidebar) {
       try { drawer.open = false; drawer.removeAttribute('open'); } catch {}
     }

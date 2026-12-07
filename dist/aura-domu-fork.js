@@ -804,18 +804,17 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .heat-room .floor svg{width:14px;height:14px}
 .heat-room .heat-spark{flex:1 1 auto;align-self:stretch;width:100%;min-height:110px;margin-top:2px;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
 .heat-room .heat-spark > svg{display:block;width:100%;height:100%;min-height:100px;max-height:none;overflow:hidden}
-.heat-spark{width:100%;flex:0 1 auto;min-height:96px;display:grid;gap:6px}
+.heat-spark{--spark:var(--accent);--spark-fill:color-mix(in srgb,var(--spark) 16%,transparent);width:100%;flex:0 1 auto;min-height:96px;display:grid;gap:6px}
 .heat-spark svg{display:block;width:100%;height:110px;overflow:visible;color:var(--muted)}
 .heat-spark .grid{stroke:color-mix(in srgb,var(--muted) 18%,transparent);stroke-width:1}
-.heat-spark .series{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.heat-spark .series{fill:none;stroke:var(--spark);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .heat-spark .series.target{stroke-width:1.4;stroke-dasharray:4 3;opacity:.75}
 .heat-spark .series.humidity{stroke:var(--hum,#3d7ab8);stroke-width:1.7;opacity:.92}
-.heat-spark[data-kind=dhw] .series{stroke:var(--heat-defrost,var(--aqua))}
-.heat-spark[data-kind=floor] .series{stroke:var(--heat-comp,var(--hot))}
-.heat-spark .fill{fill:color-mix(in srgb,var(--accent) 16%,transparent);stroke:none}
-.heat-spark[data-kind=dhw] .fill{fill:color-mix(in srgb,var(--heat-defrost,var(--aqua)) 16%,transparent)}
-.heat-spark[data-kind=floor] .fill{fill:color-mix(in srgb,var(--heat-comp,var(--hot)) 16%,transparent)}
-.heat-spark .now-line{stroke:var(--accent);stroke-width:1.2;stroke-dasharray:3 3;opacity:.7}
+.heat-spark[data-kind=dhw]{--spark:var(--heat-defrost,var(--aqua))}
+.heat-spark[data-kind=floor]{--spark:var(--heat-comp,var(--hot))}
+.heat-spark .fill{fill:var(--spark-fill);stroke:none}
+.heat-spark .now-line{stroke:var(--spark);stroke-width:1.2;stroke-dasharray:3 3;opacity:.7}
+.heat-spark-meta .heat-spark-room{color:var(--spark);font-weight:550}
 .heat-spark-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .heat-spark-meta b{color:var(--ink);font-weight:550}
 .heat-spark-meta b.hum{color:var(--hum,#3d7ab8);font-weight:500}
@@ -827,10 +826,11 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .clim-temps-avg b{color:var(--ink);font-weight:550;font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .clim-temps-avg .clim-avg-item.hum b{color:var(--hum,#3d7ab8)}
 .clim-temps-avg small{margin-left:auto;font-size:12px}
-.clim-temp{justify-content:flex-start;min-height:0}
+.clim-temp{justify-content:flex-start;min-height:0;--spark:var(--accent)}
 .clim-temp .card-body{align-items:stretch;gap:10px;width:100%;justify-content:flex-start}
-.clim-temp .heat-spark{min-height:120px;width:100%}
+.clim-temp .heat-spark{min-height:120px;width:100%;--spark:inherit;--spark-fill:color-mix(in srgb,var(--spark) 16%,transparent)}
 .clim-temp .heat-spark-meta{width:100%;position:relative;z-index:2}
+.clim-temp .heat-spark-meta b:not(.hum){color:var(--spark)}
 .heat-spark-plot{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:6px;width:100%;align-items:stretch;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
 .heat-spark-plot .heat-temp-y{padding:2px 0 22px;font-size:11px}
 .heat-spark-main{min-width:0;display:grid;gap:6px;grid-template-rows:minmax(0,1fr) auto}
@@ -1811,6 +1811,14 @@ const roomTileArtStyles = [
 function roomTileArt(name,glyph) {
   const plain = fold(name);
   return roomTileArtStyles.find(([match]) => match.test(plain))?.[1] || glyph;
+}
+// Stable per-room spark/tile accent so climate temperature cards stay visually distinct
+const ROOM_TONES = ['var(--hot)','var(--hum)','var(--aqua)','var(--good)','var(--warn)','var(--accent)','#8b6cc7','#d16b8a','#5a9ea8','#c98a3c'];
+function roomTone(key) {
+  const s = String(key || '');
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return ROOM_TONES[(h >>> 0) % ROOM_TONES.length];
 }
 function roomIcon(name) {
   const plain = fold(name);
@@ -4872,7 +4880,9 @@ class AuraDomu extends HTMLElement {
       const heating = climates.some(row=>row.attrs.hvac_action === 'heating');
       const target = this.roomTarget(room);
       const note = [temp == null && humidity == null && T('Brak odczytu'),target != null && `${T('cel')} ${format(target,'°')}`,humidity != null && `${T('wilgotność')} ${format(humidity)}%`,heating && T('grzeje'),open.length && T('okno otwarte')].filter(Boolean).join(' · ');
-      return `<button class="tile room${heating ? ' active' : ''}" data-room="${escapeHTML(room.id)}"><span class="label">${icon(roomIcon(room.name))}${escapeHTML(this.displayText(room.name))}</span><span><span class="value">${temp != null ? escapeHTML(format(temp,unit)) : '—'}</span>${note ? `<span class="note">${escapeHTML(note)}</span>` : ''}</span><span class="arrow">${icon('arrow')}</span></button>`;
+      const glyph = roomIcon(room.name);
+      const name = escapeHTML(this.displayText(room.name));
+      return `<button class="tile room${heating ? ' active' : ''}" data-room="${escapeHTML(room.id)}" style="--spark:${roomTone(room.id)}"><span class="label">${icon(glyph)}${name}</span><span><span class="value">${temp != null ? escapeHTML(format(temp,unit)) : '—'}</span>${note ? `<span class="note">${escapeHTML(note)}</span>` : ''}</span>${drawing(roomTileArt(room.name,glyph),true)}<span class="arrow">${icon('arrow')}</span></button>`;
     }).join('');
     const seen = new Set();
     // Climate tab: real AC only — skip floor circuits / DHW even if they expose cool/heat/auto
@@ -7218,7 +7228,7 @@ class AuraDomu extends HTMLElement {
   climateTempDayPanel() {
     return `<article class="tile wide-tile heat-day-panel">${this.heatLogNavHtml()}</article>`;
   }
-  tempSparkChart({id, kind = 'room', targetId = null, humidityId = null, title = null, fs = true, windowed = false, showTitle = true} = {}) {
+  tempSparkChart({id, kind = 'room', targetId = null, humidityId = null, title = null, fs = true, windowed = false, showTitle = true, tone = null} = {}) {
     if (!id || !this.row(id)) return '';
     void this.heatHistory();
     const fsKind = `spark:${id}`;
@@ -7256,11 +7266,14 @@ class AuraDomu extends HTMLElement {
     }
     const target = targetId ? (this.targets.get(targetId)?.value ?? this.row(targetId)?.attrs?.temperature) : null;
     const targetN = Number(target);
-    const label = showTitle ? `<span>${escapeHTML(T(title || 'Temperatura dziś'))}</span>` : '';
+    const label = showTitle
+      ? `<span class="${tone ? 'heat-spark-room' : ''}">${escapeHTML(T(title || 'Temperatura dziś'))}</span>`
+      : '';
     const tempBit = cur != null ? `<b>${escapeHTML(format(cur, this.tempUnit()))}</b>` : '<b>—</b>';
     const humBit = hum != null ? `<b class="hum">${escapeHTML(format(hum, '%'))}</b>` : '';
     const head = `<div class="heat-spark-meta"><span class="heat-spark-title">${label}${tempBit}${humBit}</span>${fs ? this.heatChartFsBtn(fsKind) : ''}</div>`;
-    if (pts.length < 2) return `<div class="heat-spark" data-kind="${escapeHTML(kind)}">${head}</div>`;
+    const toneStyle = tone ? ` style="--spark:${tone}"` : '';
+    if (pts.length < 2) return `<div class="heat-spark" data-kind="${escapeHTML(kind)}"${toneStyle}>${head}</div>`;
     const vals = pts.map(p => p.v);
     if (Number.isFinite(targetN)) vals.push(targetN);
     let min = Math.min(...vals), max = Math.max(...vals);
@@ -7306,7 +7319,7 @@ class AuraDomu extends HTMLElement {
     }).join('') : '';
     const humPath = humLine ? `<path class="series humidity" d="${humLine}"/>` : '';
     const chartSvg = `<svg class="${tall ? 'heat-spark-svg' : ''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${gridV}${gridH}${targetLine}${area ? `<path class="fill" d="${area}"/>` : ''}<path class="series" d="${line}"/>${humPath}${nowLine}</svg>`;
-    if (!tall) return `<div class="heat-spark" data-kind="${escapeHTML(kind)}">${head}${chartSvg}</div>`;
+    if (!tall) return `<div class="heat-spark" data-kind="${escapeHTML(kind)}"${toneStyle}>${head}${chartSvg}</div>`;
     const yLabels = Array.from({length: yTicks + 1}, (_, i) => {
       const v = max - (span * i / yTicks);
       return `<span>${escapeHTML(format(v, ''))}</span>`;
@@ -7316,7 +7329,7 @@ class AuraDomu extends HTMLElement {
       : xTickVals.slice(0, -1).map(i => `<span>${escapeHTML(this.heatEnergyDayLabel(t0 + i * 86400e3))}</span>`).join('');
     const guideX = nowX != null ? (nowX / W) * 100 : Math.max(0, Math.min(1, (end - t0) / spanMs)) * 100;
     const humAttr = humId ? ` data-spark-hum="${escapeHTML(humId)}"` : '';
-    return `<div class="heat-spark" data-kind="${escapeHTML(kind)}">${head}<p class="heat-spark-readout"></p><div class="heat-spark-plot" data-spark-id="${escapeHTML(id)}"${humAttr} data-windowed="${windowed ? '1' : '0'}"><div class="heat-temp-y">${yLabels}</div><div class="heat-spark-main"><div class="heat-spark-canvas">${chartSvg}<div class="heat-guide heat-cursor" data-on style="left:${guideX.toFixed(2)}%"></div></div><div class="heat-temp-x">${xLabels}</div></div></div></div>`;
+    return `<div class="heat-spark" data-kind="${escapeHTML(kind)}"${toneStyle}>${head}<p class="heat-spark-readout"></p><div class="heat-spark-plot" data-spark-id="${escapeHTML(id)}"${humAttr} data-windowed="${windowed ? '1' : '0'}"><div class="heat-temp-y">${yLabels}</div><div class="heat-spark-main"><div class="heat-spark-canvas">${chartSvg}<div class="heat-guide heat-cursor" data-on style="left:${guideX.toFixed(2)}%"></div></div><div class="heat-temp-x">${xLabels}</div></div></div></div>`;
   }
   heatRoomSpark(r) {
     const id = this.heatRoomTempId(r);
@@ -7342,10 +7355,11 @@ class AuraDomu extends HTMLElement {
       if (!id) return '';
       const target = this.ringClimates(room)[0]?.id || null;
       const humidityId = this.roomHumidityEntity(room);
-      const spark = this.tempSparkChart({id, kind: 'room', targetId: target, humidityId, title: this.displayText(room.name), windowed: true});
+      const tone = roomTone(room.id);
+      const spark = this.tempSparkChart({id, kind: 'room', targetId: target, humidityId, title: this.displayText(room.name), windowed: true, tone});
       if (!spark) return '';
       const fsKind = `spark:${id}`;
-      return `<article class="tile clim-temp${this.heatChartFsClass(fsKind)}"><div class="card-body">${spark}</div></article>`;
+      return `<article class="tile clim-temp${this.heatChartFsClass(fsKind)}" style="--spark:${tone}"><div class="card-body">${spark}</div></article>`;
     }).filter(Boolean).join('');
     return cards ? `<div class="clim-temps-wrap">${avgHtml}${this.climateTempDayPanel()}<div class="clim-temps">${cards}</div></div>` : '';
   }
@@ -7361,6 +7375,7 @@ class AuraDomu extends HTMLElement {
       ? (this.heatIsDhw(heatRoom) ? 'dhw' : this.heatIsFloor(heatRoom) || heatRoom.climate === this.heatCfg()?.source ? 'floor' : 'room')
       : 'room';
     const title = this.displayText(heatRoom?.name || room?.name || this.labelFor(this.row(id)));
+    const tone = room ? roomTone(room.id) : null;
     const spark = this.tempSparkChart({
       id,
       kind: chartKind,
@@ -7370,13 +7385,15 @@ class AuraDomu extends HTMLElement {
       windowed,
       fs: false,
       showTitle: false,
+      tone,
     });
     if (!spark) return '';
     const rangeBtns = windowed
       ? this.heatRangeButtons('temp', this.heatTempRange(), this.heatTempRangeOptions())
       : '';
     const head = `<div class="heat-chart-head"><span class="label">${icon('thermo')}${escapeHTML(title)}</span>${this.heatChartActions(kind, rangeBtns)}</div>`;
-    return `${windowed ? this.climateTempDayPanel() : ''}<article class="tile clim-temp heat-fs">${head}<div class="card-body">${spark}</div></article>`;
+    const toneStyle = tone ? ` style="--spark:${tone}"` : '';
+    return `${windowed ? this.climateTempDayPanel() : ''}<article class="tile clim-temp heat-fs"${toneStyle}>${head}<div class="card-body">${spark}</div></article>`;
   }
   heatTempAt(id, t) {
     const pts = this.heatTempSeries?.[id];

@@ -821,7 +821,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .heat-spark-meta .heat-spark-title{display:inline-flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto;flex-wrap:wrap}
 .clim-temps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
 .clim-temps-wrap .heat-day-panel{margin-top:0;margin-bottom:12px}
-.clim-temps-avg{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;align-items:stretch;margin:0 0 14px;padding:0;background:none;box-shadow:none}
+.clim-temps-avg{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;align-items:stretch;margin:14px 0 0;padding:0;background:none;box-shadow:none}
 .clim-temps-avg .clim-avg-item{display:grid;gap:8px;min-width:0;padding:14px 16px 15px;border-radius:20px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-xs)}
 .clim-temps-avg .clim-avg-label{display:inline-flex;align-items:center;gap:7px;min-width:0;font-size:12.5px;font-weight:500;letter-spacing:.015em;color:var(--muted)}
 .clim-temps-avg .clim-avg-label svg{width:15px;height:15px;flex:none;color:var(--hot)}
@@ -7392,7 +7392,7 @@ class AuraDomu extends HTMLElement {
       const fsKind = `spark:${id}`;
       return `<article class="tile clim-temp${this.heatChartFsClass(fsKind)}" style="--spark:${tone}"><div class="card-body">${spark}</div></article>`;
     }).filter(Boolean).join('');
-    return cards ? `<div class="clim-temps-wrap">${avgHtml}${this.climateTempDayPanel()}<div class="clim-temps">${cards}</div></div>` : '';
+    return cards ? `<div class="clim-temps-wrap">${this.climateTempDayPanel()}<div class="clim-temps">${cards}</div>${avgHtml}</div>` : '';
   }
   sparkFullscreenPanel() {
     const kind = String(this.heatFs || '');

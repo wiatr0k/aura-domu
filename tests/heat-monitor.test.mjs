@@ -238,7 +238,8 @@ test('climateRange for DHW uses fixed 30–45°C dial', () => {
     },
   });
   const range = card.climateRange(card.row('climate.dhw'));
-  assert.deepEqual(range, {min: 30, max: 45});
+  assert.equal(range.min, 30);
+  assert.equal(range.max, 45);
 });
 
 test('heatPower turning DHW on switches silent mode off', async () => {

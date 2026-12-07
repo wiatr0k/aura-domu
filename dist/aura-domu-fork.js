@@ -1428,6 +1428,8 @@ const EN = {
   'Zgaszone':'All off','Brak urządzeń':'No devices','encja':'entity','encje':'entities','encji':'entities','Otwórz':'Open','Zgaś światła':'Turn off lights','Zapal światła':'Turn on lights',
   'Brak pomieszczeń. Dodaj listę „rooms” w konfiguracji karty.':'No rooms. Add a “rooms” list to the card configuration.',
   'Dane demonstracyjne':'Demo data','Połączono z HA':'Connected to HA','Brak połączenia':'Offline','Włącz jasny motyw':'Switch to light theme','Włącz ciemny motyw':'Switch to dark theme',
+  'Menu Home Assistant':'Home Assistant bars','Panel boczny':'Sidebar','Górny pasek':'Top bar','Ukrywa panel boczny i górny pasek Home Assistant na tym urządzeniu.':'Hides the Home Assistant sidebar and top bar on this device.',
+
   'pomieszczenie':'room','pomieszczenia':'rooms','pomieszczeń':'rooms','pomieszczeniu':'room','pomieszczeniach':'rooms','{n} wł. świateł':'{n} lights on','wszystkie światła zgaszone':'all lights off',
   'Brak połączenia z Home Assistantem':'No connection to Home Assistant','Zdarzenie':'Event','Energia · na żywo':'Energy · live','Stan domu':'Home status','Chwilowy pobór mocy domu':'Current power draw of the house',
   // stany encji
@@ -2418,6 +2420,63 @@ class AuraDomu extends HTMLElement {
   memo(key,fn) { const c = this.getModel().cache; if (!c.has(key)) c.set(key,fn()); return c.get(key); }
 
   // animacje: `idle_animations` (sekundy bez dotyku, domyślnie 120; 0 = zawsze; false = bez pętli) albo wybór urządzenia w Ustawieniach
+  // panel boczny / górny pasek HA: wybór tego urządzenia (domyślnie widoczne)
+  haChromePrefs() {
+    try { return JSON.parse(localStorage.getItem('aura-domu:ha-chrome') || '{}') || {}; } catch { return {}; }
+  }
+  haChromeOn(key) {
+    const v = this.haChromePrefs()[key];
+    return v !== false;
+  }
+  setHaChrome(key, on) {
+    const next = {...this.haChromePrefs(), [key]: Boolean(on)};
+    try { localStorage.setItem('aura-domu:ha-chrome', JSON.stringify(next)); } catch {}
+    this.applyHaChrome();
+  }
+  haMainRoot() {
+    return document.querySelector('home-assistant')?.shadowRoot?.querySelector('home-assistant-main')?.shadowRoot || null;
+  }
+  haHuiRoot() {
+    const main = this.haMainRoot();
+    const panel = main?.querySelector('ha-panel-lovelace');
+    return panel?.shadowRoot?.querySelector('hui-root')?.shadowRoot || null;
+  }
+  injectHaStyle(root, id, css) {
+    if (!root) return;
+    let el = root.querySelector?.(`#${id}`);
+    if (!String(css || '').trim()) { el?.remove(); return; }
+    if (!el) {
+      el = document.createElement('style');
+      el.id = id;
+      root.append(el);
+    }
+    el.textContent = css;
+  }
+  applyHaChrome() {
+    const sidebar = this.haChromeOn('sidebar');
+    const header = this.haChromeOn('header');
+    const main = this.haMainRoot();
+    this.injectHaStyle(main, 'aura-ha-chrome-main', [
+      !sidebar ? `
+        :host { --mdc-drawer-width: 0px !important; --ha-drawer-width: 0px !important; }
+        ha-drawer { --mdc-drawer-width: 0px !important; }
+        ha-drawer ha-aside-bar, ha-drawer ha-sidebar, ha-drawer .mdc-drawer { display: none !important; width: 0 !important; min-width: 0 !important; }
+        ha-drawer .mdc-drawer-app-content { margin-left: 0 !important; padding-left: 0 !important; --mdc-top-app-bar-width: 100% !important; }
+        ha-menu-button { display: none !important; }
+      ` : '',
+    ].join(''));
+    this.injectHaStyle(this.haHuiRoot(), 'aura-ha-chrome-hui', [
+      !header ? `
+        .header, app-header, ha-top-app-bar-fixed, .toolbar { display: none !important; height: 0 !important; min-height: 0 !important; overflow: hidden !important; }
+        #view { min-height: 100vh !important; margin-top: 0 !important; padding-top: 0 !important; }
+      ` : '',
+    ].join(''));
+    // keep HA drawer closed when sidebar is hidden
+    const drawer = main?.querySelector('ha-drawer');
+    if (drawer && !sidebar) {
+      try { drawer.open = false; drawer.removeAttribute('open'); } catch {}
+    }
+  }
   navMode() {
     let v = null;
     try { v = localStorage.getItem('aura-domu:nav'); } catch {}
@@ -4328,6 +4387,7 @@ class AuraDomu extends HTMLElement {
     this.root.dataset.theme = this.theme;
     this.root.dataset.nav = this.navMode();
     this.applyScreen();
+    this.applyHaChrome();
     this.$('#brand').textContent = this.displayText(this.config?.title || 'Aura domu');
     const online = Boolean(this._hass && this._hass.connected !== false);
     this.$('#connection').toggleAttribute('data-offline',!online);
@@ -8357,6 +8417,8 @@ class AuraDomu extends HTMLElement {
     const screen = tile('sun','Ten ekran',`<p class="note-line">${T('Te ustawienia zapamiętuje to urządzenie. Inne ekrany mają własny wybór.')}</p><div class="modes">${mode('light','Jasny','sun')}${mode('dark','Ciemny','moon')}${mode('auto','Jak w systemie','spark')}</div>
       <p class="note-line">${T('Język')}</p>${this.pickButton('lang','lang-pick')}
       <p class="note-line">${T('Menu')}</p><div class="modes">${navBtn('top','Górne','arrow')}${navBtn('side','Boczne','rooms')}${navBtn('bottom','Dolne','more')}</div>
+      <p class="note-line">${T('Menu Home Assistant')}</p><div class="modes"><button class="preset" data-act="ha-chrome" data-key="sidebar" aria-pressed="${this.haChromeOn('sidebar')}">${icon('rooms')}${T('Panel boczny')}</button><button class="preset" data-act="ha-chrome" data-key="header" aria-pressed="${this.haChromeOn('header')}">${icon('more')}${T('Górny pasek')}</button></div>
+      <p class="note-line">${T('Ukrywa panel boczny i górny pasek Home Assistant na tym urządzeniu.')}</p>
       <p class="note-line">${T('Animacje')}</p><div class="modes">${anim('on','Zawsze','spark')}${anim('idle',this.idleDelay() < 6e4 ? T('Stop po {n} s bez dotyku',{n:Math.round(this.idleDelay() / 1000)}) : T('Stop po {n} min bez dotyku',{n:Math.round(this.idleDelay() / 6e4 * 10) / 10}),'clock')}${anim('off','Wyłączone','power')}</div>
       <p class="note-line">${T('Szybkie menu w pokojach')}</p><div class="modes">${['off','on'].map(k=>`<button class="preset" data-act="room-menu" data-mode="${k}" aria-pressed="${this.roomMenu() === (k === 'on')}">${icon(k === 'on' ? 'spark' : 'power')}${T(k === 'on' ? 'Włączone' : 'Wyłączone')}</button>`).join('')}</div>
       <p class="note-line">${T('Dodaje ikony na kafelkach pokoi. Stuknij ikonę albo przytrzymaj żarówkę, aby otworzyć menu.')}</p>
@@ -8711,7 +8773,7 @@ class AuraDomu extends HTMLElement {
   /* ---------- nawigacja ---------- */
   // ustawienia tego ekranu (motyw, język, menu, animacje, zakładki) wracają do domyślnych; ustawienia konta HA bez zmian
   resetScreen() {
-    for (const k of ['theme','lang','nav','anim','tabs','taborder','header','scale','cards','roommenu','mediapins']) try { localStorage.removeItem(`aura-domu:${k}`); } catch {}
+    for (const k of ['theme','lang','nav','anim','tabs','taborder','header','scale','cards','roommenu','mediapins','ha-chrome']) try { localStorage.removeItem(`aura-domu:${k}`); } catch {}
     this.pageHeroSizes = undefined;
     for (const page of resizableHeroTabs) {
       try { localStorage.removeItem(`aura-domu:hero-size:${page}`); } catch {}
@@ -8720,6 +8782,7 @@ class AuraDomu extends HTMLElement {
     this.themeMode = 'auto';
     this.navOpen = false;
     this.applyLang();
+    this.applyHaChrome();
     this.wake();
     this.invalidate(); this.queue();
     this.toast(T('Przywrócono domyślne ustawienia tego ekranu.'));
@@ -8827,6 +8890,13 @@ class AuraDomu extends HTMLElement {
       try { localStorage.setItem('aura-domu:nav',button.dataset.mode); } catch {}
       this.revealedTab = null;
       this.queue();
+    }
+    if (act === 'ha-chrome') {
+      const key = button.dataset.key;
+      if (key === 'sidebar' || key === 'header') {
+        this.setHaChrome(key, !this.haChromeOn(key));
+        this.queue();
+      }
     }
     if (act === 'screen-reset') { if (this.armTap('screen-reset')) this.resetScreen(); else this.toast(T('Stuknij ponownie, aby przywrócić domyślne ustawienia tego ekranu.')); }
     if (act === 'anim-mode') {

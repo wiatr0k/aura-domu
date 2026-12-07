@@ -1899,7 +1899,7 @@ const strList = v => (Array.isArray(v) ? v : v ? [v] : []).filter(x=>typeof x ==
 const listOf = value => (Array.isArray(value) ? value : value ? [value] : []).map(item=>typeof item === 'string' ? {entity:item} : item).filter(item=>item && typeof item.entity === 'string');
 const pages = {home:'', rooms:'pokoje', climate:'klimat', heating:'ogrzewanie', covers:'rolety', media:'multimedia', weather:'pogoda', calendar:'kalendarz', energy:'energia', security:'ochrona', bins:'kosze', f1:'f1', settings:'ustawienia'};
 const resizableHeroTabs = ['rooms','climate','covers','heating','media','weather','calendar','energy','bins','f1','settings'];
-const heroSizes = {large:['Duży','sun'], small:['Mały','more'], hidden:['Ukryty','power']};
+const heroSizes = {large:'Duży', small:'Mały', hidden:'Ukryty'};
 
 const tabNames = {rooms:'Pokoje',climate:'Klimat',heating:'Ogrzewanie',covers:'Rolety',media:'Multimedia',weather:'Pogoda',calendar:'Kalendarz',energy:'Energia',security:'Ochrona',bins:'Kosze',f1:'F1'};
 /* F1: encje integracji F1 Sensor (jak w Home Pulse); nadpisywane przez `f1: {...}` w konfiguracji karty */
@@ -4560,7 +4560,7 @@ class AuraDomu extends HTMLElement {
 
   pageHeroHeading(key,title) {
     const selected = this.pageHeroSize(key);
-    const modes = Object.entries(heroSizes).map(([size,[label,glyph]])=>`<button class="preset" data-act="page-hero-size" data-mode="${size}" aria-pressed="${size === selected}">${icon(glyph)}${T(label)}</button>`).join('');
+    const modes = Object.entries(heroSizes).map(([size,label])=>`<button class="preset" data-act="page-hero-size" data-mode="${size}" aria-pressed="${size === selected}">${T(label)}</button>`).join('');
     return `<div class="page-hero-head"><h1 class="page-title">${T(title)}</h1>
       <details class="page-hero-tools"><summary class="mini" aria-label="${escapeHTML(T('Dostosuj'))}">${icon('settings')}</summary>
       <div class="modes page-hero-options" role="group" aria-label="${escapeHTML(T('Obrazek na górze'))}">${modes}</div></details></div>`;
@@ -5871,7 +5871,7 @@ class AuraDomu extends HTMLElement {
     }).join('');
     const tools = `<div class="sec-tools"><button class="mini" data-act="sec-edit" aria-pressed="${editing}">${icon('settings')}${T(editing ? 'Zakończ' : 'Dostosuj')}</button></div>`
       + (editing ? `<article class="tile wide-tile sec-edit"><span class="label">${icon('shield')}${T('Sekcje ochrony')}</span><div class="card-body"><p class="note-line">${T('Wybierz sekcje i ich kolejność. Wybór zapamiętuje to urządzenie.')}</p><div class="card-list">${secRows}</div>
-        <p class="note-line">${T('Obrazek na górze')}</p><div class="modes">${[['large','Duży','sun'],['small','Mały','more'],['hidden','Ukryty','power']].map(([k,l,g])=>`<button class="preset" data-act="sec-hero" data-mode="${k}" aria-pressed="${heroSize === k}">${icon(g)}${T(l)}</button>`).join('')}</div>
+        <p class="note-line">${T('Obrazek na górze')}</p><div class="modes">${Object.entries(heroSizes).map(([k,l])=>`<button class="preset" data-act="sec-hero" data-mode="${k}" aria-pressed="${heroSize === k}">${T(l)}</button>`).join('')}</div>
         <p class="note-line">${T('Kamery na żywo')}</p><div class="modes">${['off','on'].map(k=>`<button class="preset" data-act="cam-live" data-mode="${k}" aria-pressed="${live === (k === 'on')}">${icon(k === 'on' ? 'spark' : 'power')}${T(k === 'on' ? 'Włączone' : 'Wyłączone')}</button>`).join('')}</div>
         <p class="note-line">${T('Obraz na żywo zużywa więcej danych. Działa tylko, gdy ta zakładka jest otwarta.')}</p></div></article>` : '');
     const parts = {};

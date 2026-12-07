@@ -819,12 +819,6 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .heat-spark-meta b{color:var(--ink);font-weight:550}
 .heat-spark-meta b.hum{color:var(--hum,#3d7ab8);font-weight:500}
 .heat-spark-meta .heat-spark-title{display:inline-flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto;flex-wrap:wrap}
-.heat-spark-avgs{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;width:100%;font-size:11px;color:var(--muted)}
-.heat-spark-avgs .clim-avg-item{display:inline-flex;align-items:baseline;gap:5px}
-.heat-spark-avgs b{color:var(--ink);font-weight:550;font-variant-numeric:tabular-nums}
-.heat-spark-avgs .clim-avg-item.hum b{color:var(--hum,#3d7ab8);font-weight:500}
-.clim-temp .heat-spark-avgs .clim-avg-item:not(.hum) b{color:var(--spark)}
-.clim-temp .heat-spark-avgs .clim-avg-item.hum b{color:var(--hum,#3d7ab8)}
 .clim-temps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
 .clim-temps-wrap .heat-day-panel{margin-top:0;margin-bottom:12px}
 .clim-temps-avg{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 22px;margin:0 0 12px;padding:12px 16px;border-radius:18px;background:var(--concave);box-shadow:var(--sunken-sm);font-size:13px;color:var(--muted)}
@@ -835,7 +829,14 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .clim-temp{justify-content:flex-start;min-height:0;--spark:var(--accent)}
 .clim-temp .card-body{align-items:stretch;gap:10px;width:100%;justify-content:flex-start}
 .clim-temp .heat-spark{min-height:120px;width:100%;--spark:inherit;--spark-fill:color-mix(in srgb,var(--spark) 16%,transparent)}
-.clim-temp .heat-spark-meta{width:100%;position:relative;z-index:2}
+.clim-temp .heat-spark-meta{width:100%;position:relative;z-index:2;align-items:center;font-size:13px}
+.clim-temp .heat-spark-title{align-items:center;gap:10px 14px}
+.clim-temp .heat-spark-title > .label{max-width:none;margin:0;pointer-events:none;color:var(--ink)}
+.clim-temp .heat-spark-title > .label.heat-spark-room{color:var(--ink)}
+.clim-temp .heat-spark-title > .label svg{color:var(--spark)}
+.clim-temp .heat-spark-avg{display:inline-flex;align-items:baseline;gap:6px;color:var(--muted);font-size:13px;font-weight:500;letter-spacing:.015em}
+.clim-temp .heat-spark-avg b{color:var(--spark);font-size:13px;font-weight:550;letter-spacing:-.01em}
+.clim-temp .heat-spark-avg.hum b{color:var(--hum,#3d7ab8)}
 .clim-temp .heat-spark-meta b:not(.hum){color:var(--spark)}
 .heat-spark-plot{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:6px;width:100%;align-items:stretch;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
 .heat-spark-plot .heat-temp-y{padding:2px 0 22px;font-size:11px}
@@ -7276,8 +7277,11 @@ class AuraDomu extends HTMLElement {
     }
     const target = targetId ? (this.targets.get(targetId)?.value ?? this.row(targetId)?.attrs?.temperature) : null;
     const targetN = Number(target);
+    const roomGlyph = title ? roomIcon(title) : 'thermo';
     const label = showTitle
-      ? `<span class="${tone ? 'heat-spark-room' : ''}">${escapeHTML(T(title || 'Temperatura dziś'))}</span>`
+      ? (tone
+        ? `<span class="label heat-spark-room">${icon(roomGlyph)}${escapeHTML(T(title || 'Temperatura dziś'))}</span>`
+        : `<span class="${tone ? 'heat-spark-room' : ''}">${escapeHTML(T(title || 'Temperatura dziś'))}</span>`)
       : '';
     const tempBit = cur != null ? `<b>${escapeHTML(format(cur, this.tempUnit()))}</b>` : '<b>—</b>';
     const humBit = hum != null ? `<b class="hum">${escapeHTML(format(hum, '%'))}</b>` : '';
@@ -7287,12 +7291,13 @@ class AuraDomu extends HTMLElement {
     };
     const avgT = mean(pts);
     const avgH = mean(humPts);
-    const avgBits = [
-      avgT != null ? `<span class="clim-avg-item"><span>${escapeHTML(T('Średnia temperatura'))}</span><b>${escapeHTML(format(avgT, this.tempUnit()))}</b></span>` : '',
-      avgH != null ? `<span class="clim-avg-item hum"><span>${escapeHTML(T('Średnia wilgotność'))}</span><b>${escapeHTML(format(avgH, '%'))}</b></span>` : '',
-    ].filter(Boolean).join('');
-    const avgRow = avgBits ? `<div class="heat-spark-avgs">${avgBits}</div>` : '';
-    const head = `<div class="heat-spark-meta"><span class="heat-spark-title">${label}${tempBit}${humBit}</span>${fs ? this.heatChartFsBtn(fsKind) : ''}</div>${avgRow}`;
+    const avgBits = tone
+      ? [
+        avgT != null ? `<span class="heat-spark-avg"><span>${escapeHTML(T('Średnia temperatura'))}</span><b>${escapeHTML(format(avgT, this.tempUnit()))}</b></span>` : '',
+        avgH != null ? `<span class="heat-spark-avg hum"><span>${escapeHTML(T('Średnia wilgotność'))}</span><b>${escapeHTML(format(avgH, '%'))}</b></span>` : '',
+      ].filter(Boolean).join('')
+      : '';
+    const head = `<div class="heat-spark-meta"><span class="heat-spark-title">${label}${avgBits}${tempBit}${humBit}</span>${fs ? this.heatChartFsBtn(fsKind) : ''}</div>`;
     const toneStyle = tone ? ` style="--spark:${tone}"` : '';
     if (pts.length < 2) return `<div class="heat-spark" data-kind="${escapeHTML(kind)}"${toneStyle}>${head}</div>`;
     const vals = pts.map(p => p.v);

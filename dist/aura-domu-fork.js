@@ -968,8 +968,8 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .ac-visual .dial .mid span{position:absolute;left:0;right:0;top:calc(100% + 4px);font-size:12.5px;line-height:1.15;margin:0}
 .ac-visual .round{width:48px;height:48px;font-size:22px}
 .ac-panel{display:grid;gap:14px;width:100%;min-width:0;align-content:start}
-.ac-modes{display:flex;flex-wrap:wrap;gap:8px;width:100%}
-.ac-modes .preset{padding:8px 12px;font-size:12.5px}
+.ac-modes,.ac-presets{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.ac-modes .preset,.ac-presets .preset{padding:8px 12px;font-size:12.5px}
 .ac-panel .device-rows{margin:0}
 .ac-controls{display:grid;grid-template-columns:1fr;gap:12px;width:100%;min-width:0}
 .ac-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;font-size:12.5px;color:var(--muted)}
@@ -978,7 +978,6 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .ac-step b{min-width:4.5em;text-align:center;color:var(--ink);font-weight:550;white-space:nowrap}
 .ac-step .round{width:34px;height:34px;flex:none}
 .ac-row .mini{flex:0 0 auto;margin-left:auto}
-.ac-presets{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 .ac-presets-block{display:grid;gap:8px;width:100%}
 .ac-presets-block > span{font-size:12.5px;color:var(--muted);font-weight:500}
 @media(max-width:700px){.ac-layout{grid-template-columns:1fr}}.overview[data-n='5'],.overview[data-n='6']{grid-template-columns:repeat(3,minmax(0,1fr))}.blind-art{width:100%;max-width:220px;align-self:center;color:var(--ink)}.blind-art .shade{fill:color-mix(in srgb,var(--ink) 9%,transparent)}.blind-art .slat{stroke-opacity:.45}.blind-art .glass{fill:color-mix(in srgb,#7aa7e0 14%,transparent)}.tile.blind.moving .slat{stroke-dasharray:3 3;animation:pipe 1.2s linear infinite}.blind-ctl{display:flex;align-items:center;gap:8px;width:100%}.air{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:15px}.air-hero{justify-content:center;gap:8px}.air-hero .label{white-space:nowrap}.air-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--aq);box-shadow:0 0 0 5px color-mix(in srgb,var(--aq) 18%,transparent);margin-right:10px;vertical-align:middle}.air-rows{display:grid;gap:10px;align-content:center}.air-row{display:grid;grid-template-columns:64px 1fr 92px;align-items:center;gap:12px;font-size:12.5px}.air-row b{font-weight:550}.air-row small{color:var(--muted);text-align:right}.air-bar{height:6px;border-radius:6px;background:var(--low);box-shadow:var(--sunken-sm);overflow:hidden}.air-bar i{display:block;height:100%;border-radius:inherit;background:var(--aq)}@media(max-width:700px){.air{grid-template-columns:1fr}}.blind-art .slat.unsure{stroke-dasharray:4 4}.tile.blind.off .blind-art{opacity:.4}.cover-pos{flex:1;min-width:0;accent-color:var(--hot)}@media(max-width:950px){.overview[data-n]{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:760px){.aura[data-nav=side]{display:grid;grid-template-columns:78px minmax(0,1fr);column-gap:26px;padding-left:14px;padding-right:26px;padding-top:14px}.aura[data-nav=side]>*{grid-column:2;min-width:0;width:100%;max-width:1192px;justify-self:center}.aura[data-nav=side]>.top{grid-column:1;grid-row:1 / span 40;position:sticky;top:calc(var(--header-height,0px) / var(--aura-zoom,1) + 14px);align-self:start;justify-self:stretch;max-width:none;box-sizing:border-box;height:calc((100vh - var(--header-height,0px)) / var(--aura-zoom,1) - 28px);min-height:0;margin:0;padding:14px 0 10px;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;gap:10px;border-radius:30px;background:var(--low);box-shadow:var(--sunken-sm)}.aura[data-nav=side] .brand{justify-content:center;flex:none}.aura[data-nav=side] #brand{display:none}.aura[data-nav=side] .nav{flex:1 1 auto;width:100%;flex-direction:column;align-items:center;gap:2px;padding:4px 0;background:none;box-shadow:none;border-radius:0;overflow-x:hidden;overflow-y:auto;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%)}.aura[data-nav=side] .nav button{display:grid;justify-items:center;gap:3px;width:62px;min-height:0;padding:7px 2px 6px;border-radius:18px;font-size:10px;line-height:1.1;white-space:normal;text-align:center}.aura[data-nav=side] .nav-ico{display:block;line-height:0}.aura[data-nav=side] .nav-ico svg{width:20px;height:20px}.aura[data-nav=side] .nav [aria-current=page]{background:var(--concave);box-shadow:var(--sunken-sm);border-color:transparent;color:var(--accent)}.aura[data-nav=side] .top-right{flex-direction:column;gap:8px;flex:none}.aura[data-nav=side] .connection{display:inline-flex;font-size:0;gap:0}}@media(min-width:760px) and (max-height:860px){.aura[data-nav=side] .nav{gap:0}.aura[data-nav=side] .nav button{padding:5px 2px 4px;gap:2px;font-size:9.5px}.aura[data-nav=side] .nav-ico svg{width:19px;height:19px}.aura[data-nav=side]>.top{gap:6px;padding:10px 0 8px}}
@@ -1278,7 +1277,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
   .bulb{width:48px;height:48px}
   .bulb::after{content:'';position:absolute;inset:-6px;border-radius:50%}
   .preset{min-height:44px}
-  .ac-modes .preset{min-height:44px;padding:10px 14px}
+  .ac-modes .preset,.ac-presets .preset{min-height:44px;padding:10px 14px}
   .room-strip{bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:8px}
   .room-strip button{min-height:44px;padding:10px 16px}
   .pick-opt{min-height:48px}
@@ -1678,6 +1677,7 @@ const AQ_COLORS = ['#3fae7a','#86b84a','#d4a72c','#e0883a','#cf4a3c','#8d2c4f'];
 const AQ_ENUM = {very_good:0,good:1,moderate:2,sufficient:3,bad:4,very_bad:5};
 const acModeLabels = {auto:'Auto',heat_cool:'Grzej/chłodź',heat:'Grzej',cool:'Chłodź',dry:'Osusz',fan_only:'Wentylator'};
 const acModeGlyph = {auto:'spark',heat_cool:'thermo',heat:'fire',cool:'snow',dry:'water',fan_only:'fan'};
+const acPresetGlyph = {eco:'tree',boost:'bolt',turbo:'bolt',comfort:'sofa',away:'out',none:'spark',sleep:'moon',home:'home',activity:'person',quiet:'mute'};
 const acValueLabels = {auto:'Auto',low:'Niski',medium:'Średni',high:'Wysoki','medium low':'Średnio-niski','medium high':'Średnio-wysoki',middle:'Średni',quiet:'Cichy',turbo:'Turbo',strong:'Mocny',
   on:'Wł.',off:'Wył.',default:'Domyślnie',full_swing:'Pełny ruch',both:'Oba kierunki',vertical:'Góra–dół',horizontal:'Lewo–prawo',
   fixed_upper:'Stały: góra',fixed_upper_middle:'Stały: wyżej',fixed_middle:'Stały: środek',fixed_lower_middle:'Stały: niżej',fixed_lower:'Stały: dół',
@@ -4784,7 +4784,11 @@ class AuraDomu extends HTMLElement {
       step('Kierunek lewo–prawo','swing_horizontal_mode',a.swing_horizontal_modes,'set_swing_horizontal_mode','swing_horizontal_mode',512),
     ].filter(Boolean).join('');
     const presets = has(16) && Array.isArray(a.preset_modes) && a.preset_modes.length
-      ? `<div class="ac-presets-block"><span>${escapeHTML(T('Tryb pracy'))}</span><div class="ac-presets">${a.preset_modes.map(pm=>`<button class="preset" data-act="ac" data-cmd="set_preset_mode" data-field="preset_mode" data-val="${escapeHTML(pm)}" data-id="${id}" aria-pressed="${a.preset_mode === pm}" ${dis('set_preset_mode')}>${escapeHTML(lab(pm))}</button>`).join('')}</div></div>`
+      ? `<div class="ac-presets-block"><span>${escapeHTML(T('Tryb pracy'))}</span><div class="ac-presets">${a.preset_modes.map(pm=>{
+          const key = fold(pm).replace(/\s+/g,'_');
+          const glyph = acPresetGlyph[pm] || acPresetGlyph[key] || 'spark';
+          return `<button class="preset" data-act="ac" data-cmd="set_preset_mode" data-field="preset_mode" data-val="${escapeHTML(pm)}" data-id="${id}" aria-pressed="${a.preset_mode === pm}" ${dis('set_preset_mode')}>${icon(glyph)}${escapeHTML(lab(pm))}</button>`;
+        }).join('')}</div></div>`
       : '';
     return `<div class="ac-panel">${modes ? `<div class="ac-modes">${modes}</div>` : ''}${this.acStats(row)}${controls ? `<div class="ac-controls">${controls}</div>` : ''}${presets}</div>`;
   }

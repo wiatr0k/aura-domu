@@ -990,13 +990,17 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .ac-mode-legend .preset svg{width:14px;height:14px;color:var(--mode,var(--symbol))}
 .ac-mode-legend .preset[aria-pressed=true]{color:var(--ink);background:var(--concave);border-color:transparent;box-shadow:var(--sunken-sm),inset 0 0 0 1px color-mix(in srgb,var(--mode,var(--accent)) 42%,transparent)}
 .ac-mode-legend .preset small{font-size:10.5px;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.ac-mode-plot{position:relative;display:grid;gap:4px;width:100%;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.ac-mode-readout{min-height:1.35em;margin:0;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ac-mode-readout strong{color:var(--ink);font-weight:550}
 .ac-mode-track{position:relative;height:28px;border-radius:0;background:var(--low);box-shadow:var(--sunken-sm);overflow:hidden;width:100%}
 .ac-mode-track i{position:absolute;top:4px;bottom:4px;border-radius:0;min-width:2px;background:var(--mode,var(--muted));opacity:.92}
 .ac-mode-track i[data-dim]{opacity:.2}
-.ac-mode-axis{position:relative;height:18px;margin-top:4px;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ac-mode-axis{position:relative;height:18px;margin-top:0;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .ac-mode-axis span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
 .ac-mode-axis span[data-edge=start]{transform:none}
 .ac-mode-axis span[data-edge=end]{transform:translateX(-100%)}
+.ac-mode-plot .heat-guide{top:0}
 .ac-mode-empty{margin:0;font-size:12.5px;color:var(--muted)}
 @media(max-width:700px){.ac-layout{grid-template-columns:1fr}}.overview[data-n='5'],.overview[data-n='6']{grid-template-columns:repeat(3,minmax(0,1fr))}.blind-art{width:100%;max-width:220px;align-self:center;color:var(--ink)}.blind-art .shade{fill:color-mix(in srgb,var(--ink) 9%,transparent)}.blind-art .slat{stroke-opacity:.45}.blind-art .glass{fill:color-mix(in srgb,#7aa7e0 14%,transparent)}.tile.blind.moving .slat{stroke-dasharray:3 3;animation:pipe 1.2s linear infinite}.blind-ctl{display:flex;align-items:center;gap:8px;width:100%}.air{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:15px}.air-hero{justify-content:center;gap:8px}.air-hero .label{white-space:nowrap}.air-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--aq);box-shadow:0 0 0 5px color-mix(in srgb,var(--aq) 18%,transparent);margin-right:10px;vertical-align:middle}.air-rows{display:grid;gap:10px;align-content:center}.air-row{display:grid;grid-template-columns:64px 1fr 92px;align-items:center;gap:12px;font-size:12.5px}.air-row b{font-weight:550}.air-row small{color:var(--muted);text-align:right}.air-bar{height:6px;border-radius:6px;background:var(--low);box-shadow:var(--sunken-sm);overflow:hidden}.air-bar i{display:block;height:100%;border-radius:inherit;background:var(--aq)}@media(max-width:700px){.air{grid-template-columns:1fr}}.blind-art .slat.unsure{stroke-dasharray:4 4}.tile.blind.off .blind-art{opacity:.4}.cover-pos{flex:1;min-width:0;accent-color:var(--hot)}@media(max-width:950px){.overview[data-n]{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:760px){.aura[data-nav=side]{display:grid;grid-template-columns:78px minmax(0,1fr);column-gap:26px;padding-left:14px;padding-right:26px;padding-top:14px}.aura[data-nav=side]>*{grid-column:2;min-width:0;width:100%;max-width:1192px;justify-self:center}.aura[data-nav=side]>.top{grid-column:1;grid-row:1 / span 40;position:sticky;top:calc(var(--header-height,0px) / var(--aura-zoom,1) + 14px);align-self:start;justify-self:stretch;max-width:none;box-sizing:border-box;height:calc((100vh - var(--header-height,0px)) / var(--aura-zoom,1) - 28px);min-height:0;margin:0;padding:14px 0 10px;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;gap:10px;border-radius:30px;background:var(--low);box-shadow:var(--sunken-sm)}.aura[data-nav=side] .brand{justify-content:center;flex:none}.aura[data-nav=side] #brand{display:none}.aura[data-nav=side] .nav{flex:1 1 auto;width:100%;flex-direction:column;align-items:center;gap:2px;padding:4px 0;background:none;box-shadow:none;border-radius:0;overflow-x:hidden;overflow-y:auto;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%)}.aura[data-nav=side] .nav button{display:grid;justify-items:center;gap:3px;width:62px;min-height:0;padding:7px 2px 6px;border-radius:18px;font-size:10px;line-height:1.1;white-space:normal;text-align:center}.aura[data-nav=side] .nav-ico{display:block;line-height:0}.aura[data-nav=side] .nav-ico svg{width:20px;height:20px}.aura[data-nav=side] .nav [aria-current=page]{background:var(--concave);box-shadow:var(--sunken-sm);border-color:transparent;color:var(--accent)}.aura[data-nav=side] .top-right{flex-direction:column;gap:8px;flex:none}.aura[data-nav=side] .connection{display:inline-flex;font-size:0;gap:0}}@media(min-width:760px) and (max-height:860px){.aura[data-nav=side] .nav{gap:0}.aura[data-nav=side] .nav button{padding:5px 2px 4px;gap:2px;font-size:9.5px}.aura[data-nav=side] .nav-ico svg{width:19px;height:19px}.aura[data-nav=side]>.top{gap:6px;padding:10px 0 8px}}
 .heat-chart,.heat-temp-chart,.heat-energy-chart,.heat-cop-chart,.heat-monitor{--heat-comp:#c45a48;--heat-defrost:#4f7f9e;--heat-out:#5f7f6a;--heat-energy:#b8864a;--heat-cop:#6a7fb8;margin-top:17px;justify-content:flex-start}
@@ -1301,7 +1305,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
   .pick-opt{min-height:48px}
   .dim,.cover-pos{height:28px;touch-action:none}
   .heat-lane-track{height:28px}
-  .heat-plot,.heat-temp-plot,.heat-energy-plot,.heat-cop-plot,.heat-spark-plot{touch-action:none;-webkit-user-select:none;user-select:none}
+  .heat-plot,.heat-temp-plot,.heat-energy-plot,.heat-cop-plot,.heat-spark-plot,.ac-mode-plot{touch-action:none;-webkit-user-select:none;user-select:none}
   .heat-temp-svg,.heat-energy-svg,.heat-cop-svg,.heat-spark-svg{min-height:220px}
 }
 @media (pointer:coarse) and (min-width:700px) and (max-width:1180px){
@@ -2611,7 +2615,7 @@ class AuraDomu extends HTMLElement {
       if (ev.target.matches('.dim')) void this.dim(ev.target.dataset.id,Number(ev.target.value));
       if (ev.target.matches('.cover-pos')) this.coverPos(ev.target.dataset.id,Number(ev.target.value));
     });
-    const heatPlotSel = '.heat-plot, .heat-temp-plot, .heat-energy-plot, .heat-cop-plot, .heat-spark-plot';
+    const heatPlotSel = '.heat-plot, .heat-temp-plot, .heat-energy-plot, .heat-cop-plot, .heat-spark-plot, .ac-mode-plot';
     this.root.addEventListener('pointerdown',ev => {
       if (ev.target.matches?.('.dim, .cover-pos')) this.dragging = true;
       const plot = ev.target.closest?.(heatPlotSel);
@@ -4894,7 +4898,7 @@ class AuraDomu extends HTMLElement {
       const left = ((s.t0 - start) / span) * 100;
       const width = Math.max(0.2, ((s.t1 - s.t0) / span) * 100);
       const dim = filter && filter !== s.mode ? ' data-dim' : '';
-      return `<i${dim} style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%;--mode:${acModeTone[s.mode] || 'var(--muted)'}" title="${escapeHTML(`${modeLabel(s.mode)}: ${this.time(s.t0)}–${this.time(s.t1)}`)}"></i>`;
+      return `<i${dim} style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%;--mode:${acModeTone[s.mode] || 'var(--muted)'}" data-t0="${s.t0}" data-t1="${s.t1}" data-mode="${escapeHTML(s.mode)}" title="${escapeHTML(`${modeLabel(s.mode)}: ${this.time(s.t0)}–${this.time(s.t1)}`)}"></i>`;
     }).join('');
     let axis = '';
     if (range === 1) {
@@ -4917,7 +4921,10 @@ class AuraDomu extends HTMLElement {
       }).join('');
     }
     const rangeBtns = this.heatRangeButtons('ac-mode', range, [[1, T('Dziś')], [3, '3 dni'], [7, '7 dni'], [30, '30 dni']]);
-    return `<div class="ac-mode-chart"><div class="ac-mode-head"><span class="label">${icon('clock')}${escapeHTML(T('Historia trybu'))}</span>${rangeBtns}</div><div class="ac-mode-legend">${legend}</div>${bars ? `<div class="ac-mode-track">${bars}</div><div class="ac-mode-axis">${axis}</div>` : `<p class="ac-mode-empty">${escapeHTML(T('Brak historii trybu'))}</p>`}</div>`;
+    const plot = bars
+      ? `<p class="ac-mode-readout"></p><div class="ac-mode-plot" data-id="${escapeHTML(row.id)}" data-start="${start}" data-end="${end}"><div class="ac-mode-track">${bars}</div><div class="ac-mode-axis">${axis}</div><div class="heat-guide heat-cursor"></div></div>`
+      : `<p class="ac-mode-empty">${escapeHTML(T('Brak historii trybu'))}</p>`;
+    return `<div class="ac-mode-chart"><div class="ac-mode-head"><span class="label">${icon('clock')}${escapeHTML(T('Historia trybu'))}</span>${rangeBtns}</div><div class="ac-mode-legend">${legend}</div>${plot}</div>`;
   }
 
   climateCards(items) {
@@ -7172,7 +7179,43 @@ class AuraDomu extends HTMLElement {
     if (energyReadout) energyReadout.textContent = '';
     const copReadout = this.$('.heat-cop-readout');
     if (copReadout) copReadout.textContent = '';
+    const acReadout = this.$('.ac-mode-readout');
+    if (acReadout) acReadout.textContent = '';
     for (const bar of this.shadowRoot.querySelectorAll('.heat-energy-svg .bar[data-on]')) bar.removeAttribute('data-on');
+  }
+  acModeScrub(ev, plot) {
+    const track = plot.querySelector('.ac-mode-track');
+    if (!track) return;
+    const rect = track.getBoundingClientRect();
+    if (rect.width < 1) return;
+    const x = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+    const start = Number(plot.dataset.start);
+    const end = Number(plot.dataset.end);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return;
+    const t = start + x * (end - start);
+    const cursor = plot.querySelector('.heat-guide.heat-cursor');
+    if (cursor) {
+      const pr = plot.getBoundingClientRect();
+      cursor.style.left = `${rect.left - pr.left + x * rect.width}px`;
+      cursor.style.top = `${rect.top - pr.top}px`;
+      cursor.style.height = `${rect.height}px`;
+      cursor.setAttribute('data-on', '');
+    }
+    this.heatScrubbing = true;
+    const readout = plot.closest('.ac-mode-chart')?.querySelector('.ac-mode-readout');
+    if (!readout) return;
+    const modeLabel = m => m === 'off' ? T('Wył.') : T(acModeLabels[m] || String(m || '').replace(/_/g, ' '));
+    const when = this.acModeRange() === 1 ? this.time(t) : `${this.heatEnergyDayLabel(t)} · ${this.time(t)}`;
+    if (t > end) {
+      readout.innerHTML = `<strong>${escapeHTML(when)}</strong> · ${escapeHTML(T('jeszcze nie'))}`;
+      return;
+    }
+    const hit = (this.acModeSegsMap?.[plot.dataset.id] || []).find(s => s.t0 <= t && t < s.t1);
+    if (hit) {
+      readout.innerHTML = `<strong>${escapeHTML(when)}</strong> · ${escapeHTML(modeLabel(hit.mode))} · ${escapeHTML(T('{a}–{b} · {d}', {a: this.time(hit.t0), b: this.time(hit.t1), d: this.heatDur(hit.t1 - hit.t0)}))}`;
+      return;
+    }
+    readout.innerHTML = `<strong>${escapeHTML(when)}</strong> · ${escapeHTML(T('Brak odczytu'))}`;
   }
   heatScrub(ev) {
     const sparkPlot = ev.target.closest?.('.heat-spark-plot');
@@ -7183,6 +7226,8 @@ class AuraDomu extends HTMLElement {
     if (energyPlot) { this.heatEnergyScrub(ev, energyPlot); return; }
     const tempPlot = ev.target.closest?.('.heat-temp-plot');
     if (tempPlot) { this.heatTempScrub(ev, tempPlot); return; }
+    const acPlot = ev.target.closest?.('.ac-mode-plot');
+    if (acPlot) { this.acModeScrub(ev, acPlot); return; }
     const plot = ev.target.closest?.('.heat-plot');
     if (!plot || !this.heatTracks().length) { this.clearHeatScrub(); return; }
     const track = plot.querySelector('.heat-lane-track');

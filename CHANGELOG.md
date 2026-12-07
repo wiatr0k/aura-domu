@@ -1,9 +1,39 @@
 # Changelog
 
+## 0.18.7-fork — sync with upstream
+
+- Zsynchronizowano forka z oficjalnym **Aura domu v0.18.7**.
+- Zachowano: `custom:aura-domu-fork`, monitor pompy / wykresy dnia, klimat (AC + temperatury z wilgotnością), poprawki CWU/podłogówki, przykład Szubin.
+- Dołączono upstream 0.18.5–0.18.7: zerowanie kosztów energii, do 10 czujników sieci/poboru, tłumaczenia fr/cs/sv/it, poprawki pickera.
+
+## 0.18.8 (w przygotowaniu / in progress)
+
+- PL: **Instrukcja instalacji: Marketplace (dawniej HACS).** Od Home Assistant 2026.11 HACS jest wbudowany jako Marketplace (Ustawienia → Marketplace → Zainstaluj). README PL i EN opisują teraz oba sposoby: Marketplace w nowym HA i HACS w starszym. Dodana uwaga, że po aktualizacji HA Aura zainstalowana przez HACS przechodzi do Marketplace sama. Sama karta się nie zmienia. Dziękuję @deuszx za zgłoszenie (#14).
+- EN: **Install guide: Marketplace (formerly HACS).** Since Home Assistant 2026.11, HACS is built in as Marketplace (Settings → Marketplace → Install). The English and Polish READMEs now cover both: Marketplace on new HA and HACS on older HA. A note says that Aura installed with HACS moves to Marketplace by itself after the HA update. The card itself does not change. Thanks to @deuszx for the report (#14).
+
+## 0.18.7
+
+- PL: **Svenska i Italiano.** Pełne tłumaczenia na szwedzki i włoski, przysłane przez społeczność jako pull requesty. Wybór w Ustawieniach → Język, a przy szwedzkim albo włoskim profilu HA karta przełącza się sama. Dziękuję @yeager (szwedzki) i @szagari (włoski)!
+- EN: **Svenska and Italiano.** Full Swedish and Italian translations from the community, sent as pull requests. Choose them in Settings → Language; with a Swedish or Italian HA profile the card switches by itself. Thanks to @yeager (Swedish) and @szagari (Italian)!
+
+## 0.18.6
+
+- PL: **Français i Čeština.** Pełne tłumaczenia na francuski (format kanadyjski fr-CA) i czeski, przysłane przez społeczność. Wybór w Ustawieniach → Język, a przy francuskim albo czeskim profilu HA karta przełącza się sama. Dziękuję @DomoSolutionsip (francuski) i @Petekox (czeski)!
+- EN: **Français and Čeština.** Full French (Canadian format, fr-CA) and Czech translations from the community. Choose them in Settings → Language; with a French or Czech HA profile the card switches by itself. Thanks to @DomoSolutionsip (French) and @Petekox (Czech)!
+
+## 0.18.5
+
+- PL: **Koszty energii: zerowanie naliczania.** Ustawienia → Koszty energii → „Zeruj naliczanie” (stuknij dwa razy, żeby potwierdzić). Koszt dnia i miesiąca liczy się od tej chwili, a karta kosztów pokazuje „Liczone od: …”. Ceny, czujniki i historia HA zostają bez zmian. „Przywróć pełne okresy” wraca do liczenia od początku dnia i miesiąca.
+- PL: **Sieć – moc** przyjmuje teraz do 10 czujników (wcześniej 4, bez technicznego powodu). Każdy można dodać i usunąć osobno.
+- PL: **Pobór domu:** każde stuknięcie w czujnik od razu go dodaje albo usuwa i zapisuje. Można dodać wiele czujników (do 10) bez usuwania poprzednich, a zamknięcie okna niczego nie gubi. Grupa i jej składowe nadal nie są liczone dwa razy.
+- EN: **Energy costs: reset.** Settings → Energy costs → "Reset counting" (tap twice to confirm). Today's and this month's cost count from that moment, and the cost card shows "Counted from: …". Prices, sensors and HA history stay unchanged. "Restore full periods" goes back to counting from the start of the day and month.
+- EN: **Grid power** now takes up to 10 sensors (before 4, with no technical reason). Each one can be added and removed on its own.
+- EN: **Home use:** each tap on a sensor adds or removes it and saves at once. You can add many sensors (up to 10) without removing the earlier ones, and closing the window loses nothing. A group and its parts are still not counted twice.
+
 ## 0.18.4-fork — sync with upstream
 
 - Ogrzewanie: włączenie CWU automatycznie wyłącza tryb cichy pompy; zakres temperatury CWU pozwala zejść poniżej 40°C (limit często zawyżany przez integrację LG).
-- Zsynchronizowano forka z oficjalnym **Aura domu v0.18.4** (nowsze niż proszone 0.18.2).
+- Zsynchronizowano forka z oficjalnym **Aura domu v0.18.4**.
 - Zachowano: `custom:aura-domu-fork`, monitor pompy / wykresy dnia, krótkie etykiety, przykład Szubin w `examples/bins.yaml`.
 - Dołączono nowości upstream 0.18.x (energia, zawory, ustawienia pięter, i18n de/nl, …).
 

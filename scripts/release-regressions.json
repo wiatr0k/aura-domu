@@ -47,6 +47,18 @@
     "0.18.4 Energy flow Home and Grid from consistent sources, no made-up 0 W": [
       "energy-home-0184.test.mjs",
       "energy.test.mjs"
+    ],
+    "0.18.5 Energy cost reset, 10 grid sensors, Home use saves each tap": [
+      "energy-0185.test.mjs",
+      "energy.test.mjs"
+    ],
+    "0.18.6 French and Czech translations": [
+      "i18n.test.mjs",
+      "picker.test.mjs"
+    ],
+    "0.18.7 Swedish and Italian translations": [
+      "i18n.test.mjs",
+      "picker.test.mjs"
     ]
   },
   "translationKeys": [

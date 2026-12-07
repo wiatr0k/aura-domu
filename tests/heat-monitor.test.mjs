@@ -224,3 +224,53 @@ test('heatTempMonitorRow pairs temperature chart with pump monitor', () => {
   });
   assert.equal(boiler.heatTempMonitorRow(), '');
 });
+
+test('climateRange for DHW allows below HA-reported 40°C min', () => {
+  const hass = makeHass({
+    entities: [
+      {id: 'climate.dhw', name: 'LG Therma V Ciepła woda', state: 'heat', attrs: {min_temp: 40, max_temp: 55, temperature: 45, current_temperature: 40, hvac_modes: ['heat']}},
+    ],
+  });
+  const card = cardWith(hass, {
+    heating_page: {
+      source: 'climate.dhw',
+      rooms: [{name: 'Ciepła woda', climate: 'climate.dhw', switch: 'switch.dhw', sub: 'Zasobnik CWU'}],
+    },
+  });
+  const range = card.climateRange(card.row('climate.dhw'));
+  assert.equal(range.max, 55);
+  assert.ok(range.min <= 15, `expected min <= 15, got ${range.min}`);
+});
+
+test('heatPower turning DHW on switches silent mode off', async () => {
+  const calls = [];
+  const hass = makeHass({
+    entities: [
+      {id: 'climate.circuit', name: 'Podłogówka', state: 'heat', attrs: {hvac_action: 'heating', hvac_modes: ['heat', 'off']}},
+      {id: 'climate.dhw', name: 'Ciepła woda', state: 'heat', attrs: {hvac_action: 'idle', hvac_modes: ['heat'], min_temp: 40, max_temp: 55}},
+      {id: 'switch.dhw', name: 'CWU', state: 'off'},
+      {id: 'switch.silent', name: 'Tryb cichy', state: 'on'},
+    ],
+  });
+  hass.callService = async (domain, service, data) => { calls.push({domain, service, data}); };
+  const card = cardWith(hass, {
+    heating_page: {
+      source: 'climate.circuit',
+      silent: 'switch.silent',
+      rooms: [
+        {name: 'Podłogówka', climate: 'climate.circuit'},
+        {name: 'Ciepła woda', climate: 'climate.dhw', switch: 'switch.dhw', sub: 'Zasobnik CWU'},
+      ],
+    },
+  });
+  card.call = async (key, domain, service, data) => {
+    calls.push({key, domain, service, data});
+    if (domain === 'switch' && service === 'turn_on' && data.entity_id === 'switch.dhw') hass.states['switch.dhw'].state = 'on';
+    if (domain === 'switch' && service === 'turn_off' && data.entity_id === 'switch.silent') hass.states['switch.silent'].state = 'off';
+    return true;
+  };
+  await card.heatPower('switch.dhw');
+  assert.ok(calls.some(c => c.service === 'turn_on' && (c.data?.entity_id === 'switch.dhw' || c.key === 'switch.dhw')));
+  assert.ok(calls.some(c => c.service === 'turn_off' && (c.data?.entity_id === 'switch.silent' || c.key === 'switch.silent')));
+  assert.equal(hass.states['switch.silent'].state, 'off');
+});

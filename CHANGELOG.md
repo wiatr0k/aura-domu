@@ -2,6 +2,7 @@
 
 ## 0.18.4-fork — sync with upstream
 
+- Ogrzewanie: włączenie CWU automatycznie wyłącza tryb cichy pompy; zakres temperatury CWU pozwala zejść poniżej 40°C (limit często zawyżany przez integrację LG).
 - Zsynchronizowano forka z oficjalnym **Aura domu v0.18.4** (nowsze niż proszone 0.18.2).
 - Zachowano: `custom:aura-domu-fork`, monitor pompy / wykresy dnia, krótkie etykiety, przykład Szubin w `examples/bins.yaml`.
 - Dołączono nowości upstream 0.18.x (energia, zawory, ustawienia pięter, i18n de/nl, …).

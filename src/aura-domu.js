@@ -3930,10 +3930,18 @@ class AuraDomu extends HTMLElement {
   climateRange(row) {
     const a = row?.attrs || {}, unit = this.tempUnit(), f = unit === '°F';
     const hint = {name:row?.name || a.friendly_name,climate:row?.id};
-    if (this.heatIsDhw(hint)) return f ? {min:86,max:113} : {min:30,max:45};
-    if (this.heatIsFloor(hint)) return f ? {min:68,max:95} : {min:20,max:35};
     const min = Number(a.min_temp), max = Number(a.max_temp);
-    if (Number.isFinite(min) && Number.isFinite(max) && max > min) return {min,max};
+    const fromEntity = Number.isFinite(min) && Number.isFinite(max) && max > min;
+    // DHW: LG Therma V often reports min 40°C in HA, but the outdoor unit accepts lower setpoints
+    if (this.heatIsDhw(hint)) {
+      if (fromEntity) return {min: Math.min(min, f ? 59 : 15), max};
+      return f ? {min:59,max:131} : {min:15,max:55};
+    }
+    if (this.heatIsFloor(hint)) {
+      if (fromEntity) return {min,max};
+      return f ? {min:68,max:95} : {min:20,max:35};
+    }
+    if (fromEntity) return {min,max};
     return f ? {min:59,max:82} : {min:15,max:28};
   }
   climateBody(row, opts = {}) {
@@ -8333,17 +8341,30 @@ class AuraDomu extends HTMLElement {
     await this.call(id,domain,entity.state === 'on' ? 'turn_off' : 'turn_on',{entity_id:id},'Home Assistant nie przyjął polecenia.');
   }
 
+  // Turning DHW on at full power — silent mode limits compressor output, so switch it off automatically
+  heatIsDhwPower(id) {
+    return this.heatRooms().some(r => this.heatIsDhw(r) && (r.switch === id || r.climate === id));
+  }
+  async heatQuietOffForDhw(powerId) {
+    const silentId = this.heatCfg()?.silent;
+    if (!silentId || !this.heatIsDhwPower(powerId)) return;
+    const silent = this.row(silentId);
+    if (!silent || !available(silent) || !this.heatOnState(silent.domain, silent.state, silent.attrs)) return;
+    await this.call(silentId, silent.domain, 'turn_off', {entity_id: silentId}, 'Nie udało się wyłączyć trybu cichego.');
+  }
   async heatPower(id) {
     const row = this.row(id);
     if (!row || !available(row) || this.pending.has(id)) return;
-    if (toggleDomains.has(row.domain) && ['on','off'].includes(row.state)) return this.toggle(id);
-    if (row.domain !== 'climate' && row.domain !== 'water_heater') return;
-    this.heatLast ||= {};
-    if (row.state !== 'off') this.heatLast[id] = row.state;
-    const modes = (row.attrs.hvac_modes || []).filter(m=>m !== 'off');
-    const back = this.heatLast[id] && modes.includes(this.heatLast[id]) ? this.heatLast[id] : modes.find(m=>m === 'heat') || modes[0] || 'heat';
-    const off = row.state === 'off';
-    await this.call(id,'climate','set_hvac_mode',{entity_id:id,hvac_mode:off ? back : 'off'},'Home Assistant nie przyjął polecenia.');
+    const turningOn = row.state === 'off';
+    if (toggleDomains.has(row.domain) && ['on','off'].includes(row.state)) await this.toggle(id);
+    else if (row.domain === 'climate' || row.domain === 'water_heater') {
+      this.heatLast ||= {};
+      if (row.state !== 'off') this.heatLast[id] = row.state;
+      const modes = (row.attrs.hvac_modes || []).filter(m=>m !== 'off');
+      const back = this.heatLast[id] && modes.includes(this.heatLast[id]) ? this.heatLast[id] : modes.find(m=>m === 'heat') || modes[0] || 'heat';
+      await this.call(id,'climate','set_hvac_mode',{entity_id:id,hvac_mode:turningOn ? back : 'off'},'Home Assistant nie przyjął polecenia.');
+    } else return;
+    if (turningOn) await this.heatQuietOffForDhw(id);
   }
 
   async dim(id,pct) {

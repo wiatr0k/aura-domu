@@ -276,7 +276,16 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .filters{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:16px 0}
 .search{flex:1 0 220px;max-width:100%}
 .result-count{color:var(--muted);font-size:12px;margin:0 0 12px}
-.entity-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:15px}.tile.cam{padding:0;aspect-ratio:16/9;min-height:0;justify-content:flex-end;cursor:pointer;font:inherit}.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.cam-off{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;color:var(--muted);font-size:13px}.cam-off svg{width:26px;height:26px;opacity:.6}.cam-label{position:relative;z-index:1;width:100%;display:flex;align-items:center;gap:8px;padding:28px 16px 13px;color:#fff;font-weight:600;font-size:14px;background:linear-gradient(transparent,#000a)}.cam-label svg{width:16px;height:16px;flex:none}.cam-label small{margin-left:auto;font-weight:500;font-size:12px;color:#fff;opacity:.9}.cam[data-alert=true] .cam-label small{color:#ffb39b;opacity:1}.cam:not(:has(img)) .cam-label,.cam:not(:has(img)) .cam-label small{color:var(--ink);background:none}
+.entity-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:15px}.tile.cam{padding:0;aspect-ratio:16/9;min-height:0;justify-content:flex-end;cursor:pointer;font:inherit}.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.cam-off{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;color:var(--muted);font-size:13px}.cam-off svg{width:26px;height:26px;opacity:.6}.cam-label{position:relative;z-index:1;width:100%;display:flex;align-items:center;gap:8px;padding:28px 16px 13px;color:#fff;font-weight:600;font-size:14px;background:linear-gradient(transparent,#000a)}.cam-label svg{width:16px;height:16px;flex:none}.cam-label small{margin-left:auto;font-weight:500;font-size:12px;color:#fff;opacity:.9}.cam[data-alert=true] .cam-label small{color:#ffb39b;opacity:1}.cam[aria-pressed=true]{outline:2px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}.cam:not(:has(img)) .cam-label,.cam:not(:has(img)) .cam-label small{color:var(--ink);background:none}
+.tile.cam-view{padding:0;gap:0;min-height:0;justify-content:flex-start;overflow:hidden}
+.cam-view-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 14px;position:relative;z-index:2}
+.cam-view-head .label{max-width:none;flex:1 1 auto;min-width:0;margin:0}
+.cam-view-body{position:relative;width:100%;aspect-ratio:16/9;background:var(--low);overflow:hidden}
+.cam-view-body img{display:block;width:100%;height:100%;object-fit:contain;background:#0b0d12}
+.cam-view .note-line{margin:0;padding:10px 14px 14px}
+.cams-with-view{display:grid;gap:14px}
+.cams-with-view .cams{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.cams-with-view .tile.cam{aspect-ratio:16/10}
 .entity{min-height:72px;border-radius:18px;display:flex;align-items:center;min-width:0;overflow:hidden;transition:background .3s,box-shadow .3s}
 .entity[data-on=true]{background:linear-gradient(90deg,var(--wash),transparent 60%),var(--convex)}
 .entity-main{display:flex;align-items:center;gap:11px;text-align:left;padding:9px 11px;flex:1;min-width:0;min-height:70px}
@@ -4495,16 +4504,33 @@ class AuraDomu extends HTMLElement {
       ${dimmable ? `<input class="dim" type="range" min="1" max="100" value="${Math.round(row.attrs.brightness / 2.55)}" data-id="${id}" aria-label="${T('Jasność')} · ${label}">` : ''}</article>`;
   }
 
-  // podgląd odświeżany co 30 s (token z entity_picture HA zmienia się sam); stuknięcie = okno HA z obrazem na żywo
-  cameraTile(item,note = '',alert = false,live = false) {
-    const row = this.row(item.entity);
-    if (!row) return this.entityTile(null,item);
-    const name = escapeHTML(item.name ? this.displayText(item.name) : this.labelFor(row));
+  // snapshot refresh every 30s; open in Aura panel (not HA more-info) for a consistent look
+  cameraPic(row, {live = false} = {}) {
     const src = available(row) ? safePic(row.attrs.entity_picture) : '';
-    // na żywo: strumień MJPEG z HA (camera_proxy_stream) ze stałym adresem, żeby odświeżenie ekranu go nie przerywało
-    const pic = !src ? '' : live && src.includes('/api/camera_proxy/') ? src.replace('/api/camera_proxy/','/api/camera_proxy_stream/') : `${src}${src.includes('?') ? '&' : '?'}t=${Math.floor(Date.now() / 30000)}`;
+    if (!src) return '';
+    // live: HA MJPEG stream keeps a stable URL so screen refresh does not restart it
+    if (live && src.includes('/api/camera_proxy/')) return src.replace('/api/camera_proxy/', '/api/camera_proxy_stream/');
+    return `${src}${src.includes('?') ? '&' : '?'}t=${Math.floor(Date.now() / 30000)}`;
+  }
+  cameraTile(item, note = '', alert = false, live = false) {
+    const row = this.row(item.entity);
+    if (!row) return this.entityTile(null, item);
+    const name = escapeHTML(item.name ? this.displayText(item.name) : this.labelFor(row));
+    const pic = this.cameraPic(row, {live});
     const off = !available(row) || row.state === 'off';
-    return `<button class="tile cam" data-act="details" data-id="${escapeHTML(row.id)}" data-alert="${alert}">${pic && !off ? `<img src="${escapeHTML(pic)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="cam-off">${icon('shield')}${escapeHTML(T(off ? 'Kamera wyłączona' : 'Brak podglądu'))}</span>`}<span class="cam-label">${icon('shield')}${name}<small>${escapeHTML(note || (row.state === 'idle' ? '' : this.stateText(row)))}</small></span></button>`;
+    const open = this.camView === row.id;
+    return `<button class="tile cam" data-act="cam-view" data-id="${escapeHTML(row.id)}" data-alert="${alert}" aria-pressed="${open}">${pic && !off ? `<img src="${escapeHTML(pic)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="cam-off">${icon('shield')}${escapeHTML(T(off ? 'Kamera wyłączona' : 'Brak podglądu'))}</span>`}<span class="cam-label">${icon('shield')}${name}<small>${escapeHTML(note || (row.state === 'idle' ? '' : this.stateText(row)))}</small></span></button>`;
+  }
+  cameraViewPanel(note = '') {
+    const id = this.camView;
+    if (!id) return '';
+    const row = this.row(id);
+    if (!row) { this.camView = null; return ''; }
+    const name = escapeHTML(this.labelFor(row));
+    const pic = this.cameraPic(row, {live: true});
+    const off = !available(row) || row.state === 'off';
+    const close = T('Zamknij');
+    return `<article class="tile wide-tile cam-view"><div class="cam-view-head"><span class="label">${icon('shield')}${name}</span><button type="button" class="round heat-fs-btn" data-act="cam-close" title="${escapeHTML(close)}" aria-label="${escapeHTML(close)}">${icon('compress')}</button></div><div class="cam-view-body">${pic && !off ? `<img src="${escapeHTML(pic)}" alt="${name}">` : `<span class="cam-off">${icon('shield')}${escapeHTML(T(off ? 'Kamera wyłączona' : 'Brak podglądu'))}</span>`}</div>${note ? `<p class="note-line">${escapeHTML(note)}</p>` : ''}</article>`;
   }
   // roleta / brama: ▲ ■ ▼ według możliwości encji (OPEN 1, CLOSE 2, STOP 8)
   coverTile(item) {
@@ -4607,7 +4633,15 @@ class AuraDomu extends HTMLElement {
     return !open ? T('zamknięte') : avg === 100 && open === list.length ? T('otwarte') : avg != null ? `${avg}%` : plN(open,'otwarta','otwarte','otwartych');
   }
 
-  cams(items) { const html = items.map(item=>this.cameraTile(item)).join(''); return html ? `<div class="cams">${html}</div>` : ''; }
+  cams(items) {
+    const html = items.map(item => this.cameraTile(item, '', false, this.camView === item.entity)).join('');
+    if (!html) return '';
+    const open = items.find(item => item.entity === this.camView);
+    if (open && this.row(open.entity)) {
+      return `<div class="cams-with-view">${this.cameraViewPanel()}${`<div class="cams">${html}</div>`}</div>`;
+    }
+    return `<div class="cams">${html}</div>`;
+  }
 
   grid(items,map) { const html = items.map(map).join(''); return html ? `<div class="entity-grid">${html}</div>` : ''; }
 
@@ -5675,16 +5709,26 @@ class AuraDomu extends HTMLElement {
     parts.windows = this.block('Okna','door',sensorGrid(typed(windows,'window')));
     parts.leaks = this.block('Wycieki i czad','water',sensorGrid([...extra.map(x=>({...x,type:x.row.attrs.device_class === 'moisture' ? 'leak' : 'co'})),...typed(leaks,'leak'),...typed(co,'co')]));
     parts.motion = this.block('Ruch i obecność','sensor',sensorGrid(typed(motion,'motion')));
-    const cams = (cfg.cameras || []).map(cam=>{
-      const states = [['ring','Dzwonek'],['person','Osoba'],['motion','Ruch']].map(([key,label])=>{ const row = this.row(cam[key]); return row?.state === 'on' ? T(label) : null; }).filter(Boolean);
+    const camMeta = (cfg.cameras || []).map(cam => {
+      const states = [['ring', 'Dzwonek'], ['person', 'Osoba'], ['motion', 'Ruch']].map(([key, label]) => { const row = this.row(cam[key]); return row?.state === 'on' ? T(label) : null; }).filter(Boolean);
       const enabled = this.row(cam.enabled);
       const note = states.length ? `${T('Wykryto')}: ${states.join(', ')}` : enabled?.state === 'off' ? T('Kamera wyłączona') : '';
-      if (this.row(cam.entity)) return this.cameraTile({entity:cam.entity,name:cam.name},note,states.length > 0,live);
+      return {cam, states, note, enabled};
+    });
+    const openCam = camMeta.find(x => x.cam.entity === this.camView);
+    if (this.camView && !this.row(this.camView)) this.camView = null;
+    const cams = camMeta.map(({cam, states, note, enabled}) => {
+      if (this.row(cam.entity)) return this.cameraTile({entity: cam.entity, name: cam.name}, note, states.length > 0, live || this.camView === cam.entity);
       const row = this.row(cam.motion) || this.row(cam.person) || enabled;
       if (!row) return '';
-      return this.entityTile(row,{name:cam.name,glyph:'shield',toggle:false,state:states.length ? `${T('Wykryto')}: ${states.join(', ')}` : T(enabled?.state === 'off' ? 'Kamera wyłączona' : 'Spokój')});
+      return this.entityTile(row, {name: cam.name, glyph: 'shield', toggle: false, state: states.length ? `${T('Wykryto')}: ${states.join(', ')}` : T(enabled?.state === 'off' ? 'Kamera wyłączona' : 'Spokój')});
     }).join('');
-    parts.cameras = this.block('Kamery','shield',cams ? `<div class="${(cfg.cameras || []).some(c=>this.row(c.entity)) ? 'cams' : 'entity-grid'}">${cams}</div>` : '');
+    const hasCamTiles = (cfg.cameras || []).some(c => this.row(c.entity));
+    const camGrid = cams ? `<div class="${hasCamTiles ? 'cams' : 'entity-grid'}">${cams}</div>` : '';
+    const camBody = this.camView && hasCamTiles
+      ? `<div class="cams-with-view">${this.cameraViewPanel(openCam?.note || '')}${camGrid}</div>`
+      : camGrid;
+    parts.cameras = this.block('Kamery', 'shield', camBody);
     // baterie: domyślnie tylko słabe i bez odczytu; „Pokaż wszystkie” rozwija pełną listę
     const sorted = batteries.sort((a,b)=>Number(a.row?.state ?? 999) - Number(b.row?.state ?? 999));
     const needs = sorted.filter(({row})=>!available(row) || Number(row?.state) < this.batteryLow()), shown = this.batAll ? sorted : needs;
@@ -8514,6 +8558,7 @@ class AuraDomu extends HTMLElement {
     this.resetTileLight();
     if (this.lockArm) { this.lockArm = null; clearTimeout(this.lockArmTimer); }
     if (page !== 'heating') this.heatFs = null;
+    if (page !== 'security' && page !== 'room') this.camView = null;
     if (page !== this.ui.page || area !== this.ui.area) {
       this.stopSectionEnter();
       this.playEnter = true;
@@ -8643,6 +8688,12 @@ class AuraDomu extends HTMLElement {
     if (act === 'sec-hero') { try { localStorage.setItem('aura-domu:sechero',button.dataset.mode); } catch {} this.queue(); }
     if (act === 'bat-all') { this.batAll = !this.batAll; this.queue(); }
     if (act === 'cam-live') { try { localStorage.setItem('aura-domu:camlive',button.dataset.mode); } catch {} this.queue(); }
+    if (act === 'cam-view' && id) {
+      this.camView = this.camView === id ? null : id;
+      this.queue();
+      if (this.camView) requestAnimationFrame(() => this.$('.tile.cam-view')?.scrollIntoView?.({block: 'nearest', behavior: 'smooth'}));
+    }
+    if (act === 'cam-close') { this.camView = null; this.queue(); }
     if (act === 'room-up' || act === 'room-down') this.moveRoom(act,button.dataset.val);
     if (act === 'clim-mode' && ['thermostat','room','all','selected'].includes(button.dataset.mode)) this.setPrefs(p=>{ const o = {...(isObj(p.rooms['@climate']) ? p.rooms['@climate'] : {})}; if (button.dataset.mode === 'thermostat') delete o.mode; else o.mode = button.dataset.mode; if (Object.keys(o).length) p.rooms['@climate'] = o; else delete p.rooms['@climate']; });
     if (act === 'clim-room' && button.dataset.val) this.setPrefs(p=>{ p.rooms['@climate'] = {...(isObj(p.rooms['@climate']) ? p.rooms['@climate'] : {}),mode:'room',room:button.dataset.val.slice(0,64)}; });

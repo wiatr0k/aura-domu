@@ -1247,19 +1247,9 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .tab-toggles .round:disabled{opacity:.35}
 .card-list .toggle{margin-right:0;width:38px;height:38px}
 
-/* Rozmiar ilustracji jest ustawieniem widoku na tym urządzeniu. */
-.page-hero-head{position:relative;z-index:3;display:flex;justify-content:flex-end;align-items:center;gap:10px}
-.page-hero-head .page-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.page-hero-tools{position:relative;flex:none}
-.inner:not(:has(.sizeable-hero)) .page-hero-tools{display:none}
-.inner:not(:has(.sizeable-hero)) .page-hero-head{display:none}
-.page-hero-tools summary{display:grid;place-items:center;width:40px;height:40px;padding:0;cursor:pointer;list-style:none}
-.page-hero-tools summary svg{width:17px;height:17px}
-.page-hero-tools summary::-webkit-details-marker{display:none}
-.page-hero-tools summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.page-hero-tools[open] summary{color:var(--accent)}
-.page-hero-options{position:absolute;z-index:2;right:0;top:calc(100% + 8px);min-width:max-content;padding:8px;border-radius:19px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-sm)}
-.page-hero-options .preset{min-height:40px}
+/* Tytuł zakładki jest w menu — nagłówek i zębatka rozmiaru hero nie są potrzebne. */
+.inner > .page-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.page-hero-head,.page-hero-tools{display:none!important}
 [data-hero-size="small"] .sizeable-hero{min-height:0;grid-template-columns:minmax(0,1fr) clamp(104px,39%,365px);border-radius:26px}
 [data-hero-size="small"] .sizeable-hero :is(.wx-copy,.f1-copy){padding:18px 0 18px 24px;min-width:0}
 [data-hero-size="small"] .sizeable-hero :is(.page-scene-value,.energy-main,.wx-temp,.f1-name){font-size:clamp(24px,4vw,38px);overflow-wrap:anywhere}
@@ -4566,11 +4556,7 @@ class AuraDomu extends HTMLElement {
   }
 
   pageHeroHeading(key,title) {
-    const selected = this.pageHeroSize(key);
-    const modes = Object.entries(heroSizes).map(([size,label])=>`<button class="preset" data-act="page-hero-size" data-mode="${size}" aria-pressed="${size === selected}">${T(label)}</button>`).join('');
-    return `<div class="page-hero-head"><h1 class="page-title">${T(title)}</h1>
-      <details class="page-hero-tools"><summary class="mini" aria-label="${escapeHTML(T('Dostosuj'))}">${icon('settings')}</summary>
-      <div class="modes page-hero-options" role="group" aria-label="${escapeHTML(T('Obrazek na górze'))}">${modes}</div></details></div>`;
+    return `<h1 class="page-title">${T(title)}</h1>`;
   }
 
   renderPageScene(key, label, value, note = '', chips = [], active = false) {

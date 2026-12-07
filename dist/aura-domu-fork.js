@@ -821,11 +821,16 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .heat-spark-meta .heat-spark-title{display:inline-flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto;flex-wrap:wrap}
 .clim-temps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
 .clim-temps-wrap .heat-day-panel{margin-top:0;margin-bottom:12px}
-.clim-temps-avg{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 22px;margin:0 0 12px;padding:12px 16px;border-radius:18px;background:var(--concave);box-shadow:var(--sunken-sm);font-size:13px;color:var(--muted)}
-.clim-temps-avg .clim-avg-item{display:inline-flex;align-items:baseline;gap:8px;min-width:0}
-.clim-temps-avg b{color:var(--ink);font-weight:550;font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.clim-temps-avg{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;align-items:stretch;margin:0 0 14px;padding:0;background:none;box-shadow:none}
+.clim-temps-avg .clim-avg-item{display:grid;gap:8px;min-width:0;padding:14px 16px 15px;border-radius:20px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-xs)}
+.clim-temps-avg .clim-avg-label{display:inline-flex;align-items:center;gap:7px;min-width:0;font-size:12.5px;font-weight:500;letter-spacing:.015em;color:var(--muted)}
+.clim-temps-avg .clim-avg-label svg{width:15px;height:15px;flex:none;color:var(--hot)}
+.clim-temps-avg .clim-avg-item.hum .clim-avg-label svg{color:var(--hum,#3d7ab8)}
+.clim-temps-avg b{display:block;color:var(--ink);font-weight:450;font-size:clamp(26px,3.1vw,34px);line-height:1.05;letter-spacing:-.065em;font-variant-numeric:tabular-nums}
 .clim-temps-avg .clim-avg-item.hum b{color:var(--hum,#3d7ab8)}
-.clim-temps-avg small{margin-left:auto;font-size:12px}
+.clim-temps-avg .clim-avg-meta{grid-column:1 / -1;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 2px;margin:0;font-size:12px;color:var(--muted)}
+.clim-temps-avg .clim-avg-meta svg{width:13px;height:13px;flex:none;color:var(--symbol)}
+@media(max-width:480px){.clim-temps-avg{grid-template-columns:1fr}}
 .clim-temp{justify-content:flex-start;min-height:0;--spark:var(--accent)}
 .clim-temp .card-body{align-items:stretch;gap:10px;width:100%;justify-content:flex-start}
 .clim-temp .heat-spark{min-height:120px;width:100%;--spark:inherit;--spark-fill:color-mix(in srgb,var(--spark) 16%,transparent)}
@@ -7368,13 +7373,14 @@ class AuraDomu extends HTMLElement {
     const avg = temps.length ? temps.reduce((a, b) => a + b, 0) / temps.length : null;
     const avgHum = hums.length ? hums.reduce((a, b) => a + b, 0) / hums.length : null;
     const avgBits = [
-      avg != null ? `<span class="clim-avg-item"><span>${escapeHTML(T('Średnia temperatura'))}</span><b>${escapeHTML(format(avg, unit))}</b></span>` : '',
-      avgHum != null ? `<span class="clim-avg-item hum"><span>${escapeHTML(T('Średnia wilgotność'))}</span><b>${escapeHTML(format(avgHum, '%'))}</b></span>` : '',
+      avg != null ? `<div class="clim-avg-item"><span class="clim-avg-label">${icon('thermo')}${escapeHTML(T('Średnia temperatura'))}</span><b>${escapeHTML(format(avg, unit))}</b></div>` : '',
+      avgHum != null ? `<div class="clim-avg-item hum"><span class="clim-avg-label">${icon('water')}${escapeHTML(T('Średnia wilgotność'))}</span><b>${escapeHTML(format(avgHum, '%'))}</b></div>` : '',
     ].filter(Boolean).join('');
     const countN = Math.max(temps.length, hums.length);
-    const avgHtml = avgBits
-      ? `<div class="clim-temps-avg">${avgBits}${countN ? `<small>${escapeHTML(plN(countN, 'pomieszczenie', 'pomieszczenia', 'pomieszczeń'))}</small>` : ''}</div>`
+    const avgMeta = countN
+      ? `<p class="clim-avg-meta">${icon('rooms')}${escapeHTML(plN(countN, 'pomieszczenie', 'pomieszczenia', 'pomieszczeń'))}</p>`
       : '';
+    const avgHtml = avgBits ? `<div class="clim-temps-avg">${avgBits}${avgMeta}</div>` : '';
     const cards = rooms.map(room => {
       const id = this.roomTempEntity(room);
       if (!id) return '';

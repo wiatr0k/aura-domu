@@ -1120,7 +1120,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .heat-lane.on .heat-lane-meta b{color:var(--accent)}
 .heat-lane[data-key=compressor] .heat-lane-meta b svg{color:var(--heat-comp)}
 .heat-lane[data-key=defrost] .heat-lane-meta b svg{color:var(--heat-defrost)}
-.heat-lane-track{position:relative;height:22px;border-radius:9px;background:var(--low);box-shadow:var(--sunken-sm);overflow:hidden}
+.heat-lane-track{position:relative;height:22px;border-radius:0;background:var(--low);box-shadow:var(--sunken-sm);overflow:hidden}
 .heat-lane-track i{position:absolute;top:3px;bottom:3px;border-radius:0;background:var(--heat-comp);min-width:3px;opacity:.92;transition:filter .15s,opacity .15s}
 .heat-lane-track i:hover,.heat-lane-track i:focus-visible{opacity:1;filter:brightness(1.08);outline:none;z-index:2}
 .heat-lane[data-key=defrost] .heat-lane-track i{background:var(--heat-defrost)}

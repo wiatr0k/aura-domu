@@ -171,7 +171,7 @@ button svg{flex:none}
 .section{margin-top:26px}
 #security{position:relative}
 .sec-tools{position:absolute;top:13px;right:0;z-index:2}
-#security .page-title{padding-right:130px}
+#security > .page-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .sec-edit{margin-bottom:16px}
 .energy-key{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--muted) 14%,transparent)}
 .energy-key:first-child{border-top:0}
@@ -1248,10 +1248,11 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .card-list .toggle{margin-right:0;width:38px;height:38px}
 
 /* Rozmiar ilustracji jest ustawieniem widoku na tym urządzeniu. */
-.page-hero-head{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.page-hero-head .page-title{min-width:0}
+.page-hero-head{position:relative;z-index:3;display:flex;justify-content:flex-end;align-items:center;gap:10px}
+.page-hero-head .page-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .page-hero-tools{position:relative;flex:none}
 .inner:not(:has(.sizeable-hero)) .page-hero-tools{display:none}
+.inner:not(:has(.sizeable-hero)) .page-hero-head{display:none}
 .page-hero-tools summary{display:grid;place-items:center;width:40px;height:40px;padding:0;cursor:pointer;list-style:none}
 .page-hero-tools summary svg{width:17px;height:17px}
 .page-hero-tools summary::-webkit-details-marker{display:none}
@@ -9330,7 +9331,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU FORK %c v0.18.7 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU FORK %c v0.18.7-dev.202612071944 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu-fork')) {
   customElements.define('aura-domu-fork',AuraDomu);
   window.customCards = window.customCards || [];

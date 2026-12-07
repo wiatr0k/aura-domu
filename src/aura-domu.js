@@ -729,6 +729,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .boiler .big-value{font-size:clamp(22px,2.6vw,30px);letter-spacing:-.04em;text-align:center;width:100%}
 .boiler .card-body > small{display:block;width:100%;text-align:center;color:var(--muted)}
 .boiler .device-rows{margin-top:0}
+.boiler .hvac-modes{justify-content:center;width:100%}
 .boiler-art,.hp-art{width:100%;max-width:210px;height:auto;color:var(--symbol);margin:4px auto 2px;overflow:visible}
 .boiler-art .flame{fill:transparent;stroke:var(--symbol);transform-box:fill-box;transform-origin:50% 100%}
 .boiler.heating .boiler-art .flame{fill:var(--hot);stroke:var(--hot);animation:flame 1.1s ease-in-out infinite alternate;filter:drop-shadow(0 0 6px var(--hot))}
@@ -1337,7 +1338,7 @@ const EN = {
   'Filtr':'Filter','Porcje':'Portions','Wizyty dziś':'Visits today','Waga kota':'Cat weight','Czas wizyty':'Visit length','Użycia':'Uses','Ostatnia porcja':'Last portion','Bateria':'Battery','Pojemnik':'Bin','Zbiornik wody':'Water tank','Temperatura':'Temperature',
   'Czyszczenie':'Clean','Sprzątaj':'Clean','Do stacji':'Dock','Moc ssania':'Suction','Odkurzacz nie przyjął polecenia.':'The vacuum rejected the command.','Pralka':'Washer','Suszarka':'Dryer','Zmywarka':'Dishwasher','Zmywanie zakończone':'Dishes done','Nakarm':'Feed','Wstrzymaj':'Pause','Wznów':'Resume','Zatrzymaj':'Stop','Światło':'Light',
   // klimat i energia
-  'wilgotność':'humidity','okno otwarte':'window open','Średnio {t} w {n}':'Average {t} across {n}','Brak odczytów temperatury':'No temperature readings','Na zewnątrz':'Outside','Pomieszczenia':'Rooms','Termostaty i klimatyzacja':'Thermostats and air conditioning',
+  'wilgotność':'humidity','okno otwarte':'window open','Średnio {t} w {n}':'Average {t} across {n}','Brak odczytów temperatury':'No temperature readings','Na zewnątrz':'Outside','Pomieszczenia':'Rooms','Klimatyzacja':'Air conditioning','Termostaty i klimatyzacja':'Thermostats and air conditioning',
   'Prąd':'Electricity','Gaz':'Gas','Moc teraz':'Power now','Prąd dziś':'Electricity today','Koszt':'Cost','Wczoraj':'Yesterday','Opłata stała':'Standing charge','Cena prądu':'Electricity price','Następna':'Next','Tanie grzanie':'Cheap heating','Gaz dziś':'Gas today','Objętość':'Volume','Stawka':'Rate',
   'Wszystkie światła zgaszone':'All lights off',
   'Średnia temperatura':'Average temperature',
@@ -4635,9 +4636,11 @@ class AuraDomu extends HTMLElement {
       return `<button class="tile room${heating ? ' active' : ''}" data-room="${escapeHTML(room.id)}"><span class="label">${icon(roomIcon(room.name))}${escapeHTML(this.displayText(room.name))}</span><span><span class="value">${temp != null ? escapeHTML(format(temp,unit)) : '—'}</span>${note ? `<span class="note">${escapeHTML(note)}</span>` : ''}</span><span class="arrow">${icon('arrow')}</span></button>`;
     }).join('');
     const seen = new Set();
-    const items = [...listOf(this.config?.climate),...rooms.flatMap(room=>listOf(room.cfg?.climate))].filter(item=>!seen.has(item.entity) && seen.add(item.entity));
-    // własne pokoje: termostaty spoza list zostają poza zakładką, ale klimatyzator (który Dom i tak pokazuje) dopisujemy
-    for (const row of this.getModel().rows) if (row.domain === 'climate' && !row.hidden && !row.vehicle && !seen.has(row.id) && (this.getModel().autoRooms || this.isAC(row))) { seen.add(row.id); items.push({entity:row.id}); }
+    // Climate tab: only air conditioners — thermostats stay on Heating / room views
+    const isAcItem = item => this.isAC(this.row(item.entity));
+    const items = [...listOf(this.config?.climate),...rooms.flatMap(room=>listOf(room.cfg?.climate))]
+      .filter(item=>!seen.has(item.entity) && seen.add(item.entity) && isAcItem(item));
+    for (const row of this.getModel().rows) if (row.domain === 'climate' && !row.hidden && !row.vehicle && !seen.has(row.id) && this.isAC(row)) { seen.add(row.id); items.push({entity:row.id}); }
     const h = this.houseTemp();
     let average, count, label = 'Średnia temperatura';
     if (['room','all','selected'].includes(h.mode)) {
@@ -4657,7 +4660,7 @@ class AuraDomu extends HTMLElement {
     ],average != null);
     const weather = this.getModel().rows.find(row=>row.domain === 'weather' && available(row) && (!this.config?.weather_entity || row.id === this.config.weather_entity));
     const head = `${weather ? `<span class="state-chip">${icon('weather')}${T('Na zewnątrz')} · ${escapeHTML(this.stateText(weather))}</span>` : ''}<button class="mini" data-act="clim-settings">${icon('settings')}${T('Temperatura domu')}</button>`;
-    this.setHTML('#climate-body',this.block('Pomieszczenia','rooms',tiles ? `<div class="rooms">${tiles}</div>` : '',head) + this.block('Termostaty i klimatyzacja','thermo',this.climateCards(items)));
+    this.setHTML('#climate-body',this.block('Pomieszczenia','rooms',tiles ? `<div class="rooms">${tiles}</div>` : '',head) + this.block('Klimatyzacja','thermo',this.climateCards(items)));
   }
 
   /* ---------- zakładka Energia ---------- */
@@ -7572,8 +7575,11 @@ class AuraDomu extends HTMLElement {
       : '';
     const boilerName = this.displayText(p.boiler_name || T(heatPump ? 'Pompa ciepła' : 'Kocioł'));
     const boilerTitle = silentOn ? `${boilerName} - ${T('tryb cichy')}` : boilerName;
+    // Cool / Heat / Auto: show on the heat-pump tile, not on the underfloor room card
+    const floorModeRow = rooms.map((r, i) => ({r, row: states[i].row})).find(x => this.heatIsFloor(x.r) && available(x.row))?.row || src;
     const boiler = `<article class="tile boiler${on ? ' heating' : ''}${defrost ? ' defrosting' : ''}${on || defrost ? ' active' : ''}${silentBtn ? ' has-silent' : ''}"><span class="label">${icon(heatPump ? 'hpump' : 'fire')}${escapeHTML(boilerTitle)}</span>${silentBtn}<div class="card-body">
       ${this.heatUnitArt()}<span class="big-value">${T(st.label)}</span>${p.boiler && this.row(p.boiler) ? '' : `<small>${escapeHTML(T('stan wg: {s}',{s:srcN}))}</small>`}
+      ${this.hvacModes(floorModeRow)}
       <div class="device-rows">${ioRows}${zoneRows}${(()=>{ const pump = this.row(p.pump), armed = this.heatArmed(); return pump ? row(T('Pompa obiegowa'),available(pump) ? T(armed && this.heatOnState(pump.domain,pump.state,pump.attrs) ? 'pracuje' : 'stop') : '—') : row(T('Pompa obiegowa'),unk ? '—' : T(on || defrost ? 'pracuje' : 'stop')); })()}</div></div></article>`;
     const roomTiles = rooms.map((r,i)=>{
       const x = states[i], fl = this.row(r.floor_climate), flOn = Boolean(fl) && available(fl) && fl.state !== 'off';
@@ -7586,7 +7592,7 @@ class AuraDomu extends HTMLElement {
       const bar = x.valve != null && !x.main ? `<span class="valve-bar" style="--valve:${(x.valve / 100).toFixed(2)}" role="img" aria-label="${escapeHTML(T('Otwarcie zaworu {v}%',{v:Math.round(x.valve)}))}"><i></i></span>` : '';
       return `<article class="tile heat-room${pw ? ' has-pwr' : ''}${x.flow ? ' flow active' : ''}${x.wants && !x.flow ? ' wait' : ''}${bar ? ' has-valve' : ''}">${bar}<span class="label">${icon(this.heatRoomIcon(r))}${escapeHTML(name)}<small>${escapeHTML(sub)}</small></span>${pwrBtn}<div class="card-body">
         ${available(climateView) ? this.climateBody(climateView, {caption: false}) : '<span class="value">—</span>'}
-        ${this.hvacModes(climateView)}<span class="heat-note">${escapeHTML(x.note)}${hum != null ? ` · ${T('wilgotność')} ${format(hum)}%` : ''}</span>
+        ${this.heatIsFloor(r) ? '' : this.hvacModes(climateView)}<span class="heat-note">${escapeHTML(x.note)}${hum != null ? ` · ${T('wilgotność')} ${format(hum)}%` : ''}</span>
         ${ft != null || fl ? `<span class="floor${flOn ? ' on' : ''}">${icon('thermo')}${T('Podłogówka')}${ft != null ? ` ${escapeHTML(format(ft,unit))}` : ''} · ${T(flOn ? 'włączona' : 'wył.')}</span>` : ''}
         ${this.heatRoomSpark(r)}</div></article>`;
     }).join('') || `<p class="empty">${T('Dodaj pokoje w „heating_page → rooms”.')}</p>`;

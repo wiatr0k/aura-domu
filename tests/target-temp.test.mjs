@@ -52,3 +52,35 @@ test('Klimat: temperatura zadana w opisie kafelka pokoju', () => {
   c.renderClimate(c.getModel().rooms);
   assert.match(text(html['#climate-body']), /Living room 19,4 °C cel 21°/);
 });
+
+test('Klimat: wykresy temperatur jak przy ogrzewaniu, z powiększeniem', () => {
+  const {c} = room([thermostat()]), html = {};
+  c.setHTML = (sel, v) => { html[sel] = v; }; c.$ = () => ({});
+  c.ui = {...(c.ui || {}), page: 'climate'};
+  const t0 = c.heatDayStart();
+  const pts = [{t: t0 + 3600e3, v: 19}, {t: t0 + 7200e3, v: 19.4}];
+  c.heatSparkSeries = {'climate.lr': pts};
+  c.heatTempSeries = {'climate.lr': pts};
+  c.renderClimate(c.getModel().rooms);
+  assert.match(html['#climate-body'], /clim-temps/);
+  assert.match(html['#climate-body'], /heat-day-panel/);
+  assert.match(html['#climate-body'], /data-act="heat-log-day"/);
+  assert.doesNotMatch(html['#climate-body'], /data-act="heat-range"/);
+  assert.match(html['#climate-body'], /class="heat-spark"/);
+  assert.match(html['#climate-body'], /data-act="heat-fs" data-kind="spark:climate\.lr"/);
+  c.heatFs = 'spark:climate.lr';
+  c.renderClimate(c.getModel().rooms);
+  assert.match(html['#climate-body'], /tile clim-temp heat-fs/);
+  assert.match(html['#climate-body'], /data-act="heat-fs" data-kind="spark:climate\.lr" aria-pressed="true"/);
+  assert.match(html['#climate-body'], /heat-day-panel/);
+  assert.match(html['#climate-body'], /data-act="heat-range" data-kind="temp" data-days="1"/);
+  assert.match(html['#climate-body'], /data-act="heat-range" data-kind="temp" data-days="3"/);
+  assert.match(html['#climate-body'], /data-act="heat-range" data-kind="temp" data-days="7"/);
+  assert.match(html['#climate-body'], /data-act="heat-range" data-kind="temp" data-days="30"/);
+  assert.match(html['#climate-body'], /heat-spark-plot/);
+  assert.match(html['#climate-body'], /heat-spark-canvas/);
+  assert.match(html['#climate-body'], /heat-guide heat-cursor/);
+  assert.match(html['#climate-body'], /heat-spark-readout/);
+  assert.match(html['#climate-body'], /heat-temp-y/);
+  assert.match(html['#climate-body'], /heat-temp-x/);
+});

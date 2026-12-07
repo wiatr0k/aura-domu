@@ -914,7 +914,8 @@
     "Temperatura: {n}": "Temperatur: {n}",
     "Edytuj": "Bearbeiten",
     "Wczytuję kalendarz.": "Kalender wird geladen.",
-    "CWU": "WW"
+    "CWU": "WW",
+    "Średnia wilgotność": "Durchschnittliche Luftfeuchtigkeit"
   },
   "Wszystkie światła zgaszone": "Alle Lichter aus",
   "Średnia temperatura": "Durchschnittstemperatur",
@@ -927,5 +928,6 @@
   "Wygląd Aury": "Aura-Design",
   "Prognoza niedostępna w Home Assistant.": "Wettervorhersage in Home Assistant nicht verfügbar.",
   "Wybierz czujnik zbiorczy albo jego składowe, żeby nie liczyć poboru dwa razy.": "Wähle den Summensensor oder seine Teilsensoren, um Leistung nicht doppelt zu zählen.",
-  "Wybrane czujniki mocy": "Ausgewählte Leistungssensoren"
+  "Wybrane czujniki mocy": "Ausgewählte Leistungssensoren",
+  "Średnia wilgotność": "Durchschnittliche Luftfeuchtigkeit"
 }

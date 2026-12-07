@@ -42,7 +42,7 @@ button svg{flex:none}
 /* ---------- materiał: jedna paleta, jedno światło ---------- */
 .aura{
   --base:#e8ebef;--high:#f6f8fa;--low:#e2e6eb;--edge:#ffffffb2;--glint:#ffffffba;--lift:#ffffffd9;--drop:#21314935;--inset:#26384e24;--tint:#f5cdb7;
-  --ink:#20252a;--muted:#59636b;--symbol:#8e989b;--accent:#9d4935;--hot:#e68768;--wash:#fbe6dc;--aqua:#4f8a78;--good:#2f7f55;--warn:#a2670f;--bad:#b33c35;
+  --ink:#20252a;--muted:#59636b;--symbol:#8e989b;--accent:#9d4935;--hot:#e68768;--wash:#fbe6dc;--aqua:#4f8a78;--hum:#3d7ab8;--good:#2f7f55;--warn:#a2670f;--bad:#b33c35;
   --convex:linear-gradient(145deg,var(--high),var(--low));--concave:linear-gradient(145deg,var(--low),var(--high));
   --raised:-7px -7px 15px var(--lift),8px 10px 18px var(--drop),inset 0 1px 0 var(--edge);
   --raised-sm:-4px -4px 9px var(--lift),5px 6px 12px var(--drop),inset 0 1px 0 var(--edge);
@@ -52,7 +52,7 @@ button svg{flex:none}
   color-scheme:light;zoom:var(--aura-zoom,1);min-height:calc(100vh / var(--aura-zoom,1));background:var(--base);color:var(--ink);padding:0 max(20px,calc((100% - 1192px)/2)) 48px;transition:background .4s,color .4s}
 .aura[data-theme=dark]{color-scheme:dark;
   --base:#15181e;--high:#242932;--low:#191d24;--edge:#ffffff13;--glint:#ffffff1c;--lift:#ffffff0c;--drop:#0009;--inset:#0008;--tint:#7d4638;
-  --ink:#eef0f2;--muted:#a8b1b5;--symbol:#7b878d;--accent:#f6ab8e;--hot:#f29a7c;--wash:#412e2c;--aqua:#a1c6b8;--good:#6fcf9b;--warn:#e9b45a;--bad:#ff9a90}
+  --ink:#eef0f2;--muted:#a8b1b5;--symbol:#7b878d;--accent:#f6ab8e;--hot:#f29a7c;--wash:#412e2c;--aqua:#a1c6b8;--hum:#6ea4e0;--good:#6fcf9b;--warn:#e9b45a;--bad:#ff9a90}
 .tile,.entity,.quiet,.theme,.state-chip,.preset,.round,.mini,.toggle,.activity button,.arrow,.label svg,.entity-icon{background:var(--convex);border:1px solid var(--edge)}
 .tile{box-shadow:var(--raised)}
 .entity,.activity button{box-shadow:var(--raised-sm)}
@@ -771,37 +771,71 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 @keyframes flake-spin{to{transform:rotate(360deg)}}
 @keyframes flake-pulse{from{opacity:.55}to{opacity:1}}
 .heat-rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;min-height:100%;align-self:stretch}
-.heat-room{min-height:196px;height:100%;justify-content:flex-start;padding-left:24px;padding-right:24px}
+.heat-room{min-height:220px;height:100%;justify-content:flex-start;padding-left:24px;padding-right:24px}
 .heat-room .label{max-width:calc(100% - 8px)}
 .heat-room.has-pwr .label{max-width:calc(100% - 54px)}
 .heat-room .label small{display:inline;font-weight:400;color:var(--muted);margin-left:4px}
 .heat-room .heat-pwr{top:12px;right:12px}
-.heat-room .card-body{flex:1 1 auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;justify-content:center}
-.heat-room .climate-row{flex:0 0 auto;display:grid;grid-template-columns:42px minmax(0,152px) 42px;justify-content:center;align-items:center;column-gap:10px;width:max-content;max-width:100%}
-.heat-room .dial{width:152px;max-width:100%;height:auto;aspect-ratio:118 / 100;justify-self:center}
-.heat-room .dial .mid{inset:31% 0 auto}
-.heat-room .dial .mid b{font-size:clamp(28px,3.6vw,34px)}
-.heat-room .dial .mid span{font-size:11.5px}
-.heat-room .round{width:42px;height:42px;font-size:20px;justify-self:center}
-.heat-room .heat-note{font-size:12px;color:var(--muted);text-align:center;width:100%}
+.heat-room .card-body{flex:1 1 auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;justify-content:flex-start;min-height:0}
+.heat-room .climate-row{flex:0 0 auto;display:grid;grid-template-columns:48px minmax(0,200px) 48px;justify-content:center;align-items:center;column-gap:12px;width:max-content;max-width:100%}
+.heat-room .dial{width:200px;max-width:100%;height:auto;aspect-ratio:118 / 100;justify-self:center}
+.heat-room .dial .mid{inset:auto 0 auto;top:59%;transform:translateY(-50%);text-align:center;line-height:1}
+.heat-room .dial .mid b{display:block;font-size:clamp(34px,4.2vw,44px);line-height:1}
+.heat-room .dial .mid span{position:absolute;left:0;right:0;top:calc(100% + 4px);font-size:12.5px;line-height:1.15;margin:0}
+.heat-room .round{width:48px;height:48px;font-size:22px;justify-self:center}
+.heat-room .heat-fs-btn{width:34px;height:34px;flex:none;flex-shrink:0;overflow:hidden;font-size:0;justify-self:auto;place-items:center}
+.heat-room .heat-fs-btn svg{width:16px!important;height:16px!important;max-width:16px;max-height:16px;display:block;overflow:visible}
+.heat-room .heat-note{font-size:12px;color:var(--muted);text-align:center;width:100%;flex:none}
 .heat-room.flow .heat-note{color:var(--accent);font-weight:500}
 .heat-room.wait .heat-note{color:var(--warn);font-weight:500}
 .heat-room .floor{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
 .heat-room .floor.on{color:var(--accent)}
 .heat-room .floor svg{width:14px;height:14px}
+.heat-room .heat-spark{flex:1 1 auto;align-self:stretch;width:100%;min-height:110px;margin-top:2px;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+.heat-room .heat-spark > svg{display:block;width:100%;height:100%;min-height:100px;max-height:none;overflow:hidden}
 .heat-spark{width:100%;flex:0 1 auto;min-height:96px;display:grid;gap:6px}
 .heat-spark svg{display:block;width:100%;height:110px;overflow:visible;color:var(--muted)}
 .heat-spark .grid{stroke:color-mix(in srgb,var(--muted) 18%,transparent);stroke-width:1}
 .heat-spark .series{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .heat-spark .series.target{stroke-width:1.4;stroke-dasharray:4 3;opacity:.75}
+.heat-spark .series.humidity{stroke:var(--hum,#3d7ab8);stroke-width:1.7;opacity:.92}
 .heat-spark[data-kind=dhw] .series{stroke:var(--heat-defrost,var(--aqua))}
 .heat-spark[data-kind=floor] .series{stroke:var(--heat-comp,var(--hot))}
 .heat-spark .fill{fill:color-mix(in srgb,var(--accent) 16%,transparent);stroke:none}
 .heat-spark[data-kind=dhw] .fill{fill:color-mix(in srgb,var(--heat-defrost,var(--aqua)) 16%,transparent)}
 .heat-spark[data-kind=floor] .fill{fill:color-mix(in srgb,var(--heat-comp,var(--hot)) 16%,transparent)}
 .heat-spark .now-line{stroke:var(--accent);stroke-width:1.2;stroke-dasharray:3 3;opacity:.7}
-.heat-spark-meta{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.heat-spark-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .heat-spark-meta b{color:var(--ink);font-weight:550}
+.heat-spark-meta b.hum{color:var(--hum,#3d7ab8);font-weight:500}
+.heat-spark-meta .heat-spark-title{display:inline-flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto;flex-wrap:wrap}
+.clim-temps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.clim-temps-wrap .heat-day-panel{margin-top:0;margin-bottom:12px}
+.clim-temps-avg{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 22px;margin:0 0 12px;padding:12px 16px;border-radius:18px;background:var(--concave);box-shadow:var(--sunken-sm);font-size:13px;color:var(--muted)}
+.clim-temps-avg .clim-avg-item{display:inline-flex;align-items:baseline;gap:8px;min-width:0}
+.clim-temps-avg b{color:var(--ink);font-weight:550;font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.clim-temps-avg .clim-avg-item.hum b{color:var(--hum,#3d7ab8)}
+.clim-temps-avg small{margin-left:auto;font-size:12px}
+.clim-temp{justify-content:flex-start;min-height:0}
+.clim-temp .card-body{align-items:stretch;gap:10px;width:100%;justify-content:flex-start}
+.clim-temp .heat-spark{min-height:120px;width:100%}
+.clim-temp .heat-spark-meta{width:100%;position:relative;z-index:2}
+.heat-spark-plot{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:6px;width:100%;align-items:stretch;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.heat-spark-plot .heat-temp-y{padding:2px 0 22px;font-size:11px}
+.heat-spark-main{min-width:0;display:grid;gap:6px;grid-template-rows:minmax(0,1fr) auto}
+.heat-spark-main .heat-temp-x{font-size:11px}
+.heat-spark-canvas{position:relative;width:100%}
+.heat-spark-canvas .heat-guide{top:0;bottom:0;height:auto;opacity:.9}
+.heat-spark-svg{display:block;width:100%;height:110px;overflow:visible;color:var(--muted)}
+.heat-spark-readout{min-height:1.35em;margin:0;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.heat-spark-readout strong{color:var(--ink);font-weight:550}
+.tile.heat-fs.clim-temp{justify-content:flex-start;min-height:0;width:100%;margin-inline:0;padding:12px 14px 14px;gap:8px}
+.tile.heat-fs.clim-temp > .heat-chart-head{padding:0;width:100%;margin:0}
+.tile.heat-fs.clim-temp .card-body{justify-content:flex-start;flex:0 1 auto;min-height:0;gap:6px}
+.tile.heat-fs.clim-temp .heat-spark{flex:0 1 auto;min-height:0;gap:6px}
+.tile.heat-fs.clim-temp .heat-spark-meta{margin:0}
+.tile.heat-fs.clim-temp .heat-spark-svg{height:min(32vh,240px)}
+@media(max-width:600px){.clim-temps{grid-template-columns:1fr}.tile.heat-fs.clim-temp{width:100%}}
 .heat-alert{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:11px 14px;border-radius:16px;background:color-mix(in srgb,var(--bad) 14%,var(--concave));box-shadow:var(--sunken-sm);color:var(--bad);font-weight:550;font-size:13px}
 .heat-alert svg{width:16px;height:16px;flex:none}
 .heat-monitor{--mon:var(--good);margin-top:17px;justify-content:flex-start;gap:12px;padding-inline:11px}
@@ -895,7 +929,48 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .heat-room.wait .valve-bar i{background:var(--warn)}
 .heat-room.flow .valve-bar i{background:linear-gradient(0deg,var(--warn),var(--hot));box-shadow:0 0 8px color-mix(in srgb,var(--hot) 60%,transparent)}
 @keyframes pipe{to{background-position:0 -200%}}
-.preset.arm{outline:2px dashed var(--accent);outline-offset:2px}.person-ava{overflow:hidden;font-weight:600;font-size:14px;color:var(--accent)}.person-ava img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.entity[data-away=true] .person-ava{opacity:.55;filter:grayscale(1)}.rooms-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px}.floor-sum{font-size:12px;color:var(--muted);font-weight:450}.tile.ac-tile{grid-column:span 2}.ac-panel{display:grid;gap:12px;width:100%;margin-top:4px}.ac-modes{display:flex;flex-wrap:wrap;gap:8px}.ac-modes .preset{padding:8px 12px;font-size:12.5px}.ac-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted)}.ac-step{display:flex;align-items:center;gap:8px}.ac-step b{min-width:104px;text-align:center;color:var(--ink);font-weight:550}.ac-step .round{width:32px;height:32px}.ac-presets{display:flex;flex-wrap:wrap;gap:6px}.ac-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}.overview[data-n='5'],.overview[data-n='6']{grid-template-columns:repeat(3,minmax(0,1fr))}.blind-art{width:100%;max-width:220px;align-self:center;color:var(--ink)}.blind-art .shade{fill:color-mix(in srgb,var(--ink) 9%,transparent)}.blind-art .slat{stroke-opacity:.45}.blind-art .glass{fill:color-mix(in srgb,#7aa7e0 14%,transparent)}.tile.blind.moving .slat{stroke-dasharray:3 3;animation:pipe 1.2s linear infinite}.blind-ctl{display:flex;align-items:center;gap:8px;width:100%}.air{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:15px}.air-hero{justify-content:center;gap:8px}.air-hero .label{white-space:nowrap}.air-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--aq);box-shadow:0 0 0 5px color-mix(in srgb,var(--aq) 18%,transparent);margin-right:10px;vertical-align:middle}.air-rows{display:grid;gap:10px;align-content:center}.air-row{display:grid;grid-template-columns:64px 1fr 92px;align-items:center;gap:12px;font-size:12.5px}.air-row b{font-weight:550}.air-row small{color:var(--muted);text-align:right}.air-bar{height:6px;border-radius:6px;background:var(--low);box-shadow:var(--sunken-sm);overflow:hidden}.air-bar i{display:block;height:100%;border-radius:inherit;background:var(--aq)}@media(max-width:700px){.air{grid-template-columns:1fr}}.blind-art .slat.unsure{stroke-dasharray:4 4}.tile.blind.off .blind-art{opacity:.4}.cover-pos{flex:1;min-width:0;accent-color:var(--hot)}@media(max-width:950px){.overview[data-n]{grid-template-columns:repeat(2,minmax(0,1fr))}.tile.ac-tile{grid-column:1 / -1}}@media(min-width:760px){.aura[data-nav=side]{display:grid;grid-template-columns:78px minmax(0,1fr);column-gap:26px;padding-left:14px;padding-right:26px;padding-top:14px}.aura[data-nav=side]>*{grid-column:2;min-width:0;width:100%;max-width:1192px;justify-self:center}.aura[data-nav=side]>.top{grid-column:1;grid-row:1 / span 40;position:sticky;top:calc(var(--header-height,0px) / var(--aura-zoom,1) + 14px);align-self:start;justify-self:stretch;max-width:none;box-sizing:border-box;height:calc((100vh - var(--header-height,0px)) / var(--aura-zoom,1) - 28px);min-height:0;margin:0;padding:14px 0 10px;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;gap:10px;border-radius:30px;background:var(--low);box-shadow:var(--sunken-sm)}.aura[data-nav=side] .brand{justify-content:center;flex:none}.aura[data-nav=side] #brand{display:none}.aura[data-nav=side] .nav{flex:1 1 auto;width:100%;flex-direction:column;align-items:center;gap:2px;padding:4px 0;background:none;box-shadow:none;border-radius:0;overflow-x:hidden;overflow-y:auto;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%)}.aura[data-nav=side] .nav button{display:grid;justify-items:center;gap:3px;width:62px;min-height:0;padding:7px 2px 6px;border-radius:18px;font-size:10px;line-height:1.1;white-space:normal;text-align:center}.aura[data-nav=side] .nav-ico{display:block;line-height:0}.aura[data-nav=side] .nav-ico svg{width:20px;height:20px}.aura[data-nav=side] .nav [aria-current=page]{background:var(--concave);box-shadow:var(--sunken-sm);border-color:transparent;color:var(--accent)}.aura[data-nav=side] .top-right{flex-direction:column;gap:8px;flex:none}.aura[data-nav=side] .connection{display:inline-flex;font-size:0;gap:0}}@media(min-width:760px) and (max-height:860px){.aura[data-nav=side] .nav{gap:0}.aura[data-nav=side] .nav button{padding:5px 2px 4px;gap:2px;font-size:9.5px}.aura[data-nav=side] .nav-ico svg{width:19px;height:19px}.aura[data-nav=side]>.top{gap:6px;padding:10px 0 8px}}
+.preset.arm{outline:2px dashed var(--accent);outline-offset:2px}.person-ava{overflow:hidden;font-weight:600;font-size:14px;color:var(--accent)}.person-ava img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.entity[data-away=true] .person-ava{opacity:.55;filter:grayscale(1)}.rooms-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px}.floor-sum{font-size:12px;color:var(--muted);font-weight:450}.tile.ac-tile{grid-column:1 / -1;--ac:#5f8fc4;--ac-hot:var(--hot);justify-content:flex-start;min-height:0}
+.tile.ac-tile.has-pwr{padding-right:56px}
+.tile.ac-tile .ac-pwr{top:12px;right:12px}
+.tile.ac-tile .ac-pwr[aria-pressed=true]{color:var(--accent)}
+.tile.ac-tile .card-body{align-items:stretch;gap:14px;justify-content:flex-start;width:100%}
+.tile.ac-tile.cooling{--ac:#5f8fc4}
+.tile.ac-tile.heating{--ac:var(--hot)}
+.tile.ac-tile.fan,.tile.ac-tile.dry{--ac:var(--aqua,#4f9e9a)}
+.ac-layout{display:grid;grid-template-columns:minmax(220px,.85fr) minmax(280px,1.35fr);gap:18px 28px;width:100%;align-items:start}
+.ac-visual{display:grid;justify-items:center;gap:12px;min-width:0}
+.ac-art{width:100%;max-width:240px;height:auto;color:var(--symbol);overflow:visible}
+.ac-art .vent{opacity:.45}
+.ac-art .louver{stroke:var(--ac);opacity:.7}
+.ac-art .air{stroke:var(--ac);stroke-dasharray:5 8;opacity:0;fill:none}
+.ac-art .blade{transform-box:fill-box;transform-origin:center;opacity:.8}
+.ac-art .glow{fill:color-mix(in srgb,var(--ac) 16%,transparent);stroke:none;opacity:0}
+.tile.ac-tile.active .ac-art .glow{opacity:1}
+.tile.ac-tile.active .ac-art .air{opacity:.9;animation:current 1.05s linear infinite}
+.tile.ac-tile.active .ac-art .blade{animation:orbit 1.15s linear infinite}
+.tile.ac-tile.cooling .ac-art,.tile.ac-tile.dry .ac-art{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--ac) 35%,transparent))}
+.tile.ac-tile.heating .ac-art{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--hot) 40%,transparent))}
+.ac-visual .climate-row{display:grid;grid-template-columns:48px minmax(0,200px) 48px;column-gap:12px;width:max-content;max-width:100%;justify-content:center;align-items:center}
+.ac-visual .dial{width:200px;max-width:100%;height:auto;aspect-ratio:118 / 100}
+.ac-visual .dial .mid{inset:auto 0 auto;top:59%;transform:translateY(-50%);text-align:center;line-height:1}
+.ac-visual .dial .mid b{display:block;font-size:clamp(34px,4.2vw,44px);line-height:1}
+.ac-visual .dial .mid span{position:absolute;left:0;right:0;top:calc(100% + 4px);font-size:12.5px;line-height:1.15;margin:0}
+.ac-visual .round{width:48px;height:48px;font-size:22px}
+.ac-panel{display:grid;gap:14px;width:100%;min-width:0;align-content:start}
+.ac-modes{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.ac-modes .preset{padding:8px 12px;font-size:12.5px}
+.ac-panel .device-rows{margin:0}
+.ac-controls{display:grid;grid-template-columns:1fr;gap:12px;width:100%;min-width:0}
+.ac-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;font-size:12.5px;color:var(--muted)}
+.ac-row > span:first-child{font-weight:500;flex:1 1 auto;min-width:0;line-height:1.25}
+.ac-step{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto}
+.ac-step b{min-width:4.5em;text-align:center;color:var(--ink);font-weight:550;white-space:nowrap}
+.ac-step .round{width:34px;height:34px;flex:none}
+.ac-row .mini{flex:0 0 auto;margin-left:auto}
+.ac-presets{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.ac-presets-block{display:grid;gap:8px;width:100%}
+.ac-presets-block > span{font-size:12.5px;color:var(--muted);font-weight:500}
+@media(max-width:700px){.ac-layout{grid-template-columns:1fr}}.overview[data-n='5'],.overview[data-n='6']{grid-template-columns:repeat(3,minmax(0,1fr))}.blind-art{width:100%;max-width:220px;align-self:center;color:var(--ink)}.blind-art .shade{fill:color-mix(in srgb,var(--ink) 9%,transparent)}.blind-art .slat{stroke-opacity:.45}.blind-art .glass{fill:color-mix(in srgb,#7aa7e0 14%,transparent)}.tile.blind.moving .slat{stroke-dasharray:3 3;animation:pipe 1.2s linear infinite}.blind-ctl{display:flex;align-items:center;gap:8px;width:100%}.air{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:15px}.air-hero{justify-content:center;gap:8px}.air-hero .label{white-space:nowrap}.air-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--aq);box-shadow:0 0 0 5px color-mix(in srgb,var(--aq) 18%,transparent);margin-right:10px;vertical-align:middle}.air-rows{display:grid;gap:10px;align-content:center}.air-row{display:grid;grid-template-columns:64px 1fr 92px;align-items:center;gap:12px;font-size:12.5px}.air-row b{font-weight:550}.air-row small{color:var(--muted);text-align:right}.air-bar{height:6px;border-radius:6px;background:var(--low);box-shadow:var(--sunken-sm);overflow:hidden}.air-bar i{display:block;height:100%;border-radius:inherit;background:var(--aq)}@media(max-width:700px){.air{grid-template-columns:1fr}}.blind-art .slat.unsure{stroke-dasharray:4 4}.tile.blind.off .blind-art{opacity:.4}.cover-pos{flex:1;min-width:0;accent-color:var(--hot)}@media(max-width:950px){.overview[data-n]{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:760px){.aura[data-nav=side]{display:grid;grid-template-columns:78px minmax(0,1fr);column-gap:26px;padding-left:14px;padding-right:26px;padding-top:14px}.aura[data-nav=side]>*{grid-column:2;min-width:0;width:100%;max-width:1192px;justify-self:center}.aura[data-nav=side]>.top{grid-column:1;grid-row:1 / span 40;position:sticky;top:calc(var(--header-height,0px) / var(--aura-zoom,1) + 14px);align-self:start;justify-self:stretch;max-width:none;box-sizing:border-box;height:calc((100vh - var(--header-height,0px)) / var(--aura-zoom,1) - 28px);min-height:0;margin:0;padding:14px 0 10px;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;gap:10px;border-radius:30px;background:var(--low);box-shadow:var(--sunken-sm)}.aura[data-nav=side] .brand{justify-content:center;flex:none}.aura[data-nav=side] #brand{display:none}.aura[data-nav=side] .nav{flex:1 1 auto;width:100%;flex-direction:column;align-items:center;gap:2px;padding:4px 0;background:none;box-shadow:none;border-radius:0;overflow-x:hidden;overflow-y:auto;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%)}.aura[data-nav=side] .nav button{display:grid;justify-items:center;gap:3px;width:62px;min-height:0;padding:7px 2px 6px;border-radius:18px;font-size:10px;line-height:1.1;white-space:normal;text-align:center}.aura[data-nav=side] .nav-ico{display:block;line-height:0}.aura[data-nav=side] .nav-ico svg{width:20px;height:20px}.aura[data-nav=side] .nav [aria-current=page]{background:var(--concave);box-shadow:var(--sunken-sm);border-color:transparent;color:var(--accent)}.aura[data-nav=side] .top-right{flex-direction:column;gap:8px;flex:none}.aura[data-nav=side] .connection{display:inline-flex;font-size:0;gap:0}}@media(min-width:760px) and (max-height:860px){.aura[data-nav=side] .nav{gap:0}.aura[data-nav=side] .nav button{padding:5px 2px 4px;gap:2px;font-size:9.5px}.aura[data-nav=side] .nav-ico svg{width:19px;height:19px}.aura[data-nav=side]>.top{gap:6px;padding:10px 0 8px}}
 .heat-chart,.heat-temp-chart,.heat-energy-chart,.heat-cop-chart,.heat-monitor{--heat-comp:#c45a48;--heat-defrost:#4f7f9e;--heat-out:#5f7f6a;--heat-energy:#b8864a;--heat-cop:#6a7fb8;margin-top:17px;justify-content:flex-start}
 .aura[data-theme=dark] .heat-chart,.aura[data-theme=dark] .heat-temp-chart,.aura[data-theme=dark] .heat-energy-chart,.aura[data-theme=dark] .heat-cop-chart,.aura[data-theme=dark] .heat-monitor{--heat-comp:#ff8f7e;--heat-defrost:#7eafc9;--heat-out:#8fb89a;--heat-energy:#e0b56a;--heat-cop:#9bb0e0}
 .heat-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;margin-top:17px;align-items:stretch}
@@ -959,9 +1034,11 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .heat-chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;position:relative;z-index:2}
 .heat-chart-head .label{max-width:none;flex:1 1 auto;min-width:0;margin:0}
 .heat-chart-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;flex:0 1 auto;pointer-events:auto}
-.heat-fs-btn{width:34px;height:34px;color:var(--muted);background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-xs)}
-.heat-fs-btn svg{width:16px;height:16px}
+.heat-fs-btn{width:34px;height:34px;flex:none;flex-shrink:0;overflow:hidden;color:var(--muted);background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-xs)}
+.heat-fs-btn svg{width:16px;height:16px;display:block;flex:none}
 .heat-fs-btn[aria-pressed=true]{color:var(--accent)}
+.heat-spark-meta .heat-fs-btn{align-self:center}
+.heat-spark-meta .heat-spark-title{flex:1 1 auto}
 .tile.heat-fs{width:100%;margin-top:0;min-height:clamp(560px,72vh,820px);justify-content:flex-start}
 .tile.heat-fs .card-body{flex:1 1 auto;min-height:0}
 .tile.heat-fs .heat-temp-plot,.tile.heat-fs .heat-energy-plot,.tile.heat-fs .heat-cop-plot,.tile.heat-fs .heat-plot,.tile.heat-fs .heat-monitor-checks,.tile.heat-fs .heat-monitor-guide,.tile.heat-fs .heat-monitor-log{flex:1 1 auto;min-height:280px;align-self:stretch}
@@ -970,7 +1047,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .tile.heat-fs .heat-temp-svg,.tile.heat-fs .heat-energy-svg,.tile.heat-fs .heat-cop-svg{height:100%;min-height:420px}
 .tile.heat-fs .heat-temp-y,.tile.heat-fs .heat-energy-y,.tile.heat-fs .heat-cop-y,.tile.heat-fs .heat-cop-y-out{align-self:stretch}
 .tile.heat-fs .heat-lane-track{height:28px}
-@media(pointer:coarse),(hover:none){.heat-fs-btn{width:44px;height:44px}.heat-fs-btn svg{width:18px;height:18px}}
+@media(pointer:coarse),(hover:none){.heat-fs-btn{width:40px;height:40px}.heat-fs-btn svg{width:18px;height:18px}.heat-room .heat-fs-btn{width:40px;height:40px}.heat-room .heat-fs-btn svg{width:18px;height:18px}}
 .heat-temp-chart,.heat-energy-chart,.heat-cop-chart,.heat-chart{gap:12px;padding-inline:11px 11px}
 .heat-temp-chart .card-body,.heat-energy-chart .card-body,.heat-cop-chart .card-body,.heat-chart .card-body{width:calc(100% + 10px);margin-inline:-5px}
 .heat-chart-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;width:100%}
@@ -1196,8 +1273,8 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
   .pick-opt{min-height:48px}
   .dim,.cover-pos{height:28px;touch-action:none}
   .heat-lane-track{height:28px}
-  .heat-plot,.heat-temp-plot,.heat-energy-plot,.heat-cop-plot{touch-action:none;-webkit-user-select:none;user-select:none}
-  .heat-temp-svg,.heat-energy-svg,.heat-cop-svg{min-height:220px}
+  .heat-plot,.heat-temp-plot,.heat-energy-plot,.heat-cop-plot,.heat-spark-plot{touch-action:none;-webkit-user-select:none;user-select:none}
+  .heat-temp-svg,.heat-energy-svg,.heat-cop-svg,.heat-spark-svg{min-height:220px}
 }
 @media (pointer:coarse) and (min-width:700px) and (max-width:1180px){
   .aura{padding-inline:max(18px,calc((100% - 1192px)/2))}
@@ -1248,7 +1325,7 @@ const glyphs = {
   partly:'M8 3v1.5M3.5 5.5l1 1M2 10h1.5 M12.5 9.5A4 4 0 0 0 5 11.5 M9 20a4 4 0 1 1 1-8 5 5 0 0 1 9 2 3 3 0 0 1 0 6z', clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M12 7v5l3 2',
   film:'M4 5h16v14H4z M8 5v14m8-14v14 M4 9h4m8 0h4M4 15h4m8 0h4',   out:'M14 4h5v16h-5 M10 8l-4 4 4 4 M6 12h10',
   expand:'M15 3h6v6 M9 21H3v-6 M21 3l-7 7 M3 21l7-7',
-  compress:'M4 14h6v6 M14 4h6v6 M14 10l7-7 M3 21l7-7',
+  compress:'M15 3v6h6 M9 21v-6H3 M21 3l-7 7 M3 21l7-7',
 };
 const art = {
   bins:'M61 44h29l4 5H57z M68 44v-4h15v4 M61 49l3 24h23l3-24 M70 54v14m9-14v14 M65 76a3 3 0 1 0 6 0a3 3 0 1 0-6 0'
@@ -1344,6 +1421,7 @@ const EN = {
   'Prąd':'Electricity','Gaz':'Gas','Moc teraz':'Power now','Prąd dziś':'Electricity today','Koszt':'Cost','Wczoraj':'Yesterday','Opłata stała':'Standing charge','Cena prądu':'Electricity price','Następna':'Next','Tanie grzanie':'Cheap heating','Gaz dziś':'Gas today','Objętość':'Volume','Stawka':'Rate',
   'Wszystkie światła zgaszone':'All lights off',
   'Średnia temperatura':'Average temperature',
+  'Średnia wilgotność':'Average humidity',
   'Nic nie gra':'Nothing playing',
   'Gra: {n}':'Playing: {n}',
   'Następne wydarzenie':'Next event',
@@ -2064,6 +2142,16 @@ const heatPumpArt = `<svg class="hp-art" viewBox="0 0 200 168" fill="none" strok
   <path class="pipe-out" d="M138 58h48"/><path class="flow out" d="M138 58h48"/><circle class="pipe-out" cx="186" cy="58" r="4.5" fill="none"/>
   <path class="pipe-in" d="M138 112h48"/><path class="flow in" d="M138 112h48"/><circle class="pipe-in" cx="186" cy="112" r="4.5" fill="none"/>
 </svg>`;
+const acArt = `<svg class="ac-art" viewBox="0 0 220 140" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <ellipse class="glow" cx="110" cy="118" rx="78" ry="14"/>
+  <rect x="18" y="28" width="184" height="58" rx="16"/>
+  <path class="vent" d="M36 44h148M36 52h148M36 60h120" />
+  <path class="louver" d="M34 78c28 14 124 14 152 0"/>
+  <path class="louver" d="M42 86c24 10 112 10 136 0" opacity=".55"/>
+  <circle cx="176" cy="48" r="11" opacity=".55"/>
+  <g class="blade" opacity=".85"><path d="M176 40c3 3 3 7 0 10-3-3-3-7 0-10z"/><path d="M184 48c-3 3-7 3-10 0 3-3 7-3 10 0z"/><path d="M176 56c-3-3-3-7 0-10 3 3 3 7 0 10z"/><path d="M168 48c3-3 7-3 10 0-3 3-7 3-10 0z"/></g>
+  <path class="air" d="M48 98c18 10 36 10 54 0"/><path class="air" d="M78 108c16 8 32 8 48 0"/><path class="air" d="M108 98c18 10 36 10 54 0"/>
+</svg>`;
 const pageOfHash = Object.fromEntries(Object.entries(pages).map(([k,v])=>[v,k]));
 const sensorGlyph = {window:'door',door:'door',leak:'water',motion:'sensor',co:'shield',battery:'bolt',pm:'fan',aq:'fan',temperature:'thermo',humidity:'water'};
 const deviceGlyph = {washer:'wash',dryer:'wash',dishwasher:'wash',vacuum:'vacuum',purifier:'fan',printer:'device',pet_feeder:'device',litter_box:'device'};
@@ -2474,7 +2562,7 @@ class AuraDomu extends HTMLElement {
       if (ev.target.matches('.dim')) void this.dim(ev.target.dataset.id,Number(ev.target.value));
       if (ev.target.matches('.cover-pos')) this.coverPos(ev.target.dataset.id,Number(ev.target.value));
     });
-    const heatPlotSel = '.heat-plot, .heat-temp-plot, .heat-energy-plot, .heat-cop-plot';
+    const heatPlotSel = '.heat-plot, .heat-temp-plot, .heat-energy-plot, .heat-cop-plot, .heat-spark-plot';
     this.root.addEventListener('pointerdown',ev => {
       if (ev.target.matches?.('.dim, .cover-pos')) this.dragging = true;
       const plot = ev.target.closest?.(heatPlotSel);
@@ -2958,6 +3046,12 @@ class AuraDomu extends HTMLElement {
       .filter(({item,row})=>available(row) && !row.hidden && !seen.has(row.id) && this.coverKindOf(row,item) === 'shade' && seen.add(row.id)).map(({row})=>row);
   }
   // termostaty, którym można teraz zmienić temperaturę; zwykły termostat ma pierwszeństwo przed klimatyzacją
+  // Plant climates (UFH / DHW) by name — do not use heatIsFloor()'s heating_page.source shortcut here
+  isPlantClimateHint(hint = {}) {
+    const text = `${hint.name || ''} ${hint.climate || hint.entity || hint.id || ''} ${hint.switch || ''} ${hint.sub || ''}`;
+    if (/(?:^|[_\s.·\-])(dhw|cwu|hot_?water|woda|tank|zasobnik)(?:$|[_\s.·\-]|\d)/i.test(text)) return true;
+    return /(?:^|[_\s.·\-])(floor|podlog|ufh|circuit_?\d*|heating_cooling|obieg|grzewcz)(?:$|[_\s.·\-]|\d)/i.test(text);
+  }
   ringClimates(room) {
     const cfgItems = room.cfg ? listOf(room.cfg.climate) : [];
     const rows = room.cfg
@@ -2969,8 +3063,7 @@ class AuraDomu extends HTMLElement {
       const sf = Number(row.attrs.supported_features);
       if (sf && (sf & 1) === 0) return false;
       // Floor / DHW setpoints are plant controls, not a room target (“cel”)
-      if (this.heatIsFloor(item) || this.heatIsDhw(item)) return false;
-      if (this.heatIsFloor({name: row.name, climate: row.id}) || this.heatIsDhw({name: row.name, climate: row.id})) return false;
+      if (this.isPlantClimateHint(item) || this.isPlantClimateHint({name: row.name, climate: row.id})) return false;
       return true;
     }).map(({row}) => row);
     return [...list.filter(r=>!this.isAC(r)),...list.filter(r=>this.isAC(r))];
@@ -3638,7 +3731,26 @@ class AuraDomu extends HTMLElement {
     return Number.isFinite(Number(value)) ? Number(value) : null;
   }
 
+  roomTempEntity(room) {
+    if (!room) return null;
+    if (room.cfg?.temperature && this.row(room.cfg.temperature)) return room.cfg.temperature;
+    for (const item of listOf(room.cfg?.climate)) {
+      const row = this.row(item.entity);
+      if (available(row) && row.attrs.current_temperature != null) return item.entity;
+    }
+    const climate = room.rows?.find(row => row.domain === 'climate' && available(row) && row.attrs.current_temperature != null);
+    if (climate) return climate.id;
+    const temp = room.rows?.find(row => this.isRoomTemp(row));
+    return temp?.id || null;
+  }
   roomTemp(room) {
+    const id = this.roomTempEntity(room);
+    if (id) {
+      const live = this.reading(id);
+      if (Number.isFinite(live)) return live;
+      const cur = Number(this.row(id)?.attrs?.current_temperature);
+      if (Number.isFinite(cur)) return cur;
+    }
     if (room.cfg) {
       if (room.cfg.temperature) return this.reading(room.cfg.temperature);
       const temperatures = listOf(room.cfg.climate).map(item=>this.reading(item.entity));
@@ -3649,6 +3761,18 @@ class AuraDomu extends HTMLElement {
     if (climate) return Number(climate.attrs.current_temperature);
     const temp = room.rows.find(row=>this.isRoomTemp(row));
     return temp ? Number(temp.state) : null;
+  }
+  roomHumidityEntity(room) {
+    if (!room) return null;
+    if (room.cfg?.humidity && this.row(room.cfg.humidity)) return room.cfg.humidity;
+    const hum = room.rows?.find(row => row.domain === 'sensor' && row.attrs.device_class === 'humidity' && available(row) && Number.isFinite(Number(row.state)));
+    return hum?.id || null;
+  }
+  roomHumidity(room) {
+    const id = this.roomHumidityEntity(room);
+    if (!id) return null;
+    const live = this.reading(id);
+    return Number.isFinite(live) ? live : null;
   }
 
   // tryb temperatury domu z Ustawień (konto HA, `rooms['@climate']`): termostat (domyślnie, jak dotąd), jedno
@@ -4532,20 +4656,57 @@ class AuraDomu extends HTMLElement {
   }
 
   isAC(row) { return row?.domain === 'climate' && (row.attrs.hvac_modes || []).some(m=>['cool','dry','fan_only'].includes(m)); }
+  acMood(row) {
+    if (!row || row.state === 'off') return 'off';
+    const action = String(row.attrs.hvac_action || '').toLowerCase();
+    if (action === 'cooling' || row.state === 'cool') return 'cooling';
+    if (action === 'heating' || row.state === 'heat') return 'heating';
+    if (action === 'drying' || row.state === 'dry') return 'dry';
+    if (action === 'fan' || row.state === 'fan_only') return 'fan';
+    return row.state === 'heat_cool' || row.state === 'auto' ? 'cooling' : 'fan';
+  }
+  acPowerBtn(row, {bulb = false} = {}) {
+    if (!available(row)) return '';
+    const a = row.attrs, id = escapeHTML(row.id), off = row.state === 'off', sf = Number(a.supported_features) || 0;
+    const has = bit => !sf || (sf & bit) > 0;
+    this.acLast ||= {};
+    if (!off && row.state) this.acLast[row.id] = row.state;
+    const work = (a.hvac_modes || []).filter(m => m !== 'off');
+    const back = this.acLast[row.id] && work.includes(this.acLast[row.id]) ? this.acLast[row.id] : work.find(m => m === 'cool') || work[0];
+    const canPower = (a.hvac_modes || []).includes('off') || has(128) && has(256) && sf;
+    if (!canPower) return '';
+    const pw = off
+      ? (sf && has(256) ? ['turn_on', '', ''] : ['set_hvac_mode', 'hvac_mode', back])
+      : (sf && has(128) ? ['turn_off', '', ''] : ['set_hvac_mode', 'hvac_mode', 'off']);
+    if (pw[0] === 'set_hvac_mode' && !pw[2]) return '';
+    const busy = this.pending.has(`${row.id}:${pw[0]}`) ? 'disabled' : '';
+    const cls = bulb ? 'bulb ac-pwr' : 'toggle';
+    return `<button class="${cls}" data-act="ac" data-cmd="${pw[0]}"${pw[1] ? ` data-field="${pw[1]}" data-val="${escapeHTML(pw[2])}"` : ''} data-id="${id}" aria-pressed="${!off}" aria-label="${escapeHTML(T('Zasilanie'))}" ${busy}>${icon('power')}</button>`;
+  }
+  acStats(row) {
+    if (!available(row)) return '';
+    const a = row.attrs, unit = this.tempUnit();
+    const lab = v => v == null || v === '' ? '—' : T(acValueLabels[v] || String(v).replace(/_/g, ' '));
+    const action = stateLabels[a.hvac_action] ? stl(a.hvac_action) : (stateLabels[row.state] ? stl(row.state) : lab(row.state));
+    const target = this.targets.get(row.id)?.value ?? a.temperature;
+    const rows = [
+      [T('Stan'), action],
+      Number.isFinite(Number(a.current_temperature)) ? [T('Temperatura'), format(Number(a.current_temperature), unit)] : null,
+      target != null && Number.isFinite(Number(target)) && row.state !== 'off' ? [T('Cel'), format(Number(target), unit)] : null,
+      a.fan_mode ? [T('Nawiew'), lab(a.fan_mode)] : null,
+      a.current_humidity != null && Number.isFinite(Number(a.current_humidity)) ? [T('Wilgotność'), `${format(Number(a.current_humidity))}%`] : null,
+      a.preset_mode && a.preset_mode !== 'none' ? [T('Tryb pracy'), lab(a.preset_mode)] : null,
+    ].filter(Boolean);
+    if (!rows.length) return '';
+    return `<div class="device-rows">${rows.map(([k, v]) => `<div><span>${escapeHTML(k)}</span><b>${escapeHTML(v)}</b></div>`).join('')}</div>`;
+  }
   // klimatyzacja: przyciski powstają z tego, co HA podaje dla danej encji (tryby, nawiew, kierunki, presety)
   acControls(row) {
-    const a = row.attrs, id = escapeHTML(row.id), on = available(row), off = row.state === 'off', sf = Number(a.supported_features) || 0;
+    const a = row.attrs, id = escapeHTML(row.id), on = available(row), sf = Number(a.supported_features) || 0;
     const has = bit => !sf || (sf & bit) > 0;
     const dis = cmd => !on || this.pending.has(`${row.id}:${cmd}`) ? 'disabled' : '';
     const lab = v => v == null || v === '' ? '—' : T(acValueLabels[v] || String(v).replace(/_/g,' '));
     const modes = (a.hvac_modes || []).filter(m=>m !== 'off').map(m=>`<button class="preset" data-act="ac" data-cmd="set_hvac_mode" data-field="hvac_mode" data-val="${escapeHTML(m)}" data-id="${id}" aria-pressed="${row.state === m}" ${dis('set_hvac_mode')}>${icon(acModeGlyph[m] || 'thermo')}${escapeHTML(T(acModeLabels[m] || m))}</button>`).join('');
-    // TURN_OFF 128, TURN_ON 256; bez nich: tryb „off” i powrót do ostatniego trybu pracy
-    this.acLast ||= {};
-    if (!off && row.state) this.acLast[row.id] = row.state;
-    const work = (a.hvac_modes || []).filter(m=>m !== 'off'), back = this.acLast[row.id] && work.includes(this.acLast[row.id]) ? this.acLast[row.id] : work.find(m=>m === 'cool') || work[0];
-    const canPower = (a.hvac_modes || []).includes('off') || has(128) && has(256) && sf;
-    const pw = off ? (sf && has(256) ? ['turn_on','',''] : ['set_hvac_mode','hvac_mode',back]) : (sf && has(128) ? ['turn_off','',''] : ['set_hvac_mode','hvac_mode','off']);
-    const power = canPower && (pw[0] !== 'set_hvac_mode' || pw[2]) ? `<button class="toggle" data-act="ac" data-cmd="${pw[0]}"${pw[1] ? ` data-field="${pw[1]}" data-val="${escapeHTML(pw[2])}"` : ''} data-id="${id}" aria-pressed="${!off}" aria-label="${escapeHTML(T('Zasilanie'))}" ${dis(pw[0])}>${icon('power')}</button>` : '';
     const step = (label,attr,list,svc,field,bit) => {
       if (!has(bit) || !Array.isArray(list) || list.length < 2) return '';
       const cur = a[attr], i = list.indexOf(cur);
@@ -4556,9 +4717,15 @@ class AuraDomu extends HTMLElement {
       const prev = list[(i < 0 ? 0 : i - 1 + list.length) % list.length], nx = list[(i + 1) % list.length];
       return `<div class="ac-row"><span>${escapeHTML(T(label))}</span><span class="ac-step"><button class="round" data-act="ac" data-cmd="${svc}" data-field="${field}" data-val="${escapeHTML(prev)}" data-id="${id}" aria-label="${escapeHTML(T('Poprzedni'))}" ${dis(svc)}>‹</button><b>${escapeHTML(lab(cur))}</b><button class="round" data-act="ac" data-cmd="${svc}" data-field="${field}" data-val="${escapeHTML(nx)}" data-id="${id}" aria-label="${escapeHTML(T('Następny'))}" ${dis(svc)}>›</button></span></div>`;
     };
-    const presets = has(16) && Array.isArray(a.preset_modes) && a.preset_modes.length ? `<div class="ac-row"><span>${escapeHTML(T('Tryb pracy'))}</span><span class="ac-presets">${a.preset_modes.map(pm=>`<button class="mini" data-act="ac" data-cmd="set_preset_mode" data-field="preset_mode" data-val="${escapeHTML(pm)}" data-id="${id}" aria-pressed="${a.preset_mode === pm}" ${dis('set_preset_mode')}>${escapeHTML(lab(pm))}</button>`).join('')}</span></div>` : '';
-    return `<div class="ac-panel"><div class="ac-head"><div class="ac-modes">${modes}</div>${power}</div>
-      ${step('Siła nawiewu','fan_mode',a.fan_modes,'set_fan_mode','fan_mode',8)}${step('Kierunek góra–dół','swing_mode',a.swing_modes,'set_swing_mode','swing_mode',32)}${step('Kierunek lewo–prawo','swing_horizontal_mode',a.swing_horizontal_modes,'set_swing_horizontal_mode','swing_horizontal_mode',512)}${presets}</div>`;
+    const controls = [
+      step('Siła nawiewu','fan_mode',a.fan_modes,'set_fan_mode','fan_mode',8),
+      step('Kierunek góra–dół','swing_mode',a.swing_modes,'set_swing_mode','swing_mode',32),
+      step('Kierunek lewo–prawo','swing_horizontal_mode',a.swing_horizontal_modes,'set_swing_horizontal_mode','swing_horizontal_mode',512),
+    ].filter(Boolean).join('');
+    const presets = has(16) && Array.isArray(a.preset_modes) && a.preset_modes.length
+      ? `<div class="ac-presets-block"><span>${escapeHTML(T('Tryb pracy'))}</span><div class="ac-presets">${a.preset_modes.map(pm=>`<button class="preset" data-act="ac" data-cmd="set_preset_mode" data-field="preset_mode" data-val="${escapeHTML(pm)}" data-id="${id}" aria-pressed="${a.preset_mode === pm}" ${dis('set_preset_mode')}>${escapeHTML(lab(pm))}</button>`).join('')}</div></div>`
+      : '';
+    return `<div class="ac-panel">${modes ? `<div class="ac-modes">${modes}</div>` : ''}${this.acStats(row)}${controls ? `<div class="ac-controls">${controls}</div>` : ''}${presets}</div>`;
   }
 
   climateCards(items) {
@@ -4567,7 +4734,15 @@ class AuraDomu extends HTMLElement {
       if (!row) return '';
       const heating = row.attrs.hvac_action === 'heating' || row.attrs.hvac_action === 'cooling';
       const ac = this.isAC(row) && available(row);
-      return `<article class="tile${ac ? ' ac-tile' : ''}${heating || ac && row.state !== 'off' ? ' active' : ''}"><span class="label">${icon('thermo')}${escapeHTML(item.name ? this.displayText(item.name) : this.labelFor(row))}</span><div class="card-body">${available(row) ? this.climateBody(row) : `<span class="value">—</span><small>${T('Niedostępne')}</small>`}${ac ? this.acControls(row) : this.hvacModes(row)}${item.note ? `<p class="note-line">${escapeHTML(this.displayText(item.note))}</p>` : ''}</div></article>`;
+      const mood = ac ? this.acMood(row) : '';
+      const active = heating || ac && row.state !== 'off';
+      const power = ac ? this.acPowerBtn(row, {bulb: true}) : '';
+      const body = !available(row)
+        ? `<span class="value">—</span><small>${T('Niedostępne')}</small>`
+        : ac
+          ? `<div class="ac-layout"><div class="ac-visual">${acArt}${this.climateBody(row, {caption: false})}</div>${this.acControls(row)}</div>`
+          : `${this.climateBody(row)}${this.hvacModes(row)}`;
+      return `<article class="tile${ac ? ` ac-tile ${mood}` : ''}${power ? ' has-pwr' : ''}${active ? ' active' : ''}"><span class="label">${icon(ac ? 'snow' : 'thermo')}${escapeHTML(item.name ? this.displayText(item.name) : this.labelFor(row))}</span>${power}<div class="card-body">${body}${item.note ? `<p class="note-line">${escapeHTML(this.displayText(item.note))}</p>` : ''}</div></article>`;
     }).join('');
     return html ? `<div class="cards">${html}</div>` : '';
   }
@@ -4651,8 +4826,7 @@ class AuraDomu extends HTMLElement {
     const climateTabItem = item => {
       const row = this.row(item.entity);
       if (!this.isAC(row)) return false;
-      if (this.heatIsFloor(item) || this.heatIsDhw(item)) return false;
-      if (this.heatIsFloor({name: row?.name, climate: item.entity}) || this.heatIsDhw({name: row?.name, climate: item.entity})) return false;
+      if (this.isPlantClimateHint(item) || this.isPlantClimateHint({name: row?.name, climate: item.entity})) return false;
       return true;
     };
     const items = [...listOf(this.config?.climate),...rooms.flatMap(room=>listOf(room.cfg?.climate))]
@@ -4682,7 +4856,20 @@ class AuraDomu extends HTMLElement {
     ],average != null);
     const weather = this.getModel().rows.find(row=>row.domain === 'weather' && available(row) && (!this.config?.weather_entity || row.id === this.config.weather_entity));
     const head = `${weather ? `<span class="state-chip">${icon('weather')}${T('Na zewnątrz')} · ${escapeHTML(this.stateText(weather))}</span>` : ''}<button class="mini" data-act="clim-settings">${icon('settings')}${T('Temperatura domu')}</button>`;
-    this.setHTML('#climate-body',this.block('Pomieszczenia','rooms',tiles ? `<div class="rooms">${tiles}</div>` : '',head) + this.block('Klimatyzacja','thermo',this.climateCards(items)));
+    void this.heatHistory();
+    const tempCards = this.climateTempCards(rooms);
+    const acCards = this.climateCards(items);
+    const climateBody = this.block('Pomieszczenia','rooms',tiles ? `<div class="rooms">${tiles}</div>` : '',head)
+      + (acCards ? this.block('Klimatyzacja','snow',acCards) : '')
+      + (tempCards ? this.block('Temperatury','thermo',tempCards) : '');
+    if (String(this.heatFs || '').startsWith('spark:')) {
+      const panel = this.sparkFullscreenPanel();
+      this.setHTML('#climate-body', panel || climateBody);
+      if (!panel) this.heatFs = null;
+      else requestAnimationFrame(() => this.$('.tile.heat-fs')?.scrollIntoView?.({block:'nearest', behavior:'smooth'}));
+      return;
+    }
+    this.setHTML('#climate-body', climateBody);
   }
 
   /* ---------- zakładka Energia ---------- */
@@ -6611,9 +6798,12 @@ class AuraDomu extends HTMLElement {
   heatTempRange() {
     try {
       const v = Number(localStorage.getItem('aura-domu:heat-temp-range'));
-      if ([1, 3, 7].includes(v)) return v;
+      if ([1, 3, 7, 30].includes(v)) return v;
     } catch {}
     return 1;
+  }
+  heatTempRangeOptions() {
+    return [[1, this.heatRangeOneLabel()], [3, '3 dni'], [7, '7 dni'], [30, '30 dni']];
   }
   heatEnergyRange() {
     try {
@@ -6741,11 +6931,16 @@ class AuraDomu extends HTMLElement {
   clearHeatScrub() {
     if (!this.heatScrubbing) return;
     this.heatScrubbing = false;
-    for (const cursor of this.shadowRoot.querySelectorAll('.heat-guide.heat-cursor')) cursor.removeAttribute('data-on');
+    for (const cursor of this.shadowRoot.querySelectorAll('.heat-guide.heat-cursor')) {
+      if (cursor.closest('.heat-spark-canvas')) continue;
+      cursor.removeAttribute('data-on');
+    }
     const readout = this.$('.heat-scrub-readout');
     if (readout) readout.textContent = '';
     const tempReadout = this.$('.heat-temp-readout');
     if (tempReadout) tempReadout.textContent = '';
+    const sparkReadout = this.$('.heat-spark-readout');
+    if (sparkReadout) sparkReadout.textContent = '';
     const energyReadout = this.$('.heat-energy-readout');
     if (energyReadout) energyReadout.textContent = '';
     const copReadout = this.$('.heat-cop-readout');
@@ -6753,6 +6948,8 @@ class AuraDomu extends HTMLElement {
     for (const bar of this.shadowRoot.querySelectorAll('.heat-energy-svg .bar[data-on]')) bar.removeAttribute('data-on');
   }
   heatScrub(ev) {
+    const sparkPlot = ev.target.closest?.('.heat-spark-plot');
+    if (sparkPlot) { this.heatSparkScrub(ev, sparkPlot); return; }
     const copPlot = ev.target.closest?.('.heat-cop-plot');
     if (copPlot) { this.heatCopScrub(ev, copPlot); return; }
     const energyPlot = ev.target.closest?.('.heat-energy-plot');
@@ -6852,15 +7049,22 @@ class AuraDomu extends HTMLElement {
     const logOffset = this.heatLogOffset();
     const logFrom = this.heatLogDayStart();
     const logEnd = this.heatLogDayEnd();
-    if (!this._hass?.callWS || (Date.now() - (this.heatHistAt || 0) < 300000 && this.heatHistTempRange === tempDays && this.heatHistLogOffset === logOffset && this.heatTempSeries && this.heatSparkSeries && this.heatLogTimeline)) return;
+    const roomTemps = [...new Set([
+      ...this.heatRooms().map(r => this.heatRoomTempId(r)),
+      ...this.getModel().rooms.map(r => this.roomTempEntity(r)),
+    ].filter(Boolean))];
+    const roomHums = [...new Set(this.getModel().rooms.map(r => this.roomHumidityEntity(r)).filter(Boolean))];
+    const roomSensors = [...new Set([...roomTemps, ...roomHums])];
+    const sparkReady = this.heatSparkSeries && roomSensors.every(tid => Object.prototype.hasOwnProperty.call(this.heatSparkSeries, tid));
+    if (!this._hass?.callWS || (Date.now() - (this.heatHistAt || 0) < 300000 && this.heatHistTempRange === tempDays && this.heatHistLogOffset === logOffset && this.heatTempSeries && sparkReady && this.heatLogTimeline)) return;
     this.heatHistAt = Date.now();
     this.heatHistTempRange = tempDays;
     this.heatHistLogOffset = logOffset;
-    const id = this.heatBoilerId(), domain = id.split('.')[0], tracks = this.heatTracks(), temps = this.heatTempTracks();
-    const roomTemps = this.heatRooms().map(r => this.heatRoomTempId(r)).filter(Boolean);
+    const id = this.heatBoilerId(), tracks = this.heatTracks(), temps = this.heatTempTracks();
     const freq = this.heatCfg()?.frequency;
     const errId = this.heatCfg()?.error;
-    const ids = [...new Set([id, ...tracks.map(t => t.id), ...temps.map(t => t.id), ...roomTemps, freq, errId].filter(Boolean))];
+    const ids = [...new Set([id, ...tracks.map(t => t.id), ...temps.map(t => t.id), ...roomSensors, freq, errId].filter(Boolean))];
+    if (!ids.length) return;
     const dayStart = this.heatDayStart();
     const tempFrom = this.heatTempWindowStart();
     const fetchFrom = Math.min(dayStart, tempFrom, logFrom);
@@ -6870,15 +7074,17 @@ class AuraDomu extends HTMLElement {
     try {
       const res = await this._hass.callWS({type: 'history/history_during_period', start_time: new Date(fetchFrom).toISOString(), entity_ids: ids, minimal_response: false, no_attributes: false, significant_changes_only: false});
       if (this.heatTempRange() !== tempDays || this.heatLogOffset() !== logOffset) return;
-      const boiler = this.heatSegs(res?.[id] || [], domain, dayStart, end);
-      this.heatRunMs = boiler.ms;
+      if (id) {
+        const boiler = this.heatSegs(res?.[id] || [], id.split('.')[0], dayStart, end);
+        this.heatRunMs = boiler.ms;
+      }
       this.heatTimeline = Object.fromEntries(tracks.map(t => [t.id, this.heatSegs(res?.[t.id] || [], t.id.split('.')[0], dayStart, end)]));
       if (errId) this.heatTimeline[errId] = this.heatSegs(res?.[errId] || [], errId.split('.')[0], dayStart, end);
       this.heatLogTimeline = Object.fromEntries(tracks.map(t => [t.id, this.heatSegs(res?.[t.id] || [], t.id.split('.')[0], logFrom, logEnd)]));
       if (errId) this.heatLogTimeline[errId] = this.heatSegs(res?.[errId] || [], errId.split('.')[0], logFrom, logEnd);
-      const tempIds = [...new Set([...temps.map(t => t.id), ...roomTemps, freq].filter(Boolean))];
+      const tempIds = [...new Set([...temps.map(t => t.id), ...roomSensors, freq].filter(Boolean))];
       this.heatTempSeries = Object.fromEntries(tempIds.map(tid => [tid, this.heatTempPoints(res?.[tid] || [], tempFrom, viewEnd)]));
-      this.heatSparkSeries = Object.fromEntries(roomTemps.map(tid => [tid, this.heatTempPoints(res?.[tid] || [], dayStart, end)]));
+      this.heatSparkSeries = Object.fromEntries(roomSensors.map(tid => [tid, this.heatTempPoints(res?.[tid] || [], dayStart, end)]));
       if (hadSpark) this.heatRenderChartsOnly = true;
       this.queue();
     } catch { if (this.heatTempRange() === tempDays && this.heatLogOffset() === logOffset) { this.heatRunMs = null; this.heatTimeline = null; this.heatLogTimeline = null; this.heatTempSeries = null; } }
@@ -6923,39 +7129,168 @@ class AuraDomu extends HTMLElement {
     if (this.heatIsFloor(r) || r.climate === p?.source) return p?.outlet || p?.water_out || r.climate;
     return r.climate;
   }
-  heatRoomSpark(r) {
-    const id = this.heatRoomTempId(r);
+  climateTempDayPanel() {
+    return `<article class="tile wide-tile heat-day-panel">${this.heatLogNavHtml()}</article>`;
+  }
+  tempSparkChart({id, kind = 'room', targetId = null, humidityId = null, title = null, fs = true, windowed = false, showTitle = true} = {}) {
     if (!id || !this.row(id)) return '';
-    const kind = this.heatIsDhw(r) ? 'dhw' : this.heatIsFloor(r) || r.climate === this.heatCfg()?.source ? 'floor' : 'room';
-    const t0 = this.heatDayStart(), now = Date.now(), day = 86400e3, end = Math.min(now, t0 + day);
-    const pts = [...(this.heatSparkSeries?.[id] || [])].filter(p => p.t >= t0 && p.t <= end);
+    void this.heatHistory();
+    const fsKind = `spark:${id}`;
+    const tall = this.heatFs === fsKind;
+    const now = Date.now();
+    const days = windowed ? this.heatTempRange() : 1;
+    const t0 = windowed ? this.heatTempWindowStart() : this.heatDayStart();
+    const spanMs = days * 86400e3;
+    const end = windowed ? this.heatViewEnd() : Math.min(now, t0 + spanMs);
+    const series = windowed
+      ? (this.heatTempSeries?.[id] || this.heatSparkSeries?.[id] || [])
+      : (this.heatSparkSeries?.[id] || []);
+    const pts = [...series].filter(p => p.t >= t0 && p.t <= end);
     const live = this.reading(id);
     const curAttr = Number(this.row(id)?.attrs?.current_temperature);
     const cur = Number.isFinite(live) ? live : Number.isFinite(curAttr) ? curAttr : null;
-    if (Number.isFinite(cur)) {
+    if ((!windowed || this.heatLogIsToday()) && Number.isFinite(cur)) {
       const last = pts.at(-1);
       if (!last || last.t < end) pts.push({t: end, v: cur});
       else pts[pts.length - 1] = {t: end, v: cur};
     }
-    const cl = this.row(r.climate);
-    const target = this.targets.get(r.climate)?.value ?? cl?.attrs?.temperature;
-    const targetN = Number(target);
-    if (pts.length < 2) {
-      return `<div class="heat-spark" data-kind="${kind}"><div class="heat-spark-meta"><span>${escapeHTML(T('Temperatura dziś'))}</span><b>${cur != null ? escapeHTML(format(cur, this.tempUnit())) : '—'}</b></div></div>`;
+    // keep a spark visible before history arrives (live reading alone → flat line)
+    if (pts.length === 1 && Number.isFinite(pts[0].v)) pts.unshift({t: t0, v: pts[0].v});
+    const humId = humidityId && this.row(humidityId) ? humidityId : null;
+    const humSeries = humId
+      ? (windowed ? (this.heatTempSeries?.[humId] || this.heatSparkSeries?.[humId] || []) : (this.heatSparkSeries?.[humId] || []))
+      : [];
+    const humPts = [...humSeries].filter(p => p.t >= t0 && p.t <= end);
+    const humLive = humId ? this.reading(humId) : null;
+    const hum = Number.isFinite(humLive) ? humLive : null;
+    if (humId && (!windowed || this.heatLogIsToday()) && Number.isFinite(hum)) {
+      const last = humPts.at(-1);
+      if (!last || last.t < end) humPts.push({t: end, v: hum});
+      else humPts[humPts.length - 1] = {t: end, v: hum};
     }
+    const target = targetId ? (this.targets.get(targetId)?.value ?? this.row(targetId)?.attrs?.temperature) : null;
+    const targetN = Number(target);
+    const label = showTitle ? `<span>${escapeHTML(T(title || 'Temperatura dziś'))}</span>` : '';
+    const tempBit = cur != null ? `<b>${escapeHTML(format(cur, this.tempUnit()))}</b>` : '<b>—</b>';
+    const humBit = hum != null ? `<b class="hum">${escapeHTML(format(hum, '%'))}</b>` : '';
+    const head = `<div class="heat-spark-meta"><span class="heat-spark-title">${label}${tempBit}${humBit}</span>${fs ? this.heatChartFsBtn(fsKind) : ''}</div>`;
+    if (pts.length < 2) return `<div class="heat-spark" data-kind="${escapeHTML(kind)}">${head}</div>`;
     const vals = pts.map(p => p.v);
     if (Number.isFinite(targetN)) vals.push(targetN);
     let min = Math.min(...vals), max = Math.max(...vals);
     if (min === max) { min -= 1; max += 1; }
     const pad = Math.max(0.4, (max - min) * 0.12);
     min -= pad; max += pad;
-    const span = max - min || 1, W = 240, H = 56;
-    const line = this.heatTempPath(pts, t0, day, min, span, W, H);
+    const span = max - min || 1, W = tall ? 1000 : 240, H = tall ? 220 : 56;
+    const line = this.heatTempPath(pts, t0, spanMs, min, span, W, H);
     const area = line ? `${line} L${W} ${H} L0 ${H} Z` : '';
-    const nowX = Math.max(0, Math.min(1, (now - t0) / day)) * W;
+    let humLine = '';
+    if (humPts.length >= 2) {
+      let hMin = Math.min(...humPts.map(p => p.v)), hMax = Math.max(...humPts.map(p => p.v));
+      if (hMin === hMax) { hMin = Math.max(0, hMin - 5); hMax = Math.min(100, hMax + 5); }
+      const hPad = Math.max(2, (hMax - hMin) * 0.12);
+      hMin = Math.max(0, hMin - hPad);
+      hMax = Math.min(100, hMax + hPad);
+      if (hMin >= hMax) { hMin = 0; hMax = 100; }
+      humLine = this.heatTempPath(humPts, t0, spanMs, hMin, hMax - hMin || 1, W, H);
+    }
+    const showNow = !windowed || this.heatLogIsToday();
+    const nowX = showNow ? Math.max(0, Math.min(1, (now - t0) / spanMs)) * W : null;
     const targetY = Number.isFinite(targetN) ? H - ((targetN - min) / span) * H : null;
     const targetLine = targetY != null ? `<path class="series target" d="M0 ${targetY.toFixed(1)} L${W} ${targetY.toFixed(1)}"/>` : '';
-    return `<div class="heat-spark" data-kind="${kind}"><div class="heat-spark-meta"><span>${escapeHTML(T('Temperatura dziś'))}</span><b>${cur != null ? escapeHTML(format(cur, this.tempUnit())) : '—'}</b></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line class="grid" x1="0" y1="${(H / 2).toFixed(1)}" x2="${W}" y2="${(H / 2).toFixed(1)}"/>${targetLine}${area ? `<path class="fill" d="${area}"/>` : ''}<path class="series" d="${line}"/><line class="now-line" x1="${nowX.toFixed(1)}" y1="0" x2="${nowX.toFixed(1)}" y2="${H}"/></svg></div>`;
+    const nowLine = nowX != null ? `<line class="now-line" x1="${nowX.toFixed(1)}" y1="0" x2="${nowX.toFixed(1)}" y2="${H}"/>` : '';
+    const yTicks = tall ? 4 : 2;
+    const gridH = Array.from({length: yTicks + 1}, (_, i) => {
+      const yy = (H * i / yTicks);
+      return `<line class="grid" x1="0" y1="${yy.toFixed(2)}" x2="${W}" y2="${yy.toFixed(2)}"/>`;
+    }).join('');
+    const xTickVals = days === 1
+      ? (tall ? [0, 3, 6, 9, 12, 15, 18, 21, 24] : [0, 12, 24])
+      : (() => {
+        const step = days <= 7 ? 1 : Math.ceil(days / 7);
+        const ticks = [];
+        for (let i = 0; i <= days; i += step) ticks.push(i);
+        if (ticks.at(-1) !== days) ticks.push(days);
+        return ticks;
+      })();
+    const xMax = days === 1 ? 24 : days;
+    const gridV = tall ? xTickVals.map(x => {
+      const xx = (x / xMax) * W;
+      return `<line class="grid v" x1="${xx.toFixed(2)}" y1="0" x2="${xx.toFixed(2)}" y2="${H}"/>`;
+    }).join('') : '';
+    const humPath = humLine ? `<path class="series humidity" d="${humLine}"/>` : '';
+    const chartSvg = `<svg class="${tall ? 'heat-spark-svg' : ''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${gridV}${gridH}${targetLine}${area ? `<path class="fill" d="${area}"/>` : ''}<path class="series" d="${line}"/>${humPath}${nowLine}</svg>`;
+    if (!tall) return `<div class="heat-spark" data-kind="${escapeHTML(kind)}">${head}${chartSvg}</div>`;
+    const yLabels = Array.from({length: yTicks + 1}, (_, i) => {
+      const v = max - (span * i / yTicks);
+      return `<span>${escapeHTML(format(v, ''))}</span>`;
+    }).join('');
+    const xLabels = days === 1
+      ? xTickVals.map(h => `<span>${String(h).padStart(2, '0')}:00</span>`).join('')
+      : xTickVals.slice(0, -1).map(i => `<span>${escapeHTML(this.heatEnergyDayLabel(t0 + i * 86400e3))}</span>`).join('');
+    const guideX = nowX != null ? (nowX / W) * 100 : Math.max(0, Math.min(1, (end - t0) / spanMs)) * 100;
+    const humAttr = humId ? ` data-spark-hum="${escapeHTML(humId)}"` : '';
+    return `<div class="heat-spark" data-kind="${escapeHTML(kind)}">${head}<p class="heat-spark-readout"></p><div class="heat-spark-plot" data-spark-id="${escapeHTML(id)}"${humAttr} data-windowed="${windowed ? '1' : '0'}"><div class="heat-temp-y">${yLabels}</div><div class="heat-spark-main"><div class="heat-spark-canvas">${chartSvg}<div class="heat-guide heat-cursor" data-on style="left:${guideX.toFixed(2)}%"></div></div><div class="heat-temp-x">${xLabels}</div></div></div></div>`;
+  }
+  heatRoomSpark(r) {
+    const id = this.heatRoomTempId(r);
+    const kind = this.heatIsDhw(r) ? 'dhw' : this.heatIsFloor(r) || r.climate === this.heatCfg()?.source ? 'floor' : 'room';
+    return this.tempSparkChart({id, kind, targetId: r.climate});
+  }
+  climateTempCards(rooms) {
+    const unit = this.tempUnit();
+    const temps = rooms.map(room => this.roomTemp(room)).filter(t => t != null && Number.isFinite(Number(t))).map(Number);
+    const hums = rooms.map(room => this.roomHumidity(room)).filter(t => t != null && Number.isFinite(Number(t))).map(Number);
+    const avg = temps.length ? temps.reduce((a, b) => a + b, 0) / temps.length : null;
+    const avgHum = hums.length ? hums.reduce((a, b) => a + b, 0) / hums.length : null;
+    const avgBits = [
+      avg != null ? `<span class="clim-avg-item"><span>${escapeHTML(T('Średnia temperatura'))}</span><b>${escapeHTML(format(avg, unit))}</b></span>` : '',
+      avgHum != null ? `<span class="clim-avg-item hum"><span>${escapeHTML(T('Średnia wilgotność'))}</span><b>${escapeHTML(format(avgHum, '%'))}</b></span>` : '',
+    ].filter(Boolean).join('');
+    const countN = Math.max(temps.length, hums.length);
+    const avgHtml = avgBits
+      ? `<div class="clim-temps-avg">${avgBits}${countN ? `<small>${escapeHTML(plN(countN, 'pomieszczenie', 'pomieszczenia', 'pomieszczeń'))}</small>` : ''}</div>`
+      : '';
+    const cards = rooms.map(room => {
+      const id = this.roomTempEntity(room);
+      if (!id) return '';
+      const target = this.ringClimates(room)[0]?.id || null;
+      const humidityId = this.roomHumidityEntity(room);
+      const spark = this.tempSparkChart({id, kind: 'room', targetId: target, humidityId, title: this.displayText(room.name), windowed: true});
+      if (!spark) return '';
+      const fsKind = `spark:${id}`;
+      return `<article class="tile clim-temp${this.heatChartFsClass(fsKind)}"><div class="card-body">${spark}</div></article>`;
+    }).filter(Boolean).join('');
+    return cards ? `<div class="clim-temps-wrap">${avgHtml}${this.climateTempDayPanel()}<div class="clim-temps">${cards}</div></div>` : '';
+  }
+  sparkFullscreenPanel() {
+    const kind = String(this.heatFs || '');
+    if (!kind.startsWith('spark:')) return '';
+    const id = kind.slice(6);
+    if (!id || !this.row(id)) return '';
+    const heatRoom = this.heatRooms().find(r => this.heatRoomTempId(r) === id);
+    const room = this.getModel().rooms.find(r => this.roomTempEntity(r) === id);
+    const windowed = this.ui?.page === 'climate';
+    const chartKind = heatRoom
+      ? (this.heatIsDhw(heatRoom) ? 'dhw' : this.heatIsFloor(heatRoom) || heatRoom.climate === this.heatCfg()?.source ? 'floor' : 'room')
+      : 'room';
+    const title = this.displayText(heatRoom?.name || room?.name || this.labelFor(this.row(id)));
+    const spark = this.tempSparkChart({
+      id,
+      kind: chartKind,
+      targetId: heatRoom?.climate || (room ? this.ringClimates(room)[0]?.id : null) || null,
+      humidityId: room ? this.roomHumidityEntity(room) : null,
+      title,
+      windowed,
+      fs: false,
+      showTitle: false,
+    });
+    if (!spark) return '';
+    const rangeBtns = windowed
+      ? this.heatRangeButtons('temp', this.heatTempRange(), this.heatTempRangeOptions())
+      : '';
+    const head = `<div class="heat-chart-head"><span class="label">${icon('thermo')}${escapeHTML(title)}</span>${this.heatChartActions(kind, rangeBtns)}</div>`;
+    return `${windowed ? this.climateTempDayPanel() : ''}<article class="tile clim-temp heat-fs">${head}<div class="card-body">${spark}</div></article>`;
   }
   heatTempAt(id, t) {
     const pts = this.heatTempSeries?.[id];
@@ -6981,7 +7316,7 @@ class AuraDomu extends HTMLElement {
     const days = this.heatTempRange();
     const t0 = this.heatTempWindowStart(), now = Date.now(), spanMs = days * 86400e3;
     const end = this.heatViewEnd();
-    const rangeBtns = this.heatRangeButtons('temp', days, [[1, this.heatRangeOneLabel()], [3, '3 dni'], [7, '7 dni']]);
+    const rangeBtns = this.heatRangeButtons('temp', days, this.heatTempRangeOptions());
     const title = days === 1
       ? (this.heatLogIsToday() ? T('Temperatury dziś') : T('Temperatury'))
       : T('Temperatury');
@@ -7007,7 +7342,13 @@ class AuraDomu extends HTMLElement {
     min -= pad; max += pad;
     const span = max - min || 1;
     const W = 1000, H = 200, yTicks = 4;
-    const xTicks = days === 1 ? [0, 3, 6, 9, 12, 15, 18, 21, 24] : Array.from({length: days + 1}, (_, i) => i);
+    const xTicks = days === 1 ? [0, 3, 6, 9, 12, 15, 18, 21, 24] : (() => {
+      const step = days <= 7 ? 1 : Math.ceil(days / 7);
+      const ticks = [];
+      for (let i = 0; i <= days; i += step) ticks.push(i);
+      if (ticks.at(-1) !== days) ticks.push(days);
+      return ticks;
+    })();
     const xMax = days === 1 ? 24 : days;
     const gridH = Array.from({length: yTicks + 1}, (_, i) => {
       const yy = (H * i / yTicks);
@@ -7023,7 +7364,7 @@ class AuraDomu extends HTMLElement {
     }).join('');
     const xLabels = days === 1
       ? xTicks.map(h => `<span>${String(h).padStart(2, '0')}:00</span>`).join('')
-      : Array.from({length: days}, (_, i) => `<span>${escapeHTML(this.heatEnergyDayLabel(t0 + i * 86400e3))}</span>`).join('');
+      : xTicks.slice(0, -1).map(i => `<span>${escapeHTML(this.heatEnergyDayLabel(t0 + i * 86400e3))}</span>`).join('');
     const lines = series.map(s => `<path class="series" data-key="${s.key}" d="${this.heatTempPath(s.pts, t0, spanMs, min, span, W, H)}"/>`).join('');
     const nowX = this.heatLogIsToday() ? Math.max(0, Math.min(1, (now - t0) / spanMs)) * W : Math.max(0, Math.min(1, (end - t0) / spanMs)) * W;
     const legend = series.map(s => {
@@ -7072,6 +7413,63 @@ class AuraDomu extends HTMLElement {
       return `${tr.label}: ${v != null && Number.isFinite(v) ? format(v, unit) : '—'}`;
     });
     readout.innerHTML = `<strong>${escapeHTML(this.heatTempWhen(t))}</strong> · ${escapeHTML(parts.join(' · '))}`;
+  }
+  heatSparkAt(id, t, windowed = false) {
+    const pts = windowed
+      ? (this.heatTempSeries?.[id] || this.heatSparkSeries?.[id] || [])
+      : (this.heatSparkSeries?.[id] || this.heatTempSeries?.[id] || []);
+    if (!pts.length) return null;
+    let last = null;
+    for (const p of pts) {
+      if (p.t > t) break;
+      last = p.v;
+    }
+    return last;
+  }
+  heatSparkScrub(ev, plot) {
+    const id = plot.dataset.sparkId;
+    if (!id) { this.clearHeatScrub(); return; }
+    const svg = plot.querySelector('.heat-spark-svg');
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    if (rect.width < 1) return;
+    const x = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+    const windowed = plot.dataset.windowed === '1';
+    const days = windowed ? this.heatTempRange() : 1;
+    const t0 = windowed ? this.heatTempWindowStart() : this.heatDayStart();
+    const spanMs = days * 86400e3;
+    const t = t0 + x * spanMs, now = Date.now();
+    const cursor = plot.querySelector('.heat-guide.heat-cursor');
+    if (cursor) {
+      cursor.style.left = `${(x * 100).toFixed(2)}%`;
+      cursor.setAttribute('data-on', '');
+    }
+    this.heatScrubbing = true;
+    const readout = plot.closest('.heat-spark')?.querySelector('.heat-spark-readout');
+    if (!readout) return;
+    const viewEnd = windowed ? this.heatViewEnd() : Math.min(now, t0 + spanMs);
+    const when = windowed ? this.heatTempWhen(t) : this.time(t);
+    if (t > viewEnd) {
+      readout.innerHTML = `<strong>${escapeHTML(when)}</strong> · ${escapeHTML(T('jeszcze nie'))}`;
+      return;
+    }
+    const live = (!windowed || this.heatLogIsToday()) ? this.reading(id) : null;
+    const curAttr = Number(this.row(id)?.attrs?.current_temperature);
+    const liveN = Number.isFinite(live) ? live : Number.isFinite(curAttr) ? curAttr : null;
+    const v = (!windowed || this.heatLogIsToday()) && t >= now - 1000 && Number.isFinite(liveN)
+      ? liveN
+      : this.heatSparkAt(id, t, windowed);
+    const unit = this.tempUnit();
+    const humId = plot.dataset.sparkHum;
+    let humBit = '';
+    if (humId) {
+      const humLive = (!windowed || this.heatLogIsToday()) ? this.reading(humId) : null;
+      const hv = (!windowed || this.heatLogIsToday()) && t >= now - 1000 && Number.isFinite(humLive)
+        ? humLive
+        : this.heatSparkAt(humId, t, windowed);
+      if (hv != null && Number.isFinite(hv)) humBit = ` · ${escapeHTML(format(hv, '%'))}`;
+    }
+    readout.innerHTML = `<strong>${escapeHTML(when)}</strong> · ${v != null && Number.isFinite(v) ? escapeHTML(format(v, unit)) : '—'}${humBit}`;
   }
 
   heatEnergyDayLabel(t) {
@@ -7628,13 +8026,15 @@ class AuraDomu extends HTMLElement {
     const live = `${top}<div class="heat-grid">${boiler}<div class="heat-rooms">${roomTiles}</div></div>`;
     if (this.heatFs) {
       this.heatRenderChartsOnly = false;
-      const expanded = ({
-        timeline: () => this.heatTimelineChart(),
-        temp: () => this.heatTempChart(),
-        energy: () => this.heatEnergyChart(),
-        cop: () => this.heatCopChart(),
-        monitor: () => this.heatMonitorPanel(),
-      }[this.heatFs] || (() => ''))();
+      const expanded = String(this.heatFs).startsWith('spark:')
+        ? this.sparkFullscreenPanel()
+        : ({
+          timeline: () => this.heatTimelineChart(),
+          temp: () => this.heatTempChart(),
+          energy: () => this.heatEnergyChart(),
+          cop: () => this.heatCopChart(),
+          monitor: () => this.heatMonitorPanel(),
+        }[this.heatFs] || (() => ''))();
       this.setHTML('#heating-body', expanded
         ? `<div id="heating-charts">${dayPanel}${expanded}</div>`
         : `<div id="heating-live">${live}</div><div id="heating-charts">${charts}</div>`);
@@ -8270,11 +8670,12 @@ class AuraDomu extends HTMLElement {
     if (act === 'heat-range') {
       const kind = button.dataset.kind;
       const days = Number(button.dataset.days);
-      if (kind === 'temp' && [1, 3, 7].includes(days)) {
+      if (kind === 'temp' && [1, 3, 7, 30].includes(days)) {
         try { localStorage.setItem('aura-domu:heat-temp-range', String(days)); } catch {}
         this.heatHistAt = 0;
         this.heatHistTempRange = null;
         this.heatTempSeries = null;
+        this.heatSparkSeries = null;
       }
       if (kind === 'energy' && [7, 14, 30].includes(days)) {
         try { localStorage.setItem('aura-domu:heat-energy-range', String(days)); } catch {}

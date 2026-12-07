@@ -1017,7 +1017,8 @@
     "Temperatura: {n}": "Temperatură: {n}",
     "Edytuj": "Editează",
     "Wczytuję kalendarz.": "Se încarcă calendarul.",
-    "CWU": "ACM"
+    "CWU": "ACM",
+    "Średnia wilgotność": "Umiditate medie"
   },
   "Wszystkie światła zgaszone": "Toate luminile sunt stinse",
   "Średnia temperatura": "Temperatură medie",
@@ -1030,5 +1031,6 @@
   "Wygląd Aury": "Aspectul Aura",
   "Prognoza niedostępna w Home Assistant.": "Prognoza nu este disponibilă în Home Assistant.",
   "Wybierz czujnik zbiorczy albo jego składowe, żeby nie liczyć poboru dwa razy.": "Alege senzorul total sau componentele lui ca să eviți numărarea dublă.",
-  "Wybrane czujniki mocy": "Senzori de putere selectați"
+  "Wybrane czujniki mocy": "Senzori de putere selectați",
+  "Średnia wilgotność": "Umiditate medie"
 }

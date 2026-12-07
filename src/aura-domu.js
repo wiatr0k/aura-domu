@@ -819,6 +819,12 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .heat-spark-meta b{color:var(--ink);font-weight:550}
 .heat-spark-meta b.hum{color:var(--hum,#3d7ab8);font-weight:500}
 .heat-spark-meta .heat-spark-title{display:inline-flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto;flex-wrap:wrap}
+.heat-spark-avgs{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;width:100%;font-size:11px;color:var(--muted)}
+.heat-spark-avgs .clim-avg-item{display:inline-flex;align-items:baseline;gap:5px}
+.heat-spark-avgs b{color:var(--ink);font-weight:550;font-variant-numeric:tabular-nums}
+.heat-spark-avgs .clim-avg-item.hum b{color:var(--hum,#3d7ab8);font-weight:500}
+.clim-temp .heat-spark-avgs .clim-avg-item:not(.hum) b{color:var(--spark)}
+.clim-temp .heat-spark-avgs .clim-avg-item.hum b{color:var(--hum,#3d7ab8)}
 .clim-temps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
 .clim-temps-wrap .heat-day-panel{margin-top:0;margin-bottom:12px}
 .clim-temps-avg{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 22px;margin:0 0 12px;padding:12px 16px;border-radius:18px;background:var(--concave);box-shadow:var(--sunken-sm);font-size:13px;color:var(--muted)}
@@ -7275,7 +7281,18 @@ class AuraDomu extends HTMLElement {
       : '';
     const tempBit = cur != null ? `<b>${escapeHTML(format(cur, this.tempUnit()))}</b>` : '<b>—</b>';
     const humBit = hum != null ? `<b class="hum">${escapeHTML(format(hum, '%'))}</b>` : '';
-    const head = `<div class="heat-spark-meta"><span class="heat-spark-title">${label}${tempBit}${humBit}</span>${fs ? this.heatChartFsBtn(fsKind) : ''}</div>`;
+    const mean = list => {
+      const vals = (list || []).map(p => p.v).filter(Number.isFinite);
+      return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+    };
+    const avgT = mean(pts);
+    const avgH = mean(humPts);
+    const avgBits = [
+      avgT != null ? `<span class="clim-avg-item"><span>${escapeHTML(T('Średnia temperatura'))}</span><b>${escapeHTML(format(avgT, this.tempUnit()))}</b></span>` : '',
+      avgH != null ? `<span class="clim-avg-item hum"><span>${escapeHTML(T('Średnia wilgotność'))}</span><b>${escapeHTML(format(avgH, '%'))}</b></span>` : '',
+    ].filter(Boolean).join('');
+    const avgRow = avgBits ? `<div class="heat-spark-avgs">${avgBits}</div>` : '';
+    const head = `<div class="heat-spark-meta"><span class="heat-spark-title">${label}${tempBit}${humBit}</span>${fs ? this.heatChartFsBtn(fsKind) : ''}</div>${avgRow}`;
     const toneStyle = tone ? ` style="--spark:${tone}"` : '';
     if (pts.length < 2) return `<div class="heat-spark" data-kind="${escapeHTML(kind)}"${toneStyle}>${head}</div>`;
     const vals = pts.map(p => p.v);

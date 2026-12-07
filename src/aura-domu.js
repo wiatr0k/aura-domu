@@ -2959,11 +2959,20 @@ class AuraDomu extends HTMLElement {
   }
   // termostaty, którym można teraz zmienić temperaturę; zwykły termostat ma pierwszeństwo przed klimatyzacją
   ringClimates(room) {
-    const rows = room.cfg ? listOf(room.cfg.climate).map(i=>this.row(i.entity)) : room.rows.filter(r=>r.domain === 'climate');
-    const list = rows.filter(r=>{
-      const sf = Number(r?.attrs.supported_features);
-      return available(r) && !r.hidden && r.domain === 'climate' && r.state !== 'off' && r.attrs.temperature != null && Number.isFinite(Number(r.attrs.temperature)) && (!sf || (sf & 1) > 0);
-    });
+    const cfgItems = room.cfg ? listOf(room.cfg.climate) : [];
+    const rows = room.cfg
+      ? cfgItems.map(i => ({row: this.row(i.entity), item: i}))
+      : room.rows.filter(r => r.domain === 'climate').map(row => ({row, item: {entity: row.id, name: row.name}}));
+    const list = rows.filter(({row, item}) => {
+      if (!available(row) || row.hidden || row.domain !== 'climate' || row.state === 'off') return false;
+      if (row.attrs.temperature == null || !Number.isFinite(Number(row.attrs.temperature))) return false;
+      const sf = Number(row.attrs.supported_features);
+      if (sf && (sf & 1) === 0) return false;
+      // Floor / DHW setpoints are plant controls, not a room target (“cel”)
+      if (this.heatIsFloor(item) || this.heatIsDhw(item)) return false;
+      if (this.heatIsFloor({name: row.name, climate: row.id}) || this.heatIsDhw({name: row.name, climate: row.id})) return false;
+      return true;
+    }).map(({row}) => row);
     return [...list.filter(r=>!this.isAC(r)),...list.filter(r=>this.isAC(r))];
   }
   ringOn(kind,room) {

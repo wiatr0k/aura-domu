@@ -831,9 +831,8 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .clim-temp .heat-spark{min-height:120px;width:100%;--spark:inherit;--spark-fill:color-mix(in srgb,var(--spark) 16%,transparent)}
 .clim-temp .heat-spark-meta{width:100%;position:relative;z-index:2;align-items:center;font-size:13px}
 .clim-temp .heat-spark-title{align-items:center;gap:10px 14px}
-.clim-temp .heat-spark-title > .label{max-width:none;margin:0;pointer-events:none;color:var(--ink)}
-.clim-temp .heat-spark-title > .label.heat-spark-room{color:var(--ink)}
-.clim-temp .heat-spark-title > .label svg{color:var(--spark)}
+.clim-temp .heat-spark-title > .heat-spark-room{display:inline-flex;align-items:center;gap:7px;max-width:none;margin:0;font-size:13px;font-weight:550;letter-spacing:.015em;color:var(--ink)}
+.clim-temp .heat-spark-title > .heat-spark-room svg{width:16px;height:16px;padding:0;border-radius:0;color:var(--spark);flex:none}
 .clim-temp .heat-spark-avg{display:inline-flex;align-items:baseline;gap:6px;color:var(--muted);font-size:13px;font-weight:500;letter-spacing:.015em}
 .clim-temp .heat-spark-avg b{color:var(--spark);font-size:13px;font-weight:550;letter-spacing:-.01em}
 .clim-temp .heat-spark-avg.hum b{color:var(--hum,#3d7ab8)}
@@ -7280,8 +7279,8 @@ class AuraDomu extends HTMLElement {
     const roomGlyph = title ? roomIcon(title) : 'thermo';
     const label = showTitle
       ? (tone
-        ? `<span class="label heat-spark-room">${icon(roomGlyph)}${escapeHTML(T(title || 'Temperatura dziś'))}</span>`
-        : `<span class="${tone ? 'heat-spark-room' : ''}">${escapeHTML(T(title || 'Temperatura dziś'))}</span>`)
+        ? `<span class="heat-spark-room">${icon(roomGlyph)}${escapeHTML(T(title || 'Temperatura dziś'))}</span>`
+        : `<span>${escapeHTML(T(title || 'Temperatura dziś'))}</span>`)
       : '';
     const tempBit = cur != null ? `<b>${escapeHTML(format(cur, this.tempUnit()))}</b>` : '<b>—</b>';
     const humBit = hum != null ? `<b class="hum">${escapeHTML(format(hum, '%'))}</b>` : '';

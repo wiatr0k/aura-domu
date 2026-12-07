@@ -990,8 +990,8 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .ac-mode-legend .preset svg{width:14px;height:14px;color:var(--mode,var(--symbol))}
 .ac-mode-legend .preset[aria-pressed=true]{color:var(--ink);background:var(--concave);border-color:transparent;box-shadow:var(--sunken-sm),inset 0 0 0 1px color-mix(in srgb,var(--mode,var(--accent)) 42%,transparent)}
 .ac-mode-legend .preset small{font-size:10.5px;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
-.ac-mode-track{position:relative;height:28px;border-radius:12px;background:var(--low);box-shadow:var(--sunken-sm);overflow:hidden;width:100%}
-.ac-mode-track i{position:absolute;top:4px;bottom:4px;border-radius:5px;min-width:2px;background:var(--mode,var(--muted));opacity:.92}
+.ac-mode-track{position:relative;height:28px;border-radius:0;background:var(--low);box-shadow:var(--sunken-sm);overflow:hidden;width:100%}
+.ac-mode-track i{position:absolute;top:4px;bottom:4px;border-radius:0;min-width:2px;background:var(--mode,var(--muted));opacity:.92}
 .ac-mode-track i[data-dim]{opacity:.2}
 .ac-mode-axis{position:relative;height:18px;margin-top:4px;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .ac-mode-axis span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;pointer-events:none}

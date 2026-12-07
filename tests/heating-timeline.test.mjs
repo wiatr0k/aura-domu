@@ -244,4 +244,50 @@ test('heatTempTracks and chart use outdoor supply and return', async () => {
   assert.match(html, /heat-temp-chart/);
   assert.match(html, /heat-temp-svg/);
   assert.match(html, /data-key="outlet"/);
+  assert.doesNotMatch(html, /Przesuń po osi/);
+});
+
+test('heatTempTracks includes DHW from dhw_temp or DHW room', async () => {
+  const DHW = 'sensor.dhw_tank_temperature';
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  const t0 = start.getTime() / 1000;
+  const hass = makeHass({
+    entities: [
+      {id: 'climate.salon', name: 'Termostat', state: 'heat', attrs: {hvac_action: 'heating', current_temperature: 21, temperature: 22, hvac_modes: ['heat', 'off']}},
+      {id: 'climate.dhw', name: 'Ciepła woda', state: 'heat', attrs: {current_temperature: 48, temperature: 50, hvac_modes: ['heat', 'off']}},
+      {id: COMP, name: 'Kompresor LG', state: 'on'},
+      {id: DEF, name: 'Odmrażanie LG', state: 'off'},
+      {id: OUT, name: 'Na zewnątrz', state: '1.1', attrs: {unit_of_measurement: '°C', device_class: 'temperature'}},
+      {id: FLOW, name: 'Zasilanie', state: '42', attrs: {unit_of_measurement: '°C', device_class: 'temperature'}},
+      {id: RET, name: 'Powrót', state: '35.7', attrs: {unit_of_measurement: '°C', device_class: 'temperature'}},
+      {id: DHW, name: 'CWU', state: '48', attrs: {unit_of_measurement: '°C', device_class: 'temperature'}},
+    ],
+  });
+  hass.callWS = async ({entity_ids}) => {
+    const out = {};
+    for (const id of entity_ids) out[id] = id === DHW ? [{s: '45', lu: t0}, {s: '48', lu: t0 + 1800}] : [];
+    return out;
+  };
+  const card = cardWith(hass, {
+    heating_page: {
+      source: 'climate.salon',
+      compressor: COMP,
+      defrost: DEF,
+      outdoor: OUT,
+      outlet: FLOW,
+      inlet: RET,
+      dhw_temp: DHW,
+      rooms: [
+        {name: 'Salon', climate: 'climate.salon'},
+        {name: 'Ciepła woda', climate: 'climate.dhw', sub: 'Zasobnik CWU'},
+      ],
+    },
+  });
+  const tracks = card.heatTempTracks();
+  assert.equal(tracks.at(-1)?.key, 'dhw');
+  assert.equal(tracks.at(-1)?.id, DHW);
+  card.heatHistAt = 0;
+  await card.heatHistory();
+  const html = card.heatTempChart();
+  assert.match(html, /data-key="dhw"/);
 });

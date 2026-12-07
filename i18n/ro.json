@@ -956,7 +956,6 @@
     "Przytrzymaj: menu": "Ține apăsat: meniu",
     "Otwarcie zaworu {v}%": "Supapă deschisă {v}%",
     "Zaryglowane": "Încuiat",
-    "Alarm": "Alarmă",
     "Pokaż wszystkie ({n})": "Arată toate ({n})",
     "Pokaż tylko słabe": "Arată doar cele slabe",
     "Wszystkie baterie są naładowane.": "Toate bateriile sunt în regulă.",
@@ -1017,7 +1016,8 @@
     "średnia": "medie",
     "Temperatura: {n}": "Temperatură: {n}",
     "Edytuj": "Editează",
-    "Wczytuję kalendarz.": "Se încarcă calendarul."
+    "Wczytuję kalendarz.": "Se încarcă calendarul.",
+    "CWU": "ACM"
   },
   "Wszystkie światła zgaszone": "Toate luminile sunt stinse",
   "Średnia temperatura": "Temperatură medie",

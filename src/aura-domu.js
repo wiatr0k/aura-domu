@@ -980,6 +980,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .heat-temp-legend [data-key=outdoor]{color:var(--heat-out)}
 .heat-temp-legend [data-key=outlet]{color:var(--heat-comp)}
 .heat-temp-legend [data-key=inlet]{color:var(--heat-defrost)}
+.heat-temp-legend [data-key=dhw]{color:var(--accent)}
 .heat-temp-plot{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:4px;width:100%;touch-action:none;cursor:crosshair}
 .heat-temp-y{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding:2px 0 26px;font-size:10.5px;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:450}
 .heat-temp-main{min-width:0;display:grid;gap:6px}
@@ -992,6 +993,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .heat-temp-svg .series[data-key=outdoor]{stroke:var(--heat-out)}
 .heat-temp-svg .series[data-key=outlet]{stroke:var(--heat-comp)}
 .heat-temp-svg .series[data-key=inlet]{stroke:var(--heat-defrost)}
+.heat-temp-svg .series[data-key=dhw]{stroke:var(--accent)}
 .heat-temp-svg .now-line{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 4;opacity:.75}
 .heat-temp-x{display:flex;justify-content:space-between;font-size:11px;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:450}
 .heat-temp-readout{min-height:1.35em;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -1393,7 +1395,7 @@ const EN = {
   'Przesuń po osi, żeby zobaczyć stan.':'Drag along the timeline to see the state.','{a}–{b} · {d}':'{a}–{b} · {d}','jeszcze nie':'not yet',
   'Czas pracy dziś':'Runtime today','Cykle dziś':'Cycles today','Czas pracy':'Runtime','Cykle':'Cycles','Najdłuższy cykl':'Longest cycle','Udział w dniu':'Share of the day','cykl':'cycle','cykle':'cycles','cykli':'cycles','brak cykli':'no cycles',
   'Poprzedni dzień':'Previous day','Następny dzień':'Next day',
-  'powrót':'return','zasilanie':'flow','Pompa ciepła':'Heat pump','Temperatury dziś':'Temperatures today','Temperatura dziś':'Temperature today','Przesuń po osi, żeby zobaczyć temperatury.':'Drag along the timeline to see the temperatures.',
+  'powrót':'return','zasilanie':'flow','Pompa ciepła':'Heat pump','Temperatury dziś':'Temperatures today','Temperatura dziś':'Temperature today','CWU':'DHW','Przesuń po osi, żeby zobaczyć temperatury.':'Drag along the timeline to see the temperatures.',
   'Tryb cichy':'Silent mode','tryb cichy':'silent mode','Błąd pompy':'Heat pump fault','Przepływ':'Flow rate','Energia dziś':'Energy today','ΔT':'ΔT','pauza – grzanie CWU':'paused – heating DHW','grzeje – pompa pracuje':'heating – heat pump on','spada':'falling','rośnie':'rising','stabilnie':'steady',
   'Energia':'Energy','Temperatury':'Temperatures','Przesuń po osi, żeby zobaczyć zużycie.':'Drag along the chart to see usage.','Suma {n} dni':'{n}-day total','Średnio / dzień':'Daily average','Zakres':'Range','Pełny ekran':'Fullscreen','Zamknij pełny ekran':'Close fullscreen','3 dni':'3 days','7 dni':'7 days','14 dni':'14 days','30 dni':'30 days',
   'COP':'COP','Średni COP':'Average COP','Najwyższy':'Highest','Najniższy':'Lowest','Przesuń po osi, żeby zobaczyć COP.':'Drag along the chart to see COP.','szacunek z ciepła / energii':'estimate from heat / energy',
@@ -6721,13 +6723,13 @@ class AuraDomu extends HTMLElement {
     this.heatScrubbing = false;
     for (const cursor of this.shadowRoot.querySelectorAll('.heat-guide.heat-cursor')) cursor.removeAttribute('data-on');
     const readout = this.$('.heat-scrub-readout');
-    if (readout) readout.textContent = T('Przesuń po osi, żeby zobaczyć stan.');
+    if (readout) readout.textContent = '';
     const tempReadout = this.$('.heat-temp-readout');
-    if (tempReadout) tempReadout.textContent = T('Przesuń po osi, żeby zobaczyć temperatury.');
+    if (tempReadout) tempReadout.textContent = '';
     const energyReadout = this.$('.heat-energy-readout');
-    if (energyReadout) energyReadout.textContent = T('Przesuń po osi, żeby zobaczyć zużycie.');
+    if (energyReadout) energyReadout.textContent = '';
     const copReadout = this.$('.heat-cop-readout');
-    if (copReadout) copReadout.textContent = T('Przesuń po osi, żeby zobaczyć COP.');
+    if (copReadout) copReadout.textContent = '';
     for (const bar of this.shadowRoot.querySelectorAll('.heat-energy-svg .bar[data-on]')) bar.removeAttribute('data-on');
   }
   heatScrub(ev) {
@@ -6811,7 +6813,7 @@ class AuraDomu extends HTMLElement {
     const nowGuide = today
       ? `<div class="heat-guide heat-now" data-label="${escapeHTML(T('teraz'))}" style="left:0;top:0;height:0" data-x="${nowX.toFixed(2)}"></div>`
       : '';
-    return `<article class="tile wide-tile heat-chart${this.heatChartFsClass('timeline')}"><div class="heat-chart-head"><span class="label">${icon('clock')}${T('Kompresor i odmrażanie')}</span>${this.heatChartActions('timeline')}</div><div class="card-body"><p class="heat-scrub-readout">${escapeHTML(T('Przesuń po osi, żeby zobaczyć stan.'))}</p><div class="heat-plot">${lanes}<div class="heat-axis-row"><div class="heat-lane-meta" aria-hidden="true"></div><div class="heat-axis-wrap"><div class="heat-axis">${axis}</div></div></div>${nowGuide}<div class="heat-guide heat-cursor"></div></div>${this.heatStatsBlock()}</div></article>`;
+    return `<article class="tile wide-tile heat-chart${this.heatChartFsClass('timeline')}"><div class="heat-chart-head"><span class="label">${icon('clock')}${T('Kompresor i odmrażanie')}</span>${this.heatChartActions('timeline')}</div><div class="card-body"><p class="heat-scrub-readout"></p><div class="heat-plot">${lanes}<div class="heat-axis-row"><div class="heat-lane-meta" aria-hidden="true"></div><div class="heat-axis-wrap"><div class="heat-axis">${axis}</div></div></div>${nowGuide}<div class="heat-guide heat-cursor"></div></div>${this.heatStatsBlock()}</div></article>`;
   }
   placeHeatNow() {
     if (!this.heatLogIsToday()) return;
@@ -6870,10 +6872,13 @@ class AuraDomu extends HTMLElement {
       // Prefer short labels over HA friendly names that include the device brand/model.
       return {id, key, label: this.displayText(p[`${key}_name`] || fallback)};
     };
+    const dhwRoom = this.heatRooms().find(r => this.heatIsDhw(r));
+    const dhwId = p.dhw_temp || (dhwRoom ? this.heatRoomTempId(dhwRoom) : null);
     return [
       track(p.outdoor, 'outdoor', T('Na zewnątrz')),
       track(p.outlet || p.water_out, 'outlet', cap(T('zasilanie'))),
       track(p.inlet || p.water_in, 'inlet', cap(T('powrót'))),
+      track(dhwId, 'dhw', T('CWU')),
     ].filter(Boolean);
   }
   heatTempPoints(list, start, end) {
@@ -6973,7 +6978,7 @@ class AuraDomu extends HTMLElement {
       return {...tr, pts};
     }).filter(tr => tr.pts.length);
     if (!series.length) {
-      return `<article class="tile heat-temp-chart${this.heatChartFsClass('temp')}"><div class="heat-chart-head"><span class="label">${icon('thermo')}${title}</span>${this.heatChartActions('temp', rangeBtns)}</div><div class="card-body"><p class="heat-temp-readout">${escapeHTML(T('Przesuń po osi, żeby zobaczyć temperatury.'))}</p><p class="note-line">${escapeHTML(this.heatLogIsToday() ? T('od północy') : this.heatLogLabel())}</p></div></article>`;
+      return `<article class="tile heat-temp-chart${this.heatChartFsClass('temp')}"><div class="heat-chart-head"><span class="label">${icon('thermo')}${title}</span>${this.heatChartActions('temp', rangeBtns)}</div><div class="card-body"><p class="heat-temp-readout"></p><p class="note-line">${escapeHTML(this.heatLogIsToday() ? T('od północy') : this.heatLogLabel())}</p></div></article>`;
     }
     const vals = series.flatMap(s => s.pts.map(p => p.v));
     let min = Math.min(...vals), max = Math.max(...vals);
@@ -7008,7 +7013,7 @@ class AuraDomu extends HTMLElement {
     const nowLine = this.heatLogIsToday()
       ? `<line class="now-line" x1="${nowX.toFixed(2)}" y1="0" x2="${nowX.toFixed(2)}" y2="${H}"/>`
       : '';
-    return `<article class="tile heat-temp-chart${this.heatChartFsClass('temp')}"><div class="heat-chart-head"><span class="label">${icon('thermo')}${title}</span>${this.heatChartActions('temp', rangeBtns)}</div><div class="card-body"><div class="heat-chart-tools"><p class="heat-temp-readout">${escapeHTML(T('Przesuń po osi, żeby zobaczyć temperatury.'))}</p><div class="heat-temp-legend">${legend}</div></div><div class="heat-temp-plot"><div class="heat-temp-y">${yLabels}</div><div class="heat-temp-main"><div class="heat-temp-canvas"><svg class="heat-temp-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${gridV}${gridH}${lines}${nowLine}</svg><div class="heat-guide heat-cursor"></div></div><div class="heat-temp-x">${xLabels}</div></div></div></div></article>`;
+    return `<article class="tile heat-temp-chart${this.heatChartFsClass('temp')}"><div class="heat-chart-head"><span class="label">${icon('thermo')}${title}</span>${this.heatChartActions('temp', rangeBtns)}</div><div class="card-body"><div class="heat-chart-tools"><p class="heat-temp-readout"></p><div class="heat-temp-legend">${legend}</div></div><div class="heat-temp-plot"><div class="heat-temp-y">${yLabels}</div><div class="heat-temp-main"><div class="heat-temp-canvas"><svg class="heat-temp-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${gridV}${gridH}${lines}${nowLine}</svg><div class="heat-guide heat-cursor"></div></div><div class="heat-temp-x">${xLabels}</div></div></div></div></article>`;
   }
   heatTempMonitorRow() {
     const temp = this.heatTempChart();
@@ -7147,7 +7152,7 @@ class AuraDomu extends HTMLElement {
     const rangeBtns = this.heatRangeButtons('energy', range, [[7, '7 dni'], [14, '14 dni'], [30, '30 dni']]);
     const days = this.heatEnergyDaysData?.length === range ? this.heatEnergyDaysData : null;
     if (!days?.length) {
-      return `<article class="tile heat-energy-chart${this.heatChartFsClass('energy')}"><div class="heat-chart-head"><span class="label">${icon('bolt')}${T('Energia')}</span>${this.heatChartActions('energy', rangeBtns)}</div><div class="card-body"><p class="heat-energy-readout">${escapeHTML(T('Przesuń po osi, żeby zobaczyć zużycie.'))}</p><p class="note-line">${escapeHTML(T('Brak danych'))}</p></div></article>`;
+      return `<article class="tile heat-energy-chart${this.heatChartFsClass('energy')}"><div class="heat-chart-head"><span class="label">${icon('bolt')}${T('Energia')}</span>${this.heatChartActions('energy', rangeBtns)}</div><div class="card-body"><p class="heat-energy-readout"></p><p class="note-line">${escapeHTML(T('Brak danych'))}</p></div></article>`;
     }
     const vals = days.map(d => d.v).filter(v => v != null && Number.isFinite(v));
     const max = Math.max(1, ...(vals.length ? vals : [1]));
@@ -7186,7 +7191,7 @@ class AuraDomu extends HTMLElement {
     })();
     return `<article class="tile heat-energy-chart${this.heatChartFsClass('energy')}"><div class="heat-chart-head"><span class="label">${icon('bolt')}${T('Energia')}</span>${this.heatChartActions('energy', rangeBtns)}</div><div class="card-body">
       <div class="heat-energy-sum"><span>${T('Suma {n} dni', {n: range})} · <b>${escapeHTML(format(sum, 'kWh'))}</b></span><span>${T('Średnio / dzień')} · <b>${escapeHTML(format(avg, 'kWh'))}</b></span></div>
-      <p class="heat-energy-readout">${escapeHTML(T('Przesuń po osi, żeby zobaczyć zużycie.'))}</p>
+      <p class="heat-energy-readout"></p>
       <div class="heat-energy-plot"><div class="heat-energy-y">${yLabels}</div><div class="heat-energy-main"><div class="heat-energy-canvas"><svg class="heat-energy-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid}${bars}</svg><div class="heat-guide heat-cursor"></div></div><div class="heat-energy-x">${xRow}</div></div></div>
     </div></article>`;
   }
@@ -7415,7 +7420,7 @@ class AuraDomu extends HTMLElement {
       else outPts[outPts.length - 1] = {t: end, v: outLive};
     }
     if (pts.length < 2) {
-      return `<article class="tile heat-cop-chart${this.heatChartFsClass('cop')}"><div class="heat-chart-head"><span class="label">${icon('hpump')}${T('COP')}</span>${this.heatChartActions('cop', rangeBtns)}</div><div class="card-body">${note}<p class="heat-cop-readout">${escapeHTML(T('Przesuń po osi, żeby zobaczyć COP.'))}</p><p class="note-line">${escapeHTML(live != null ? `${T('Teraz')} · ${format(live, '')}` : T('Brak danych'))}</p></div></article>`;
+      return `<article class="tile heat-cop-chart${this.heatChartFsClass('cop')}"><div class="heat-chart-head"><span class="label">${icon('hpump')}${T('COP')}</span>${this.heatChartActions('cop', rangeBtns)}</div><div class="card-body">${note}<p class="heat-cop-readout"></p><p class="note-line">${escapeHTML(live != null ? `${T('Teraz')} · ${format(live, '')}` : T('Brak danych'))}</p></div></article>`;
     }
     const vals = pts.map(p => p.v);
     let min = Math.min(...vals), max = Math.max(...vals);
@@ -7472,7 +7477,7 @@ class AuraDomu extends HTMLElement {
       : '';
     return `<article class="tile heat-cop-chart${this.heatChartFsClass('cop')}"><div class="heat-chart-head"><span class="label">${icon('hpump')}${T('COP')}</span>${this.heatChartActions('cop', rangeBtns)}</div><div class="card-body">
       <div class="heat-cop-sum">${sumBits}</div>${note}
-      <div class="heat-chart-tools"><p class="heat-cop-readout">${escapeHTML(T('Przesuń po osi, żeby zobaczyć COP.'))}</p>${legend}</div>
+      <div class="heat-chart-tools"><p class="heat-cop-readout"></p>${legend}</div>
       <div class="heat-cop-plot${outPts.length ? ' has-out' : ''}"><div class="heat-cop-y">${yLabels}</div><div class="heat-cop-main"><div class="heat-cop-canvas"><svg class="heat-cop-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid}${area ? `<path class="fill" d="${area}"/>` : ''}${outLine ? `<path class="series" data-key="outdoor" d="${outLine}"/>` : ''}<path class="series" data-key="cop" d="${line}"/>${nowLine}</svg><div class="heat-guide heat-cursor"></div></div><div class="heat-cop-x">${xLabels}</div></div>${outPts.length ? `<div class="heat-cop-y-out">${yOutLabels}</div>` : ''}</div>
     </div></article>`;
   }

@@ -225,7 +225,7 @@ test('heatTempMonitorRow pairs temperature chart with pump monitor', () => {
   assert.equal(boiler.heatTempMonitorRow(), '');
 });
 
-test('climateRange for DHW allows below HA-reported 40°C min', () => {
+test('climateRange for DHW uses fixed 30–45°C dial', () => {
   const hass = makeHass({
     entities: [
       {id: 'climate.dhw', name: 'LG Therma V Ciepła woda', state: 'heat', attrs: {min_temp: 40, max_temp: 55, temperature: 45, current_temperature: 40, hvac_modes: ['heat']}},
@@ -238,8 +238,7 @@ test('climateRange for DHW allows below HA-reported 40°C min', () => {
     },
   });
   const range = card.climateRange(card.row('climate.dhw'));
-  assert.equal(range.max, 55);
-  assert.ok(range.min <= 15, `expected min <= 15, got ${range.min}`);
+  assert.deepEqual(range, {min: 30, max: 45});
 });
 
 test('heatPower turning DHW on switches silent mode off', async () => {

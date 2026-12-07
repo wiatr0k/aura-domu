@@ -3932,10 +3932,9 @@ class AuraDomu extends HTMLElement {
     const hint = {name:row?.name || a.friendly_name,climate:row?.id};
     const min = Number(a.min_temp), max = Number(a.max_temp);
     const fromEntity = Number.isFinite(min) && Number.isFinite(max) && max > min;
-    // DHW: LG Therma V often reports min 40°C in HA, but the outdoor unit accepts lower setpoints
+    // DHW: fixed dial range — HA/LG often reports a misleading min_temp (e.g. 40°C)
     if (this.heatIsDhw(hint)) {
-      if (fromEntity) return {min: Math.min(min, f ? 59 : 15), max};
-      return f ? {min:59,max:131} : {min:15,max:55};
+      return f ? {min:86,max:113} : {min:30,max:45};
     }
     if (this.heatIsFloor(hint)) {
       if (fromEntity) return {min,max};

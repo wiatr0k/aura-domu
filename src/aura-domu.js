@@ -4638,11 +4638,22 @@ class AuraDomu extends HTMLElement {
       return `<button class="tile room${heating ? ' active' : ''}" data-room="${escapeHTML(room.id)}"><span class="label">${icon(roomIcon(room.name))}${escapeHTML(this.displayText(room.name))}</span><span><span class="value">${temp != null ? escapeHTML(format(temp,unit)) : '—'}</span>${note ? `<span class="note">${escapeHTML(note)}</span>` : ''}</span><span class="arrow">${icon('arrow')}</span></button>`;
     }).join('');
     const seen = new Set();
-    // Climate tab: only air conditioners — thermostats stay on Heating / room views
-    const isAcItem = item => this.isAC(this.row(item.entity));
+    // Climate tab: real AC only — skip floor circuits / DHW even if they expose cool/heat/auto
+    const climateTabItem = item => {
+      const row = this.row(item.entity);
+      if (!this.isAC(row)) return false;
+      if (this.heatIsFloor(item) || this.heatIsDhw(item)) return false;
+      if (this.heatIsFloor({name: row?.name, climate: item.entity}) || this.heatIsDhw({name: row?.name, climate: item.entity})) return false;
+      return true;
+    };
     const items = [...listOf(this.config?.climate),...rooms.flatMap(room=>listOf(room.cfg?.climate))]
-      .filter(item=>!seen.has(item.entity) && seen.add(item.entity) && isAcItem(item));
-    for (const row of this.getModel().rows) if (row.domain === 'climate' && !row.hidden && !row.vehicle && !seen.has(row.id) && this.isAC(row)) { seen.add(row.id); items.push({entity:row.id}); }
+      .filter(item=>!seen.has(item.entity) && seen.add(item.entity) && climateTabItem(item));
+    for (const row of this.getModel().rows) {
+      if (row.domain !== 'climate' || row.hidden || row.vehicle || seen.has(row.id)) continue;
+      if (!climateTabItem({entity: row.id, name: row.name})) continue;
+      seen.add(row.id);
+      items.push({entity: row.id});
+    }
     const h = this.houseTemp();
     let average, count, label = 'Średnia temperatura';
     if (['room','all','selected'].includes(h.mode)) {

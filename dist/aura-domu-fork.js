@@ -985,11 +985,10 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .ac-mode-chart{display:grid;gap:12px;width:100%;margin-top:2px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--edge) 80%,transparent)}
 .ac-mode-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;width:100%}
 .ac-mode-head .label{max-width:none;margin:0}
-.ac-mode-legend{display:flex;flex-wrap:wrap;gap:6px;width:100%}
-.ac-mode-legend .preset{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;font-size:12px;min-height:32px}
-.ac-mode-legend .preset svg{width:14px;height:14px;color:var(--mode,var(--symbol))}
-.ac-mode-legend .preset[aria-pressed=true]{color:var(--ink);background:var(--concave);border-color:transparent;box-shadow:var(--sunken-sm),inset 0 0 0 1px color-mix(in srgb,var(--mode,var(--accent)) 42%,transparent)}
-.ac-mode-legend .preset small{font-size:10.5px;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.ac-mode-legend{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:12px;color:var(--muted);justify-content:flex-end;flex:0 1 auto;min-width:0}
+.ac-mode-legend button{display:inline-flex;align-items:center;gap:0;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;font-variant-numeric:tabular-nums}
+.ac-mode-legend i{display:inline-block;width:14px;height:3px;border-radius:0;margin-right:6px;vertical-align:middle;background:var(--mode,currentColor);flex:none}
+.ac-mode-legend button[aria-pressed=true]{color:var(--ink);font-weight:550}
 .ac-mode-plot{position:relative;display:grid;gap:4px;width:100%;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
 .ac-mode-readout{min-height:1.35em;margin:0;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .ac-mode-readout strong{color:var(--ink);font-weight:550}
@@ -4890,9 +4889,8 @@ class AuraDomu extends HTMLElement {
     });
     const modeLabel = m => m === 'off' ? T('Wył.') : T(acModeLabels[m] || String(m).replace(/_/g, ' '));
     const legend = modes.map(m => {
-      const glyph = m === 'off' ? 'power' : (acModeGlyph[m] || 'thermo');
       const dur = msByMode[m] != null ? this.heatDur(msByMode[m]) : '';
-      return `<button type="button" class="preset" data-act="ac-mode-filter" data-id="${escapeHTML(row.id)}" data-val="${escapeHTML(m)}" aria-pressed="${filter === m}" style="--mode:${acModeTone[m] || 'var(--muted)'}">${icon(glyph)}${escapeHTML(modeLabel(m))}${dur ? `<small>${escapeHTML(dur)}</small>` : ''}</button>`;
+      return `<button type="button" data-act="ac-mode-filter" data-id="${escapeHTML(row.id)}" data-val="${escapeHTML(m)}" aria-pressed="${filter === m}" style="--mode:${acModeTone[m] || 'var(--muted)'}"><i></i>${escapeHTML(modeLabel(m))}${dur ? ` · ${escapeHTML(dur)}` : ''}</button>`;
     }).join('');
     const bars = segs.map(s => {
       const left = ((s.t0 - start) / span) * 100;
@@ -4921,10 +4919,11 @@ class AuraDomu extends HTMLElement {
       }).join('');
     }
     const rangeBtns = this.heatRangeButtons('ac-mode', range, [[1, T('Dziś')], [3, '3 dni'], [7, '7 dni'], [30, '30 dni']]);
+    const tools = `<div class="heat-chart-tools"><p class="ac-mode-readout"></p><div class="ac-mode-legend">${legend}</div></div>`;
     const plot = bars
-      ? `<p class="ac-mode-readout"></p><div class="ac-mode-plot" data-id="${escapeHTML(row.id)}" data-start="${start}" data-end="${end}"><div class="ac-mode-track">${bars}</div><div class="ac-mode-axis">${axis}</div><div class="heat-guide heat-cursor"></div></div>`
+      ? `<div class="ac-mode-plot" data-id="${escapeHTML(row.id)}" data-start="${start}" data-end="${end}"><div class="ac-mode-track">${bars}</div><div class="ac-mode-axis">${axis}</div><div class="heat-guide heat-cursor"></div></div>`
       : `<p class="ac-mode-empty">${escapeHTML(T('Brak historii trybu'))}</p>`;
-    return `<div class="ac-mode-chart"><div class="ac-mode-head"><span class="label">${icon('clock')}${escapeHTML(T('Historia trybu'))}</span>${rangeBtns}</div><div class="ac-mode-legend">${legend}</div>${plot}</div>`;
+    return `<div class="ac-mode-chart"><div class="ac-mode-head"><span class="label">${icon('clock')}${escapeHTML(T('Historia trybu'))}</span>${rangeBtns}</div>${tools}${plot}</div>`;
   }
 
   climateCards(items) {

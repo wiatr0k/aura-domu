@@ -1,15 +1,203 @@
 # Changelog
 
-## 0.18.7-fork — sync with upstream
+## 0.19.13-fork — sync with upstream
 
-- Zsynchronizowano forka z oficjalnym **Aura domu v0.18.7**.
-- Zachowano: `custom:aura-domu-fork`, monitor pompy / wykresy dnia, klimat (AC + temperatury z wilgotnością), poprawki CWU/podłogówki, przykład Szubin.
-- Dołączono upstream 0.18.5–0.18.7: zerowanie kosztów energii, do 10 czujników sieci/poboru, tłumaczenia fr/cs/sv/it, poprawki pickera.
+- Zsynchronizowano forka z oficjalnym **Aura domu v0.19.13**.
+- Zachowano: `custom:aura-domu-fork`, klimat (AC + historia trybu + temperatury), ogrzewanie/CWU, kamery w panelu Aura, przełączniki chrome HA, ukryte tytuły zakładek, przykład Szubin.
+- Dołączono upstream 0.18.8–0.19.13: Persons, Football/Sport, appliances, shopping, EV na Energy, fans, confirm toggle, nowe rysunki i tłumaczenia.
 
-## 0.18.8 (w przygotowaniu / in progress)
+## 0.19.13
 
-- PL: **Instrukcja instalacji: Marketplace (dawniej HACS).** Od Home Assistant 2026.11 HACS jest wbudowany jako Marketplace (Ustawienia → Marketplace → Zainstaluj). README PL i EN opisują teraz oba sposoby: Marketplace w nowym HA i HACS w starszym. Dodana uwaga, że po aktualizacji HA Aura zainstalowana przez HACS przechodzi do Marketplace sama. Sama karta się nie zmienia. Dziękuję @deuszx za zgłoszenie (#14).
-- EN: **Install guide: Marketplace (formerly HACS).** Since Home Assistant 2026.11, HACS is built in as Marketplace (Settings → Marketplace → Install). The English and Polish READMEs now cover both: Marketplace on new HA and HACS on older HA. A note says that Aura installed with HACS moves to Marketplace by itself after the HA update. The card itself does not change. Thanks to @deuszx for the report (#14).
+- PL: **Wentylatory w pokoju:** wentylatory (także przełączniki z kategorią „Wentylator”) mają własną sekcję „Wentylatory” zamiast „Światła”.
+- EN: **Fans in a room:** fans (also switches with the "Fan" category) have their own "Fans" section instead of "Lights".
+- PL: **Kategoria „Inne”:** przełącznik z kategorią „Inne” nie znika z pokoju, tylko pokazuje się w sekcji „Inne”.
+- EN: **"Other" category:** a switch set to "Other" no longer disappears from its room; it shows in an "Other" section.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
+## 0.19.12
+
+- PL: **Pytaj przed przełączeniem:** opcjonalnie światło lub przełącznik zmienia stan dopiero po drugim stuknięciu (w ciągu 5 s). Włączysz to dla jednego urządzenia w karcie (Dostosuj → urządzenie → „Pytaj przed przełączeniem”) albo w YAML: `confirm_toggles: true` lub lista encji. Domyślnie wyłączone.
+- EN: **Confirm before switching:** optionally a light or switch changes only after a second tap (within 5 s). Turn it on for one device in the card (Customise → device → "Confirm before switching") or in YAML: `confirm_toggles: true` or a list of entities. Off by default.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
+## 0.19.11
+
+- PL: **Nowy język: słowacki** (Slovenčina).
+- EN: **New language: Slovak** (Slovenčina).
+- PL: **Ochrona:** nagłówek sekcji czujników dopasowuje się sam: „Okna”, „Drzwi” albo „Drzwi i okna”, zależnie od typu czujników w Home Assistant.
+- EN: **Security:** the contact sensor heading now fits the sensors: "Windows", "Doors" or "Doors and windows", based on their device class in Home Assistant.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
+## 0.19.10
+
+- PL: **Ciemny motyw:** osobne rysunki nagłówków zakładek do ciemnego tła, ostre i bez prostokąta. Rysunki są też ostrzejsze w jasnym motywie.
+- EN: **Dark theme:** separate tab header drawings made for the dark background, sharp and without a rectangle. Drawings are also sharper in the light theme.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
+## 0.19.9
+
+- PL: **Pokoje na telefonie:** rysunek na kafelku jest mniejszy i zostaje w prawym dolnym rogu, nie wchodzi pod przycisk żarówki.
+- EN: **Rooms on a phone:** the tile drawing is smaller and stays in the bottom-right corner, not under the bulb button.
+- PL: **Nagłówek pokoju** ma ten sam rysunek co kafelek (np. Drukarka 3D, Kocia strefa, WC, Korytarz), a nie ogólny.
+- EN: **The room header** has the same drawing as its tile (for example 3D printer, cat corner, WC, hallway), not a generic one.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
+## 0.19.8
+
+- PL: **Nowe rysunki** w nagłówkach Multimediów i Ustawień.
+- EN: **New drawings** in the Media and Settings headers.
+- PL: **Sport:** w kreatorze „Dodaj drużynę” sporty mają jasne nazwy (piłka nożna na górze, „Futbol amerykański (NFL)” zamiast mylącego „Football”). Drużyny innych sportów (NFL, NBA, NHL…) też są widoczne: najbliższy mecz i wynik; tabela i forma tylko dla piłki nożnej. Zakładka nazywa się wtedy „Sport”.
+- EN: **Sport:** in "Add team" the sports have clear names (football (soccer) first, "American football (NFL)" instead of a confusing "Football"). Teams of other sports (NFL, NBA, NHL…) are shown too: the next game and the score; the table and form only for football (soccer). The tab is then called "Sport".
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
+## 0.19.7
+
+- PL: **Nowe rysunki w nagłówkach zakładek:** Pokoje, Klimat, Ogrzewanie, Kalendarz, Energia, Ochrona, Osoby, Kosze i Piłka. W ciemnym motywie odwracają się same.
+- EN: **New drawings in the tab headers:** Rooms, Climate, Heating, Calendar, Energy, Security, People, Bins and Football. They invert by themselves in the dark theme.
+- PL: **Karta auta na zakładce Energia** (#30): duży procent baterii z zasięgiem i limitem ładowania, stan (ładowanie, podłączone, jazda, zaparkowane, uśpione), szczegóły tylko gdy są w HA (czas do pełna, dodana energia, zamki, otwarte drzwi i szyby, tryb strażnika, kabina, opony z przeliczeniem bar/psi/kPa, przebieg, oprogramowanie, ładowarka). Rysunek auta bez marki z animacją: kabel przy ładowaniu, kręcące się koła przy jeździe. Auta z HA (np. Tesla) są wykrywane same; więcej w `energy_page.ev`.
+- EN: **Car card on the Energy tab** (#30): big battery percentage with range and charge limit, status (charging, plugged in, driving, parked, asleep), details only when HA has them (time to full, energy added, locks, open doors and windows, sentry mode, cabin, tyres converted to bar/psi/kPa, odometer, software, charger). An unbranded car drawing with animation: the cable while charging, turning wheels while driving. Cars in HA (for example Tesla) are found by themselves; more in `energy_page.ev`.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
+## 0.19.6
+
+- PL: **Powitanie z czujnika HA:** Ustawienia → Dom i domownicy → Powitanie albo `greeting_entity`. Np. szablon „Dzień dobry, Ewa i Jan” na tablecie z kontem technicznym.
+- EN: **Greeting from a HA sensor:** Settings → Home and household → Greeting, or `greeting_entity`. For example a template "Good morning, Eugenia and Jens" on a tablet with a technical account.
+- PL: **Deutsch:** poprawki słownictwa i jednolite nazwy zakładek (od społeczności).
+- EN: **Deutsch:** wording fixes and consistent tab names (from the community).
+- PL: **Zakupy:** kafelek na Domu z listą zakupów z Home Assistant (`todo.*`, np. lista HA, Mealie, Bring, Todoist). Stuknięcie otwiera listę: dopisywanie, odhaczanie i „Wyczyść kupione”. Kilka list z przełączaniem; wybór list w Ustawienia → Dom i domownicy. Wspólna dla wszystkich domowników.
+- EN: **Shopping:** a Home tile with your shopping list from Home Assistant (`todo.*`, for example the HA list, Mealie, Bring, Todoist). Tap it to open the list: add, tick off and "Clear bought". Several lists with switching; choose lists in Settings → Home and household. Shared by everyone at home.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
+## 0.19.5
+
+- PL: **AGD w każdym języku** (od społeczności): zmywarki, pralki, suszarki, ekspresy do kawy i piekarniki z Home Connect, Miele, SmartThings, LG ThinQ i podobnych są rozpoznawane niezależnie od języka HA. Karta pokazuje stan, drzwi, start, czas trwania, koniec i postęp, a w spoczynku wybór programu ze **Startem**; w trakcie **Stop** i Pauza. Start i Stop wymagają drugiego stuknięcia. Powiadomienie po końcu programu.
+- EN: **Appliances in any language** (from the community): dishwashers, washers, dryers, coffee machines and ovens from Home Connect, Miele, SmartThings, LG ThinQ and similar are recognised in any HA language. The card shows status, door, start time, duration, end and progress, and while idle a programme picker with **Start**; while running **Stop** and Pause. Start and Stop need a second tap. A notice when a programme ends.
+- PL: **Własne nazwy zakładek:** Ustawienia → Zakładki w menu → przycisk przy zakładce, np. „Ciepło” zamiast „Klimat”. Zapis na koncie HA.
+- EN: **Your own tab names:** Settings → Tabs in the menu → the button next to a tab, for example "Warmth" instead of "Climate". Saved to your HA account.
+- PL: **Fotowoltaika:** stare źródło PV bez czujnika mocy (zostawione tylko dla historii) nie ukrywa już mocy PV.
+- EN: **Solar:** an old PV source without a power sensor (kept only for history) no longer hides the PV power.
+- PL: **Multimedia:** schowane odtwarzacze są domyślnie zwinięte (sama liczba), lista po stuknięciu.
+- EN: **Media:** hidden players are collapsed by default (just the count), the list opens on tap.
+- PL: **Animacje wyłączone** wyłączają też pochylanie kafelków pod myszką.
+- EN: **Animations off** also turns off the tile tilt under the mouse.
+- PL: **Energia:** zero bez minusa (zamiast „-0 kWh”), licznik gazu chowa się bez czujnika gazu, bez powtórzonego kafelka „Moc teraz”, jeden opis pod kosztami zamiast „Odczyt” w każdej linii.
+- EN: **Energy:** zero without a minus sign (instead of "-0 kWh"), the gas meter hides without a gas sensor, no repeated "Power now" tile, one note under costs instead of "Reading" on every line.
+- PL: **Nazwy:** czujniki nazwane tylko „Energia”, „Ruch” itp. dostają pełną nazwę z urządzeniem.
+- EN: **Names:** sensors named only "Energy", "Motion" and similar get the full name with the device.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
+## 0.19.4
+
+- PL: **ไทย.** Tłumaczenie na tajski od społeczności. Przy tajskim profilu HA karta przełącza się sama.
+- EN: **ไทย.** A Thai translation from the community. With a Thai HA profile the card switches by itself.
+- PL: **Piłka: dodawanie drużyn w Aurze.** Ustawienia → Sport → Dodaj drużynę: sport, liga, wyszukanie drużyny i gotowe. Aura uruchamia kreator Team Tracker w HA (konto administratora). Lista śledzonych drużyn z usuwaniem.
+- EN: **Football: add teams in Aura.** Settings → Sport → Add team: sport, league, search for the team and done. Aura runs the Team Tracker setup in HA (administrator account). A list of followed teams with remove.
+- PL: **Piłka:** tabela i terminarz innej ligi nie pokazują się już przy ulubionej drużynie (np. tabela Premier League przy Barcelonie).
+- EN: **Football:** a table and fixtures from another league no longer show for your favourite team (for example the Premier League table with Barcelona).
+- PL: **Chip „słabe baterie”** na Domu można stuknąć: lista słabych baterii, „Wycisz” dla pojedynczej baterii i wyłączenie całego chipa. Ochrona dalej pokazuje wszystkie.
+- EN: **The "low batteries" chip** on Home can be tapped: a list of low batteries, "Mute" for a single battery and turning the whole chip off. Security still shows all of them.
+- PL: **Kafelek Energia:** w Ustawienia → Dom i domownicy wybierzesz czujnik dla dużej liczby i wykresu, np. pobór z sieci zamiast poboru domu.
+- EN: **Energy tile:** in Settings → Home and household choose the sensor for the big number and the chart, for example grid import instead of home use.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
+## 0.19.3
+
+- PL: **Dansk.** Pełne tłumaczenie na duński, przysłane przez społeczność. Przy duńskim profilu HA karta przełącza się sama.
+- EN: **Dansk.** A full Danish translation from the community. With a Danish HA profile the card switches by itself.
+- PL: **Daty z czujników** podawane jako tekst (np. 2026-10-15T14:36:42…) są pokazywane czytelnie: dziś sama godzina, inny dzień data i godzina.
+- PL: **Ikona urządzenia:** w oknie urządzenia można wybrać ikonę Aury (36 do wyboru). Aura ma własne ikony w jednym stylu i nie używa ikon z HA.
+- PL: **Kafelek Piłki na Domu** ma swój rysunek.
+- EN: **Dates from sensors** sent as text (for example 2026-10-15T14:36:42…) now show in a readable way: only the time for today, the date and time for other days.
+- EN: **Device icon:** choose an Aura icon in the device window (36 to pick from). Aura has its own icons in one style and doesn't use HA icons.
+- EN: **The Football tile on Home** has its own drawing.
+- PL: **Zakładka Osoby** (od społeczności): gdzie jest każdy domownik, bateria telefonu i ładowanie, opcjonalnie odczyty zdrowia (YAML). Dane z aplikacji Home Assistant na telefonie. **Adres jest domyślnie ukryty**; włączysz go w Ustawienia → Dom i domownicy.
+- EN: **People tab** (from the community): where each person is, phone battery and charging, optional health readings (YAML). Data from the Home Assistant app on the phone. **The address is hidden by default**; turn it on in Settings → Home and household.
+- PL: **Nowy obszar z HA** (jeszcze bez urządzeń) jest na liście pokoi w oknie urządzenia. Po przeniesieniu urządzenia pokój pojawia się w Aurze.
+- EN: **A new HA area** (still without devices) is in the room list in the device window. Move a device there and the room shows in Aura.
+- PL: **„Zeruj naliczanie”** w ustawieniach kosztów nie zwija już okna, więc od razu widać „Stuknij ponownie, aby wyzerować”.
+- EN: **"Reset counting"** in the energy cost settings no longer closes them, so "Tap again to reset" shows right away.
+- PL: **Nowe rysunki:** czytelniejsze Wejście, Światła i Ochrona na Domu oraz nowe piktogramy pokoi: Biuro, Pokój dziecka, Balkon / Taras, Kotłownia, Strych i Siłownia.
+- EN: **New drawings:** clearer Entrance, Lights and Security on Home, and new room pictures: Office, Kids room, Balcony / Terrace, Boiler room, Attic and Gym.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
+## 0.19.2
+
+- PL: **Zegar 12 / 24 h.** Domyślnie jak w profilu użytkownika HA; w Ustawieniach → Ten ekran można wybrać 24 h albo 12 h (AM/PM) na danym urządzeniu. Dotyczy zegara i wszystkich godzin w Aurze.
+- PL: **Włączniki światła** nazwane od pomieszczenia (np. „Kuchnia”) trafiają do świateł, gdy model urządzenia w HA to np. „Wall Switch”, „Light Switch” albo „Dimmer”.
+- EN: **12 / 24 h clock.** By default it follows your HA user profile; in Settings → This screen you can choose 24 h or 12 h (AM/PM) on each device. It covers the clock and all times in Aura.
+- EN: **Light switches** named after a room (for example "Kitchen") now show as lights when the HA device model is for example "Wall Switch", "Light Switch" or "Dimmer".
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
+## 0.19.1
+
+- PL: **Nowy wykres cen prądu:** 24 zaokrąglone słupki godzinowe (dane co 15 i 30 min są uśredniane), przełącznik Dzisiaj / Jutro, „Aktualna cena” w kolorze, przerywana linia „Teraz”, najniższa i najwyższa cena na dole.
+- PL: **Gniazdka:** przy dwóch czujnikach mocy Aura pomija „zużycie własne” gniazdka i bierze właściwy pobór. W oknie gniazdka można też wybrać czujnik mocy ręcznie.
+- EN: **New electricity price chart:** 24 rounded hourly bars (15 and 30 minute data is averaged), a Today / Tomorrow switch, the current price in colour, a dashed "Now" line, the lowest and highest price at the bottom.
+- EN: **Sockets:** with two power sensors, Aura skips the plug's own consumption and uses the real power use. You can also choose the power sensor in the socket window.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
+## 0.19.0
+
+- PL: **Piłka nożna.** Nowa zakładka obok F1: najbliższy mecz z odliczaniem i rysunkiem stadionu, wynik na żywo z minutą, ostatni wynik, forma (W/R/P) z historii HA, tabela ligi wokół ulubionej drużyny i terminarz. Dane z darmowej integracji Team Tracker (HACS, ESPN). Tabela i terminarz z dowolnej integracji, która je podaje (np. Soccer Live), albo z encji w `football`. Drużyny mają tarcze Aury z inicjałami i kolorami; logo z integracji jest opcją.
+- PL: **Ustawienia → Sport:** F1, piłka nożna, oba albo ukryte; ulubiona drużyna; tryb bez spoilerów; herby. Opcjonalny kafelek meczu w „Teraz” na Domu.
+- EN: **Football.** A new tab next to F1: the next match with a countdown and a stadium drawing, the live score with the minute, the last result, form (W/D/L) from HA history, the league table around your favourite team, and fixtures. Data from the free Team Tracker integration (HACS, ESPN). The table and fixtures come from any integration that provides them (for example Soccer Live) or from entities set in `football`. Teams get Aura shields with initials and colours; logos from the integration are optional.
+- EN: **Settings → Sport:** F1, football, both or hidden; favourite team; spoiler-free mode; badges. An optional match tile in "Now" on Home.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
+## 0.18.10
+
+- PL: **Ελληνικά.** Pełne tłumaczenie na grecki, przysłane przez społeczność jako pull request. Wybór w Ustawieniach → Język, a przy greckim profilu HA karta przełącza się sama.
+- PL: **Koszty energii z własnych czujników.** Ustawienia kosztów energii: wskaż czujniki z HA dla kosztu dnia, kosztu miesiąca i prognozy rachunku (np. z opustem albo z własnej taryfy). Aura pokaże je zamiast własnego wyliczenia, a prognoza pojawi się na karcie kosztów. Zapis na koncie HA.
+- PL: **Prostsze ustawienia kosztów:** stała cena bez wpisanej waluty używa waluty z Home Assistant; „zł” jest rozpoznawane jako PLN.
+- EN: **Ελληνικά.** A full Greek translation from the community, sent as a pull request. Choose it in Settings → Language; with a Greek HA profile the card switches by itself.
+- EN: **Energy costs from your own sensors.** In the energy cost settings, choose HA sensors for today's cost, this month's cost and a bill forecast (for example with a discount or your own tariff). Aura shows them instead of its own calculation, and the forecast appears on the cost card. Saved to your HA account.
+- EN: **Simpler cost settings:** a fixed price without a currency uses the Home Assistant currency; "zł" is recognised as PLN.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
+## 0.18.9
+
+- PL: **Górne menu na komputerze.** Gdy zakładki się nie mieszczą, po bokach pojawiają się strzałki, a kółko myszy przewija pasek w poziomie. Logo „Aura domu” wraca na Dom. Aktywna zakładka jest zawsze cała widoczna. Na telefonie bez zmian.
+- PL: **Klimatyzacja:** w trybie bez jednej nastawy (sam nawiew, osuszanie) albo z zakresem od–do karta nie pisze już „wyłączone”, tylko pokazuje tryb albo zakres.
+- PL: **Ceny prądu:** rozpoznawane jest też „groszy/kWh”, a ceny w PLN za MWh (np. RCE) są przeliczane na kWh.
+- EN: **Top menu on a computer.** When the tabs don't fit, arrows show at the sides and the mouse wheel scrolls the bar sideways. The "Aura domu" logo goes back to Home. The active tab is always fully visible. No change on phones.
+- EN: **Air conditioning:** in a mode without a single set point (fan only, dry) or with a from–to range, the card no longer says "off". It shows the mode or the range.
+- EN: **Electricity prices:** "groszy/kWh" is recognised too, and prices in PLN per MWh (for example RCE) are converted to kWh.
+- PL: **Ustawienia → Dom i domownicy (bez YAML).** Szybkie akcje pod kulą: sceny, skrypty, światła i przełączniki, w wybranej kolejności. Pokoje na Domu: które i w jakiej kolejności (zakładka Pokoje pokazuje wszystkie). Domownicy: np. bez konta technicznego. Kalendarze do zakładki Kalendarz i ukrywanie wydarzeń ze słowami (np. urodziny). Ikona każdej szybkiej akcji do wyboru. Kosze z dowolnego kalendarza HA. Temperatura na zewnątrz z własnego czujnika zamiast prognozy. Zapis na koncie HA.
+- PL: **Okno urządzenia:** „Tylko podgląd” chowa przyciski i blokuje polecenia z Aury. „Nie licz w ocenie Ochrony” pomija błędnie wykryty czujnik w stanie domu, a urządzenie dalej jest widoczne w pokoju. „Ukryj w Aura domu” działa jak dotąd.
+- EN: **Settings → Home and household (no YAML).** Quick actions under the orb: scenes, scripts, lights and switches, in your order. Rooms on Home: which ones and in what order (the Rooms tab shows all). Household: for example without a technical account. Calendars for the Calendar tab, and hiding events with chosen words (for example birthday). A chosen icon for each quick action. Bins from any HA calendar. Outdoor temperature from your own sensor instead of the forecast. Saved to your HA account.
+- EN: **Device window:** "View only" hides the buttons and blocks commands from Aura. "Don't count in Security status" leaves a wrongly detected sensor out of the home status, while the device still shows in its room. "Hide in Aura domu" works as before.
+- PL: **Gniazdka:** Aura rozpoznaje też gniazdka nazwane od sprzętu (np. „Lodówka”) po modelu urządzenia w HA, np. „Zigbee smart plug”, „Smart Plug”, TS011F.
+- EN: **Sockets:** Aura also finds plugs named after what they power (for example "Fridge") by the device model in HA, for example "Zigbee smart plug", "Smart Plug", TS011F.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
+## 0.18.8
+
+- PL: **Energia na Domu: zużycie z wielu taryf.** Pod mocą karta pokazuje zużycie, np. „278,5 kWh · w tym miesiącu”. Automatycznie sumuje liczniki miesięczne (utility_meter) jednego licznika ze wszystkimi taryfami. W Ustawieniach → Czujniki energii → „Zużycie na karcie Energia” można dodać i usunąć pojedyncze czujniki. Sumowane są tylko kWh z tego samego okresu, a grupa i jej składowe nie są liczone dwa razy. Poprawka: licznik kWh z „taryfą” w nazwie nie jest już brany za cenę prądu.
+- PL: **Gniazdka w pokojach.** Nowa sekcja „Gniazdka”: włącz / wyłącz i pobór mocy, gdy gniazdko ma czujnik. Aura wykrywa gniazdka (klasa outlet albo nazwa plug, socket, gniazdko) w obszarach HA, także dla pokoi z własnej listy `rooms` (obszar o tym samym id albo nazwie), ale nie światła i nie przełączniki ustawień urządzeń (LED, blokada, ochrona). Kategoria „Gniazdko” w oknie urządzenia dodaje inny przełącznik, a „Inne” albo „Ukryj” chowa gniazdko. Pokój bez gniazdek nie ma tej sekcji.
+- PL: **Wykres cen prądu na zakładce Energia.** Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji: cena teraz, min. i maks., pionowa linia „Teraz” i delikatne kolory tanich, zwykłych i drogich godzin. Przedziały 15, 30 i 60 minut, ceny ujemne i strefa czasowa HA. Bez cen na jutro pokazuje tylko dziś. Wybór encji albo ukrycie w Ustawieniach → Czujniki energii. Bez ApexCharts.
+- EN: **Energy on Home: usage from several tariffs.** Under the power, the card shows usage, for example "278.5 kWh · this month". By default it adds up the monthly meters (utility_meter) of one meter with all its tariffs. In Settings → Energy sensors → "Usage on the Energy card" you can add and remove single sensors. Only kWh from the same period are added up, and a group and its parts are not counted twice. Fix: a kWh meter with "tariff" in its name is no longer taken for the electricity price.
+- EN: **Sockets in rooms.** A new "Sockets" section: on / off and power use when the plug has a power sensor. Aura finds plugs (outlet class, or plug, socket in the name) in HA areas, also for rooms from your own `rooms` list (the area with the same id or name), but not lights and not device settings switches (LED, child lock, protection). The "Socket" category in the device window adds another switch, and "Other" or "Hide" removes a plug. A room without plugs has no such section.
+- EN: **Electricity price chart on the Energy tab.** Prices for today and tomorrow from Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber and similar integrations: the price now, min and max, a vertical "Now" line, and soft colours for cheap, normal and expensive hours. 15, 30 and 60 minute slots, negative prices and the HA time zone. Without tomorrow's prices it shows only today. Choose the entity or hide the chart in Settings → Energy sensors. No ApexCharts needed.
+- PL: **Instrukcja instalacji: Marketplace (dawniej HACS).** Od Home Assistant 2026.11 HACS jest wbudowany jako Marketplace (Ustawienia → Marketplace → Zainstaluj). README PL i EN opisują teraz oba sposoby: Marketplace w nowym HA i HACS w starszym. Dodana uwaga, że po aktualizacji HA Aura zainstalowana przez HACS przechodzi do Marketplace sama. Sama karta się nie zmienia.
+- EN: **Install guide: Marketplace (formerly HACS).** Since Home Assistant 2026.11, HACS is built in as Marketplace (Settings → Marketplace → Install). The English and Polish READMEs now cover both: Marketplace on new HA and HACS on older HA. A note says that Aura installed with HACS moves to Marketplace by itself after the HA update. The card itself does not change.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
 
 ## 0.18.7
 

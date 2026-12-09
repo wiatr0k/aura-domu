@@ -39,6 +39,22 @@
       "energy-costs.test.mjs",
       "fixes-0182.test.mjs"
     ],
+    "0.19.0 Football tab and Settings → Sport": [
+      "football.test.mjs"
+    ],
+    "0.19.1 price chart redesign, socket power sensor": [
+      "price-chart.test.mjs",
+      "sockets.test.mjs"
+    ],
+    "0.19.2 12/24 h clock, light switches by device model": [
+      "clock-lights-0192.test.mjs"
+    ],
+    "0.19.3 Danish, readable dates, device icons, Football tile drawing, People tab": [
+      "details-0193.test.mjs",
+      "persons.test.mjs",
+      "rooms-reset-0193.test.mjs",
+      "i18n.test.mjs"
+    ],
     "0.18.3 house temperature modes, Climate tile without thermostat, Dutch": [
       "house-temp.test.mjs",
       "i18n.test.mjs",
@@ -59,6 +75,53 @@
     "0.18.7 Swedish and Italian translations": [
       "i18n.test.mjs",
       "picker.test.mjs"
+    ],
+    "0.18.8 Energy usage on Home, sockets in rooms, price chart": [
+      "energy-usage.test.mjs",
+      "sockets.test.mjs",
+      "price-chart.test.mjs"
+    ],
+    "0.18.9 top menu, air conditioning, price units": [
+      "climate-0189.test.mjs",
+      "price-units-0189.test.mjs",
+      "settings-0189.test.mjs"
+    ],
+    "0.18.10 Greek, energy costs from own sensors": [
+      "energy-costs-0181.test.mjs",
+      "i18n.test.mjs",
+      "picker.test.mjs"
+    ],
+    "0.19.4 Thai, low battery chip, Energy tile sensor, add football teams": [
+      "battery-chip.test.mjs",
+      "sport-energy-0194.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.5 PV retired source #25, hidden media #26, no tilt #15, -0, generic names, tab names": [
+      "fixes-0195.test.mjs",
+      "media.test.mjs",
+      "i18n.test.mjs",
+      "appliances.test.mjs"
+    ],
+    "0.19.6 shopping lists (todo) on Home": [
+      "shopping-0196.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.7 car card on the Energy tab (#30)": [
+      "ev-card-0197.test.mjs",
+      "ev.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.11 Slovak #33, doors and windows heading #32": [
+      "doors-heading-01911.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.12 confirm before switching #34": [
+      "confirm-toggle-01912.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.13 fans section, Other category visible": [
+      "fans-other-01913.test.mjs",
+      "i18n.test.mjs"
     ]
   },
   "translationKeys": [

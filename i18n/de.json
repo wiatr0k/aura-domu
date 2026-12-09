@@ -1338,6 +1338,10 @@
     "Menu Home Assistant": "Home Assistant bars",
     "Panel boczny": "Sidebar",
     "Górny pasek": "Top bar",
-    "Ukrywa panel boczny i górny pasek Home Assistant na tym urządzeniu.": "Hides the Home Assistant sidebar and top bar on this device."
+    "Ukrywa panel boczny i górny pasek Home Assistant na tym urządzeniu.": "Hides the Home Assistant sidebar and top bar on this device.",
+    "Maszyna HA": "HA-Host",
+    "Użyty CPU": "CPU-Auslastung",
+    "RAM": "RAM",
+    "Zajęta pamięć": "Belegter Speicher"
   }
 }

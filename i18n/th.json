@@ -1340,6 +1340,10 @@
     "Menu Home Assistant": "Home Assistant bars",
     "Panel boczny": "Sidebar",
     "Górny pasek": "Top bar",
-    "Ukrywa panel boczny i górny pasek Home Assistant na tym urządzeniu.": "Hides the Home Assistant sidebar and top bar on this device."
+    "Ukrywa panel boczny i górny pasek Home Assistant na tym urządzeniu.": "Hides the Home Assistant sidebar and top bar on this device.",
+    "Maszyna HA": "เครื่อง HA",
+    "Użyty CPU": "การใช้ CPU",
+    "RAM": "RAM",
+    "Zajęta pamięć": "พื้นที่ใช้งาน"
   }
 }

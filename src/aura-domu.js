@@ -239,6 +239,23 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .tile.active .tile-art{color:var(--hot);opacity:.8}
 .tile[data-card="bins"] .tile-art{width:112px;opacity:.38}
 .tile[data-card="bins"].active .tile-art{opacity:.55}
+.tile[data-card="system"] .tile-art{width:128px;opacity:.28}
+.tile[data-card="system"].active .tile-art{opacity:.48}
+.sys-list{display:grid;gap:8px;width:100%;margin-top:auto}
+.sys-row{display:grid;gap:4px;width:100%}
+.sys-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px}
+.sys-head span{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sys-head b{font-weight:550;font-size:15px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sys-head .sys-gb{display:inline;margin:0;font-weight:450;font-size:11.5px;color:var(--muted)}
+.sys-bar{height:6px;border-radius:6px;background:var(--low);box-shadow:var(--sunken-sm);overflow:hidden}
+.sys-bar i{display:block;height:100%;border-radius:inherit;background:var(--good);transition:width .4s ease,background .3s ease}
+.sys-bar[data-tone="warn"] i{background:var(--warn)}
+.sys-bar[data-tone="bad"] i{background:var(--bad)}
+.sys-dlg{display:grid;gap:10px;margin-top:12px}
+.sys-dlg-item{padding:10px 12px;border-radius:16px;background:var(--low);box-shadow:var(--sunken-sm);display:grid;gap:6px}
+.sys-dlg-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.sys-dlg-acts small{color:var(--muted);font-size:11px;min-width:0;overflow-wrap:anywhere}
+.sys-dlg-btns{display:flex;flex-wrap:wrap;gap:6px}
 .active-mark{fill:transparent;stroke:currentColor}.tile.active .active-mark{fill:var(--hot);stroke:none}
 .card-body{position:relative;z-index:1;width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:9px;flex:1;justify-content:flex-end}
 .tags{display:flex;flex-wrap:wrap;gap:5px}
@@ -1522,6 +1539,7 @@ const glyphs = {
   film:'M4 5h16v14H4z M8 5v14m8-14v14 M4 9h4m8 0h4M4 15h4m8 0h4', out:'M14 4h5v16h-5 M10 8l-4 4 4 4 M6 12h10',
   expand:'M15 3h6v6 M9 21H3v-6 M21 3l-7 7 M3 21l7-7',
   compress:'M15 3v6h6 M9 21v-6H3 M21 3l-7 7 M3 21l7-7',
+  server:'M4 4.5h16v6H4z M4 13.5h16v6H4z M8 7.5h.01 M8 16.5h.01 M12 7.5h4 M12 16.5h4',
 };
 const art = {
   bins:'M61 44h29l4 5H57z M68 44v-4h15v4 M61 49l3 24h23l3-24 M70 54v14m9-14v14 M65 76a3 3 0 1 0 6 0a3 3 0 1 0-6 0'
@@ -1535,6 +1553,8 @@ const art = {
   // piłka przed bramką z siatką (kafelek Piłki na Domu)
   ball:'M66 78V24h74v54 M66 24l10 8h54l10-8 M76 32v46 M130 32v46 M89 32v46 M103 32v46 M117 32v46 M76 45h54 M76 58h54 M76 70h54'
     + ' M24 64a14 14 0 1 0 28 0a14 14 0 1 0-28 0 M38 58l5 4-2 6h-6l-2-6z M38 58v-8 M43 62l7-3 M41 68l4 6 M35 68l-4 6 M33 62l-7-3 M8 81h136',
+  // serwer HA i wykres obciążenia (kafelek Maszyna HA na Domu)
+  system:'M32 78V18h48v60 M32 35h48 M32 52h48 M40 26.5h14 M40 43.5h14 M40 61h14 M68 26.5h4 M68 43.5h4 M68 61h4 M86 58h11l6-18 8 30 7-12h20 M16 78h122',
 };
 const roomArt = {
   printer3d:['M12 78h124 M34 70h82v8H34z M46 70V18h58v52 M46 24h58 M51 39h48 M70 34h14v13H70z M75 47h4l-2 5z M58 64h38v5H58z M67 64l3-9h14l4 9 M104 28h11v13h-11 M39 73h12'],
@@ -1929,6 +1949,7 @@ const EN = {
   'Czujnik mocy':'Power sensor',
   'Zegar':'Clock','24 h':'24 h','12 h (AM/PM)':'12 h (AM/PM)',
   'Czujnik':'Sensor','Zamek':'Lock','Ogień':'Fire','Gotowanie':'Cooking','Kąpiel':'Bath','Pranie':'Laundry',
+  'Maszyna HA':'HA host','Użyty CPU':'CPU used','RAM':'RAM','Zajęta pamięć':'Storage used',
 };
 // języki spoza kodu (i18n/<kod>.json): przy budowaniu w to miejsce trafiają słowniki {nazwa, locale, and, wind, plural,
 // countries, strings}; w src zostaje pusty obiekt. Tekst bez tłumaczenia w danym języku pokazuje się po angielsku.
@@ -1966,7 +1987,7 @@ const acValueLabels = {auto:'Auto',low:'Niski',medium:'Średni',high:'Wysoki','m
   swing_upper:'Ruch: góra',swing_upper_middle:'Ruch: wyżej',swing_middle:'Ruch: środek',swing_lower_middle:'Ruch: niżej',swing_lower:'Ruch: dół',
   left:'Lewo',left_center:'Lewo-środek',center:'Środek',right_center:'Prawo-środek',right:'Prawo',
   boost:'Turbo',eco:'Eco',comfort:'Komfort',away:'Poza domem',none:'Normalny',sleep:'Sen',home:'W domu',activity:'Aktywność'};
-const groups = {lights:{label:'Światła',glyph:'light'},covers:{label:'Rolety',glyph:'blinds'}, climate:{label:'Klimat',glyph:'thermo'}, energy:{label:'Energia',glyph:'bolt'}, security:{label:'Ochrona',glyph:'shield'}, bins:{label:'Kosze',glyph:'bin'}, football:{label:'Piłka nożna',glyph:'ball'}, shopping:{label:'Zakupy',glyph:'bullets'}};
+const groups = {lights:{label:'Światła',glyph:'light'},covers:{label:'Rolety',glyph:'blinds'}, climate:{label:'Klimat',glyph:'thermo'}, energy:{label:'Energia',glyph:'bolt'}, security:{label:'Ochrona',glyph:'shield'}, bins:{label:'Kosze',glyph:'bin'}, football:{label:'Piłka nożna',glyph:'ball'}, shopping:{label:'Zakupy',glyph:'bullets'}, system:{label:'Maszyna HA',glyph:'server'}};
 const securityClasses = new Set(['door','window','opening','garage_door','lock','moisture','smoke','gas','carbon_monoxide','safety','tamper','motion','occupancy']);
 // słowa wykryć kamery (UniFi Protect, Reolink, Nest, Frigate, Dahua): takie encje nie są naciśnięciem dzwonka
 const DOORBELL_NOT = ['motion','person','people','human','vehicle','car','animal','pet','dog','cat','package','parcel','face','license','licence','plate','smart','sound','audio','noise','speaking','speech','baby','cry','crossline','intrusion','linger','loitering','fence','object','occupancy','presence','detection','detected','detect','glass','ruch','osoba','osoby','pojazd','samochod','zwierze','paczka','dzwiek'];
@@ -2032,7 +2053,7 @@ const PREF_CLEAN = {
   // ustawienia z menu zamiast YAML: domownicy, kalendarze, kosze, czujnik na zewnątrz, pokoje na Domu, szybkie akcje
   ui:(id,v)=>['people','calendars','quick','todo_lists'].includes(id) ? (Array.isArray(v) && v.length <= 30 && v.every(x=>typeof x === 'string' && ENTITY_REF.test(x)) ? v : undefined)
     : id === 'home_rooms' ? (Array.isArray(v) && v.length <= 60 && v.every(x=>typeof x === 'string' && x.length <= 64) ? v : undefined)
-    : ['bins_calendar','outdoor_temp','energy_tile','greeting_entity'].includes(id) ? (typeof v === 'string' && ENTITY_REF.test(v) ? v : undefined)
+    : ['bins_calendar','outdoor_temp','energy_tile','greeting_entity','system_cpu','system_ram','system_ram_size','system_disk','system_disk_size'].includes(id) ? (typeof v === 'string' && ENTITY_REF.test(v) ? v : undefined)
     : id === 'quick_icons' ? (isObj(v) && Object.keys(v).length <= 30 && Object.entries(v).every(([k,g])=>ENTITY_REF.test(k) && QUICK_ICONS.some(([x])=>x === g)) ? v : undefined)
     : id === 'cal_hide' ? (typeof v === 'string' && v.length <= 200 ? v : undefined)
     : id === 'tab_names' ? (isObj(v) && Object.entries(v).every(([k,n])=>Object.hasOwn(tabNames,k) && typeof n === 'string' && n.trim() && n.length <= 24) ? v : undefined)
@@ -2618,7 +2639,9 @@ const DEVICE_ICONS = [...QUICK_ICONS,['sensor','Czujnik'],['water','Woda'],['doo
 const QUICK_GLYPH = {light:'light',switch:'power',input_boolean:'power',fan:'fan',button:'spark',input_button:'spark',script:'play',scene:'spark'};
 const SEC_LISTS = ['windows','motion','leaks','co','batteries','locks','cameras'];
 const SEC_SECTIONS = {guard:['shield','Tryb ochrony'],cameras:['shield','Kamery'],locks:['lock','Zamki i bramy'],windows:['door','Okna'],leaks:['water','Wycieki i czad'],motion:['sensor','Ruch i obecność'],people:['person','Domownicy'],batteries:['bolt','Baterie czujników']};
-const HOME_CARDS = {lights:['light','Światła'],climate:['thermo','Klimat'],energy:['bolt','Energia'],security:['shield','Ochrona'],covers:['blinds','Rolety'],football:['ball','Piłka nożna'],bins:['bin','Kosze'],shopping:['bullets','Zakupy']};
+const HOME_CARDS = {lights:['light','Światła'],climate:['thermo','Klimat'],energy:['bolt','Energia'],security:['shield','Ochrona'],covers:['blinds','Rolety'],football:['ball','Piłka nożna'],bins:['bin','Kosze'],shopping:['bullets','Zakupy'],system:['server','Maszyna HA']};
+const SYSTEM_METRICS = [{key:'cpu',pref:'system_cpu',label:'Użyty CPU'},{key:'ram',pref:'system_ram',sizePref:'system_ram_size',label:'RAM'},{key:'disk',pref:'system_disk',sizePref:'system_disk_size',label:'Zajęta pamięć'}];
+const DATA_GB = {b:1e-9,bytes:1e-9,kb:1e-6,kib:1 / 1048576,mb:1e-3,mib:1 / 1024,gb:1,gib:1,tb:1000,tib:1024};
 const deviceSkip = new Set(['type','name','switches','problems','camera','image','style','program','start','remote_start']);
 const costNumber = value => (typeof value === 'number' || typeof value === 'string' && value.trim()) && Number.isFinite(Number(value)) ? Number(value) : null;
 const costCurrency = value => {
@@ -3408,6 +3431,17 @@ class AuraDomu extends HTMLElement {
         ...ents(r=>['sensor','input_text'].includes(r.domain) && available(r) && !Number.isFinite(Number(r.state)) && String(r.state).length <= 120 && !r.attrs.device_class).map(r=>[r.id,`${this.labelFor(r)} · ${String(r.state).slice(0,40)}`])]};
       if (id === 'energy_tile') return {title:T('Duża liczba na kafelku Energia'),value:U.energy_tile || '',options:[['',T('Automatycznie')],
         ...ents(r=>r.domain === 'sensor' && (r.attrs.device_class === 'power' || /^k?W$/i.test(String(r.attrs.unit_of_measurement || '')))).map(r=>[r.id,`${this.labelFor(r)} · ${available(r) ? format(r.state,r.attrs.unit_of_measurement || 'W') : T('Brak odczytu')}`])]};
+      const sysMetric = SYSTEM_METRICS.find(m=>m.pref === id || m.sizePref === id);
+      if (sysMetric) {
+        const sizeOnly = sysMetric.sizePref === id;
+        const autoRow = this.systemAutoSensors()[sizeOnly ? `${sysMetric.key}_size` : sysMetric.key];
+        const ok = r => r.domain === 'sensor' && !['temperature','humidity','power','energy','voltage','current','monetary','timestamp','battery','illuminance'].includes(r.attrs.device_class || '') && (sizeOnly
+          ? (r.attrs.device_class === 'data_size' || String(r.attrs.unit_of_measurement || '').trim().toLowerCase() in DATA_GB)
+          : (String(r.attrs.unit_of_measurement || '').trim() === '%' || r.attrs.device_class === 'data_size' || String(r.attrs.unit_of_measurement || '').trim().toLowerCase() in DATA_GB));
+        const ranked = rows.filter(ok).sort((a,b)=>(this.systemScore(b,sysMetric.key,sizeOnly) - this.systemScore(a,sysMetric.key,sizeOnly)) || byName(a,b)).slice(0,300);
+        return {title:sizeOnly ? `${T(sysMetric.label)} (GB)` : T(sysMetric.label),value:U[id] || '',options:[['',`${T('Automatycznie')} (${autoRow ? this.labelFor(autoRow) : T('nie znaleziono')})`],
+          ...ranked.map(r=>[r.id,`${this.labelFor(r)} · ${available(r) ? format(r.state,r.attrs.unit_of_measurement || '') : T('Brak odczytu')}`])]};
+      }
       return null;
     }
     if (kind === 'cost' && COST_SENSORS[id]) {
@@ -3873,6 +3907,7 @@ class AuraDomu extends HTMLElement {
     const foot = extra => `<div class="ed-actions">${extra}<button class="mini" data-act="ed-close">${T('Zamknij')}</button></div>`;
     if (ed.type === 'teamtracker') { this.setHTML('.aura-dialog',this.ttDialog()); return; }
     if (ed.type === 'todo') { this.setHTML('.aura-dialog',this.todoDialog()); return; }
+    if (ed.type === 'system') { this.setHTML('.aura-dialog',this.systemDialog()); return; }
     if (ed.type === 'tabname') {
       const own = this.uiPrefs().tab_names?.[ed.key] || '';
       this.setHTML('.aura-dialog',`<h2>${escapeHTML(T('Nazwa zakładki'))}</h2><p class="ed-sub">${escapeHTML(T(tabNames[ed.key]))}</p><form class="tab-name-form"><input class="ed-input tab-name" maxlength="24" value="${escapeHTML(own)}" placeholder="${escapeHTML(T(tabNames[ed.key]))}" autocomplete="off"></form>
@@ -4780,6 +4815,7 @@ class AuraDomu extends HTMLElement {
       bins:binsVisible && overviewKeys.includes('bins') ? this.binHomeCard(binNext) : '',
       football:overviewKeys.includes('football') && this.tabVisible('football') ? this.footballHomeCard() : '',
       shopping:overviewKeys.includes('shopping') ? this.todoHomeCard() : '',
+      system:overviewKeys.includes('system') ? this.systemHomeCard() : '',
     };
     const list = overviewKeys.map(k=>cards[k]).filter(Boolean);
     this.overviewCount = list.length;
@@ -7371,6 +7407,102 @@ class AuraDomu extends HTMLElement {
     if (this.editing?.type === 'todo') { delete this.signatures['.aura-dialog']; this.renderEditor(); }
     await this.call(`todo:${id}`,'todo',service,{entity_id:id,...data},'Nie udało się zmienić listy.');
     void this.loadTodo(id);
+  }
+  systemScore(row,kind,sizeOnly = false) {
+    if (!row || row.domain !== 'sensor' || row.hidden) return -1;
+    const reg = this._hass?.entities?.[row.id] || {}, platform = reg.platform || '', tkey = fold(reg.translation_key || '');
+    const dc = row.attrs.device_class || '', unit = String(row.attrs.unit_of_measurement || '').trim(), uLow = unit.toLowerCase();
+    if (['temperature','humidity','power','energy','voltage','current','monetary','timestamp','battery','illuminance'].includes(dc)) return -1;
+    if (/°|^(?:[mk]?w|kwh|mwh|wh|v|a|ma|k?hz|mhz|ghz|b\/s|kb\/s|mb\/s|gb\/s|iops)$/i.test(unit)) return -1;
+    if (platform === 'mobile_app') return -1;
+    const txt = fold(`${row.id.split('.')[1] || ''} ${tkey} ${row.name}`), words = txt.replaceAll('_',' ');
+    if (/\b(?:free|available|woln|dostepn|swap|temp|temperature|freq|clock|speed|fan|voltage|health|wear|smart|iphone|ipad|android|phone|tablet)\b/.test(words)) return -1;
+    const diskWords = /\b(?:disk|storage|dysk|filesystem|rootfs|ssd|nvme|emmc)\b/.test(words) || /(?:disk_use|disk_usage|disk_percent|disk_used|storage_use|storage_usage|zajeta_pamiec|zuzycie_dysku|uzycie_dysku|zajete_miejsce)/.test(txt);
+    const match = kind === 'cpu'
+      ? /\b(?:cpu|processor|procesor)\b/.test(words) || /(?:processor_use|cpu_use|cpu_usage|cpu_percent|cpu_used|uzycie_cpu|zuzycie_cpu)/.test(txt)
+      : kind === 'ram'
+        ? !diskWords && (/\b(?:ram|memory|pamiec)\b/.test(words) || /(?:memory_use|memory_usage|memory_percent|ram_use|ram_usage|ram_used|zuzycie_ram|uzycie_ram)/.test(txt))
+        : diskWords;
+    if (!match) return -1;
+    let score = 0;
+    const isData = dc === 'data_size' || uLow in DATA_GB;
+    if (sizeOnly) {
+      if (!isData) return -1;
+      score += 80;
+    } else if (unit === '%') score += 80;
+    else if (kind !== 'cpu' && isData) score += 20;
+    else return -1;
+    if (/^(systemmonitor|hassio|glances|proxmoxve|synology_dsm|unraid|raspberry_pi)$/.test(platform)) score += 40;
+    if (platform === 'hassio' && /supervisor|addon/.test(txt) && !/core|host/.test(txt)) score -= 25;
+    if (/(?:use|used|usage|percent|zajet|uzyt|zuzyt)/.test(txt)) score += 20;
+    if (available(row)) score += 10;
+    if (Number.isFinite(Number(row.state))) score += 5;
+    return score;
+  }
+  systemSizeGB(row) {
+    const unit = String(row?.attrs?.unit_of_measurement || '').trim().toLowerCase(), num = Number(row?.state);
+    if (!available(row) || !Number.isFinite(num) || !(unit in DATA_GB)) return '';
+    return format(num * DATA_GB[unit],'GB');
+  }
+  systemAutoSensors() {
+    return this.memo('systemAutoSensors',()=>{
+      const rows = this.getModel().rows.filter(r=>r.domain === 'sensor' && !r.hidden), used = new Set(), out = {};
+      const pick = (key,sizeOnly) => {
+        let best = null, bestScore = -1;
+        for (const r of rows) {
+          if (used.has(r.id)) continue;
+          const s = this.systemScore(r,key,sizeOnly);
+          if (s > bestScore) { bestScore = s; best = r; }
+        }
+        if (best) used.add(best.id);
+        return best;
+      };
+      for (const {key,sizePref} of SYSTEM_METRICS) {
+        out[key] = pick(key,false);
+        if (sizePref) out[`${key}_size`] = pick(key,true);
+      }
+      return out;
+    });
+  }
+  systemSensors() {
+    const U = this.uiPrefs(), cfg = isObj(this.config?.system) ? this.config.system : {}, auto = this.systemAutoSensors();
+    return SYSTEM_METRICS.map(m=>{
+      const ownId = U[m.pref] || cfg[m.key] || this.config?.[m.pref];
+      const row = ownId ? this.row(ownId) : auto[m.key];
+      const ownSizeId = m.sizePref && (U[m.sizePref] || cfg[`${m.key}_size`] || this.config?.[m.sizePref]);
+      const rawSize = m.sizePref ? (ownSizeId ? this.row(ownSizeId) : auto[`${m.key}_size`]) : null;
+      const sizeRow = rawSize && rawSize.id !== row?.id ? rawSize : null;
+      const sizeText = sizeRow ? this.systemSizeGB(sizeRow) : '';
+      const unit = String(row?.attrs?.unit_of_measurement || '').trim(), num = Number(row?.state);
+      const ok = available(row) && Number.isFinite(num);
+      const text = ok ? (unit.toLowerCase() in DATA_GB ? this.systemSizeGB(row) : format(num,unit)) : available(row) ? this.stateText(row) : '—';
+      const pct = ok && unit === '%' ? Math.max(0,Math.min(100,num)) : null;
+      const tone = pct == null ? 'ok' : pct >= 90 ? 'bad' : pct >= 75 ? 'warn' : 'ok';
+      return {...m,row,own:Boolean(ownId),sizeRow,ownSize:Boolean(ownSizeId),sizeText,text,pct,tone};
+    });
+  }
+  systemValueHtml(x) {
+    return `${x.sizeText && x.pct != null ? `<small class="sys-gb">${escapeHTML(x.sizeText)} · </small>` : ''}${escapeHTML(x.text)}`;
+  }
+  systemHomeCard() {
+    const list = this.systemSensors(), active = list.some(x=>x.pct != null && x.pct >= 75);
+    const body = `<div class="sys-list">${list.map(x=>`<div class="sys-row"><div class="sys-head"><span>${escapeHTML(T(x.label))}</span><b>${this.systemValueHtml(x)}</b></div>${x.pct == null ? '' : `<div class="sys-bar" data-tone="${x.tone}"><i style="width:${x.pct.toFixed(1)}%"></i></div>`}</div>`).join('')}</div>`;
+    return this.card('system',active,body,drawing('system'),true);
+  }
+  openSystem() { this.openEditor({type:'system'}); }
+  systemDialog() {
+    const ver = this._hass?.config?.version, list = this.systemSensors();
+    const rows = list.map(x=>{
+      const parts = [x.row ? `${this.labelFor(x.row)}${x.own ? '' : ` · ${T('Automatycznie')}`}` : T('Brak danych'), x.sizeRow && `${this.labelFor(x.sizeRow)} (${x.sizeText || '—'})`].filter(Boolean);
+      return `<div class="sys-dlg-item">
+        <div class="sys-head"><span>${escapeHTML(T(x.label))}</span><b>${this.systemValueHtml(x)}</b></div>
+        ${x.pct == null ? '' : `<div class="sys-bar" data-tone="${x.tone}"><i style="width:${x.pct.toFixed(1)}%"></i></div>`}
+        <div class="sys-dlg-acts"><small>${escapeHTML(parts.join(' · '))}</small><div class="sys-dlg-btns">${x.row ? `<button class="mini" data-act="ed-ha" data-val="${escapeHTML(x.row.id)}">${icon('settings')}${T('Szczegóły w Home Assistant')}</button>` : ''}<button class="mini" data-act="pick" data-pick="ui" data-id="${x.pref}" aria-haspopup="dialog">${escapeHTML(T('Wybierz czujnik'))}</button>${x.sizePref ? `<button class="mini" data-act="pick" data-pick="ui" data-id="${x.sizePref}" aria-haspopup="dialog">${escapeHTML(`${T('Wybierz czujnik')} (GB)`)}</button>` : ''}</div></div>
+      </div>`;
+    }).join('');
+    return `<h2>${escapeHTML(T('Maszyna HA'))}</h2><p class="ed-sub">Home Assistant${ver ? ` · ${escapeHTML(ver)}` : ''}</p>
+      <div class="sys-dlg">${rows}</div>
+      <div class="ed-actions"><button class="mini" data-act="ed-close">${T('Zamknij')}</button></div>`;
   }
   footballHomeCard() {
     const row = this.footballTeam();
@@ -10007,7 +10139,12 @@ class AuraDomu extends HTMLElement {
       ${line('Kalendarz koszy','',pickBtn('bins_calendar',single('bins_calendar')))}
       ${line('Temperatura na zewnątrz','',pickBtn('outdoor_temp',single('outdoor_temp')))}
       ${line('Powitanie',T('Np. czujnik szablonu z HA, który wita domowników po imieniu. Przydaje się na tablecie z kontem technicznym.'),pickBtn('greeting_entity',single('greeting_entity')))}
-      ${line('Duża liczba na kafelku Energia',T('Np. pobór z sieci zamiast poboru domu. Wykres pod liczbą pokazuje ten sam czujnik.'),pickBtn('energy_tile',single('energy_tile')))}</div></article>`;
+      ${line('Duża liczba na kafelku Energia',T('Np. pobór z sieci zamiast poboru domu. Wykres pod liczbą pokazuje ten sam czujnik.'),pickBtn('energy_tile',single('energy_tile')))}
+      ${line('Użyty CPU','',pickBtn('system_cpu',single('system_cpu')))}
+      ${line('RAM','',pickBtn('system_ram',single('system_ram')))}
+      ${line(`${T('RAM')} (GB)`,'',pickBtn('system_ram_size',single('system_ram_size')))}
+      ${line('Zajęta pamięć','',pickBtn('system_disk',single('system_disk')))}
+      ${line(`${T('Zajęta pamięć')} (GB)`,'',pickBtn('system_disk_size',single('system_disk_size')))}</div></article>`;
     // czujniki energii: własne z Ustawień, a bez nich te z panelu Energia HA (do odwrócenia kierunku)
     const E = this.prefs().energy, src = this.energySources() || {grid:[],solar:[],battery:[],home:null};
     const flipped = new Set([...strList(this.config?.energy_page?.invert),...strList(E.invert)]);
@@ -10717,7 +10854,7 @@ class AuraDomu extends HTMLElement {
     await this.call(`${id}:${cmd}`,'lock',cmd,{entity_id:id},'Zamek nie przyjął polecenia.');
   }
 
-  openGroup(group) { if (group === 'shopping') { this.openTodo(); return; } this.navigate({lights:'rooms',climate:'climate',energy:'energy',security:'security',covers:'covers',bins:'bins',football:'football'}[group] || 'home'); }
+  openGroup(group) { if (group === 'shopping') { this.openTodo(); return; } if (group === 'system') { this.openSystem(); return; } this.navigate({lights:'rooms',climate:'climate',energy:'energy',security:'security',covers:'covers',bins:'bins',football:'football'}[group] || 'home'); }
 
   details(id) {
     if (this.config?.demo) {

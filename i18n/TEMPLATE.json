@@ -239,6 +239,10 @@
     "Brak połączenia": "Offline",
     "Włącz jasny motyw": "Switch to light theme",
     "Włącz ciemny motyw": "Switch to dark theme",
+    "Menu Home Assistant": "Home Assistant bars",
+    "Panel boczny": "Sidebar",
+    "Górny pasek": "Top bar",
+    "Ukrywa panel boczny i górny pasek Home Assistant na tym urządzeniu.": "Hides the Home Assistant sidebar and top bar on this device.",
     "pomieszczenie": "room",
     "pomieszczenia": "rooms",
     "pomieszczeń": "rooms",
@@ -921,10 +925,6 @@
     "Pulpit może zmieniać tylko administrator.": "Only an administrator can change the dashboard.",
     "Edytuj pulpit": "Edit dashboard",
     "Pokaż menu HA": "Show HA menu",
-    "Menu Home Assistant": "Home Assistant bars",
-    "Panel boczny": "Sidebar",
-    "Górny pasek": "Top bar",
-    "Ukrywa panel boczny i górny pasek Home Assistant na tym urządzeniu.": "Hides the Home Assistant sidebar and top bar on this device.",
     "Konto": "Account",
     "administrator": "administrator",
     "użytkownik": "user",
@@ -1320,6 +1320,10 @@
     "Ogień": "Fire",
     "Gotowanie": "Cooking",
     "Kąpiel": "Bath",
-    "Pranie": "Laundry"
+    "Pranie": "Laundry",
+    "Maszyna HA": "HA host",
+    "Użyty CPU": "CPU used",
+    "RAM": "RAM",
+    "Zajęta pamięć": "Storage used"
   }
 }

@@ -2,6 +2,7 @@
 
 ## 0.19.13-fork — sync with upstream
 
+- Dom: kafelek **Maszyna HA** (CPU / RAM / zajęta pamięć) z automatycznym wykrywaniem czujników System Monitor / Glances / Hassio i ręcznym wyborem w oknie.
 - Zsynchronizowano forka z oficjalnym **Aura domu v0.19.13**.
 - Zachowano: `custom:aura-domu-fork`, klimat (AC + historia trybu + temperatury), ogrzewanie/CWU, kamery w panelu Aura, przełączniki chrome HA, ukryte tytuły zakładek, przykład Szubin.
 - Dołączono upstream 0.18.8–0.19.13: Persons, Football/Sport, appliances, shopping, EV na Energy, fans, confirm toggle, nowe rysunki i tłumaczenia.
